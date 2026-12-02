@@ -1,0 +1,311 @@
+<div class="head-title">
+    <div class="left">
+        <h2 class="text-uppercase"><i class="fa-duotone fa-solid fa-rectangle-history"></i> การบันทึกโครงการ Project</h2>
+        <ul class="breadcrumb">
+            <li>
+                <a>ระบบการทำงาน</a>
+            </li>
+            <li><i class="fa-regular fa-chevron-right"></i></li>
+            <li>
+                <a class="active" id="textBreadcrumbProject">การบันทึกโครงการ</a>
+            </li>
+            <li style="display:none"><i class="fa-regular fa-chevron-right"></i></li>
+            <li>
+                <a style="display:none"></a>
+            </li>
+        </ul>
+    </div>
+    <div class="right d-flex align-items-center gap-2">
+    </div>
+</div>
+
+<!-- Dashboard KPI: รายงานโครงการ (Page 1) -->
+<ul class="box-info" style="display: none" id="dashboradProject1">
+    <li class="gradient-blue">
+        <i class="fa-duotone fa-solid fa-folder-tree"></i>
+        <span class="text">
+            <p>โครงการทั้งหมด <br><span style="font-size: 12px">(โครงการ)</span></p>
+            <h3 id="countingProjectTotal">0</h3>
+        </span>
+    </li>
+    <li class="gradient-yellow">
+        <i class="fa-duotone fa-solid fa-gears"></i>
+        <span class="text">
+            <p>กำลังดำเนินงาน <br><span style="font-size: 12px">(โครงการ)</span></p>
+            <h3 id="countingProjectActive">0</h3>
+        </span>
+    </li>
+    <li class="gradient-green">
+        <i class="fa-duotone fa-solid fa-circle-check"></i>
+        <span class="text">
+            <p>เสร็จสิ้นแล้ว <br><span style="font-size: 12px">(โครงการ)</span></p>
+            <h3 id="countingProjectDone">0</h3>
+        </span>
+    </li>
+    <li class="gradient-violet">
+        <i class="fa-duotone fa-solid fa-sack-dollar"></i>
+        <span class="text">
+            <p>มูลค่าโครงการรวม <br><span style="font-size: 12px">(บาท)</span></p>
+            <h3 id="countingProjectBudget">0</h3>
+        </span>
+    </li>
+</ul>
+
+<!-- Page 1: รายงานโครงการ -->
+<div class="data-contianer" style="display: none;" id="projectPage1">
+    <div class="dataresponse">
+        <div class="head mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h5 class="mb-0"><i class="fa-solid fa-table-rows"></i> รายงานโครงการ</h5>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="loadProjectsSystem(true)">
+                    <i class="fa-solid fa-rotate me-1"></i> รีเฟรช
+                </button>
+                <button type="button" class="btn btn-sm btn-tone rounded-pill px-3" onclick="openNewProjectForm()">
+                    <i class="fa-solid fa-plus me-1"></i> เพิ่มโครงการใหม่
+                </button>
+            </div>
+        </div>
+
+        <!-- Filter Toolbar -->
+        <div class="row g-2 mb-3 align-items-center">
+            <div class="col-md-4">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-transparent"><i class="fa-solid fa-magnifying-glass text-secondary"></i></span>
+                    <input type="text" class="form-control" id="projectSearchInput" placeholder="ค้นหารหัส, ชื่อโครงการ, หัวหน้า, แหล่งทุน..." oninput="renderProjectsTable()">
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <select class="form-select form-select-sm" id="projectFilterDept" onchange="renderProjectsTable()">
+                    <option value="">ทุกฝ่าย / หน่วยงาน</option>
+                </select>
+            </div>
+            <div class="col-md-2 col-6">
+                <select class="form-select form-select-sm" id="projectFilterFundingType" onchange="renderProjectsTable()">
+                    <option value="">แหล่งทุนทั้งหมด</option>
+                    <option value="ภายใน">ทุนภายใน</option>
+                    <option value="ภายนอก">ทุนภายนอก</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select class="form-select form-select-sm" id="projectFilterStatus" onchange="renderProjectsTable()">
+                    <option value="">ทุกสถานะโครงการ</option>
+                    <option value="กำลังดำเนินงาน">กำลังดำเนินงาน</option>
+                    <option value="เสร็จสิ้นแล้ว">เสร็จสิ้นแล้ว</option>
+                    <option value="ยังไม่เริ่มดำเนินงาน">ยังไม่เริ่มดำเนินงาน</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-responsive mt-2">
+            <table class="table table-custom align-middle" id="table_Project">
+                <thead class="table-secondery">
+                    <tr>
+                        <th>รหัสโครงการ</th>
+                        <th>โครงการ</th>
+                        <th>ฝ่าย</th>
+                        <th>หัวหน้า / ผู้รับผิดชอบ</th>
+                        <th>แหล่งทุน</th>
+                        <th class="text-end">มูลค่า (บาท)</th>
+                        <th class="text-center">สถานะโครงการ</th>
+                        <th class="text-center">จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="8">
+                            <div class="d-flex justify-content-center align-items-center flex-column py-4">
+                                <div class="spinner-border text-primary mb-2" role="status"></div>
+                                <span class="text-secondary">กำลังโหลดข้อมูลโครงการ...</span>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Page 2: เพิ่ม / แก้ไขโครงการ -->
+<div class="data-contianer" style="display: none;" id="projectPage2">
+    <div class="dataresponse">
+        <div class="head mb-0 d-flex justify-content-between align-items-center">
+            <h5 id="projectFormHeading"><i class="fa-solid fa-rectangle-history-circle-plus"></i> เพิ่มการบันทึกโครงการ</h5>
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="changePageProject(1)">
+                <i class="fa-solid fa-arrow-left me-1"></i> กลับหน้ารายงาน
+            </button>
+        </div>
+
+        <div class="container-fluid">
+            <form id="addProjectDataForm" class="needs-validation" novalidate>
+                <input type="hidden" id="editProjectId" value="">
+                <hr class="opacity-25">
+
+                <div class="row">
+                    <div class="col-sm"></div>
+                    <div class="col-sm-5">
+                        <div class="mb-2 position-relative">
+                            <p class="col-form-label">โครงการ *</p>
+                            <div class="field-input">
+                                <i class="fa-solid fa-diagram-project input-icon fs-5"></i>
+                                <textarea class="form-field" id="addProjectData1" name="addProjectData1" rows="2" placeholder="ระบุชื่อโครงการ" required></textarea>
+                                <div class="invalid-tooltip">
+                                    โปรดระบุชื่อโครงการ
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-2 position-relative">
+                            <p class="col-form-label">ฝ่าย *</p>
+                            <div class="field-input">
+                                <i class="fa-solid fa-building-user input-icon fs-5"></i>
+                                <select class="form-field" id="addProjectData2" name="addProjectData2" required>
+                                    <option value="">-- เลือกฝ่าย / หน่วยงาน --</option>
+                                </select>
+                                <div class="invalid-tooltip">
+                                    โปรดเลือกฝ่ายที่รับผิดชอบ
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-2 position-relative">
+                            <p class="col-form-label">หัวหน้าโครงการ *</p>
+                            <div class="field-input">
+                                <i class="fa-solid fa-user-tie input-icon fs-5"></i>
+                                <select class="form-field" id="addProjectData3" name="addProjectData3" required>
+                                    <option value="">-- เลือกหัวหน้าโครงการ --</option>
+                                </select>
+                                <div class="invalid-tooltip">
+                                    โปรดเลือกหัวหน้าโครงการ
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-2 position-relative">
+                            <p class="col-form-label d-flex align-items-center justify-content-between">
+                                <span>ผู้รับผิดชอบโครงการ *</span>
+                                <span>
+                                    <button type="button" class="btn btn-outline-green btn-sm rounded-4 rounded-end-0 px-3" onclick="addProjectMemberRow()" title="เพิ่มผู้รับผิดชอบ">+</button>
+                                    <button type="button" class="btn btn-outline-danger btn-sm rounded-4 rounded-start-0 px-3" onclick="removeProjectMemberRow()" title="ลบผู้รับผิดชอบ">-</button>
+                                </span>
+                            </p>
+                            <div id="projectMembersContainer">
+                                <div class="field-input mb-2">
+                                    <i class="fa-solid fa-users input-icon fs-5"></i>
+                                    <select class="form-field project-member-select" id="addProjectData4" name="addProjectData4" required>
+                                        <option value="">-- เลือกผู้รับผิดชอบโครงการ --</option>
+                                    </select>
+                                    <div class="invalid-tooltip">
+                                        โปรดเลือกผู้รับผิดชอบโครงการ
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-2 position-relative">
+                            <p class="col-form-label">ประเภทแหล่งทุน *</p>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="addProjectData5" id="addProjectData5_1" value="ภายใน" checked required>
+                                <label class="form-check-label col-form-label" for="addProjectData5_1">ภายใน</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="addProjectData5" id="addProjectData5_2" value="ภายนอก">
+                                <label class="form-check-label col-form-label" for="addProjectData5_2">ภายนอก</label>
+                            </div>
+                        </div>
+                        <div class="mb-2 position-relative">
+                            <p class="col-form-label">แหล่งทุน *</p>
+                            <div class="field-input">
+                                <i class="fa-solid fa-landmark input-icon fs-5"></i>
+                                <input type="text" class="form-field" id="addProjectData6" name="addProjectData6" placeholder="เช่น งบประมาณประจำปี / สกสว." required>
+                                <div class="invalid-tooltip">
+                                    โปรดระบุแหล่งทุน
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-2 position-relative">
+                            <p class="col-form-label">ระยะเวลาดำเนินงาน *</p>
+                            <div class="field-input">
+                                <i class="fa-solid fa-clock input-icon fs-5"></i>
+                                <input type="text" class="form-field" id="addProjectData7" name="addProjectData7" placeholder="เช่น 6 เดือน / 1 ปีงบประมาณ" required>
+                                <div class="invalid-tooltip">
+                                    โปรดระบุระยะเวลาดำเนินงาน
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-1"></div>
+                    <div class="col-sm-5">
+                        <div class="mb-2 position-relative">
+                            <p class="col-form-label">มูลค่าโครงการ *</p>
+                            <div class="field-input">
+                                <i class="fa-solid fa-baht-sign input-icon fs-5"></i>
+                                <input type="number" step="0.01" min="0" class="form-field" id="addProjectData8" name="addProjectData8" placeholder="0.00" required>
+                                <span>บาท</span>
+                                <div class="invalid-tooltip">
+                                    โปรดระบุมูลค่าโครงการ
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-2 position-relative">
+                            <p class="col-form-label">วันที่ทำสัญญาจ้าง *</p>
+                            <div class="field-input">
+                                <i class="fa-solid fa-calendar-check input-icon fs-5"></i>
+                                <input type="text" class="form-field dateSelect" id="addProjectData9" name="addProjectData9" placeholder="เลือกวันที่ทำสัญญาจ้าง" required>
+                                <div class="invalid-tooltip">
+                                    โปรดระบุวันที่ทำสัญญาจ้าง
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-2 position-relative">
+                            <p class="col-form-label">วันที่สิ้นสุด *</p>
+                            <div class="field-input">
+                                <i class="fa-solid fa-calendar-xmark input-icon fs-5"></i>
+                                <input type="text" class="form-field dateSelect" id="addProjectData10" name="addProjectData10" placeholder="เลือกวันที่สิ้นสุดโครงการ" required>
+                                <div class="invalid-tooltip">
+                                    โปรดระบุวันที่สิ้นสุดโครงการ
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-2 position-relative">
+                            <p class="col-form-label">การเบิกจ่ายเงิน *</p>
+                            <div class="field-input">
+                                <i class="fa-solid fa-money-check-dollar input-icon fs-5"></i>
+                                <textarea class="form-field" id="addProjectData11" name="addProjectData11" rows="2" placeholder="เช่น แบ่งจ่าย 3 งวด (30% / 40% / 30%)" required></textarea>
+                                <div class="invalid-tooltip">
+                                    โปรดระบุรายละเอียดการเบิกจ่ายเงิน
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-2 position-relative">
+                            <p class="col-form-label">สถานะโครงการ *</p>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="addProjectData12" id="addProjectData12_1" value="กำลังดำเนินงาน" checked required>
+                                <label class="form-check-label col-form-label" for="addProjectData12_1">กำลังดำเนินงาน</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="addProjectData12" id="addProjectData12_2" value="เสร็จสิ้นแล้ว">
+                                <label class="form-check-label col-form-label" for="addProjectData12_2">เสร็จสิ้นแล้ว</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="addProjectData12" id="addProjectData12_3" value="ยังไม่เริ่มดำเนินงาน">
+                                <label class="form-check-label col-form-label" for="addProjectData12_3">ยังไม่เริ่มดำเนินงาน</label>
+                            </div>
+                        </div>
+                        <div class="mb-2 position-relative">
+                            <p class="col-form-label">หมายเหตุ</p>
+                            <div class="field-input">
+                                <i class="fa-solid fa-note-sticky input-icon fs-5"></i>
+                                <textarea class="form-field" id="addProjectData13" name="addProjectData13" rows="3" placeholder="หมายเหตุเพิ่มเติม (ไม่บังคับ)"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm"></div>
+                </div>
+
+                <hr class="opacity-25">
+                <div class="d-flex justify-content-end mt-3">
+                    <button type="submit" class="btn-outline-green btn btn-sm px-3 rounded-4" id="btnSubmitProjectForm" style="width: 160px;">
+                        <i class="fa-solid fa-floppy-disk me-1"></i> บันทึกข้อมูล
+                    </button>
+                    <button type="reset" class="btn-outline-danger btn btn-sm px-3 rounded-4 ms-3" style="width: 150px;">ยกเลิก</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

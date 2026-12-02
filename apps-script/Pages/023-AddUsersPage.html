@@ -1,0 +1,716 @@
+<div class="head-title">
+    <div class="left">
+        <h2 class="text-uppercase"><i class="fa-duotone fa-solid fa-user-plus text-primary"></i> เพิ่มผู้ใช้งานระบบ Add User</h2>
+        <ul class="breadcrumb">
+            <li>
+                <a>ข้อมูลผู้ใช้งาน</a>
+            </li>
+            <li><i class="fa-regular fa-chevron-right"></i></li>
+            <li>
+                <a>เพิ่มผู้ใช้งานในระบบ</a>
+            </li>
+            <li><i class="fa-regular fa-chevron-right"></i></li>
+            <li>
+                <a class="active" id="textBreadcrumbAddUser">ข้อมูลทั่วไป</a>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<div class="data-contianer pb-5 mb-4">
+    <div class="container-fluid px-2 px-md-3">
+
+        <!-- Modern iOS Stepper -->
+        <div class="ios-stepper-container">
+            <div class="ios-stepper-nav">
+                <div class="ios-step-node active" id="stepIndicator_Add1" role="button">
+                    <div class="ios-step-circle">1</div>
+                    <span class="ios-step-label">ข้อมูลทั่วไป</span>
+                </div>
+                <div class="ios-step-connector" id="stepConnector1"></div>
+                <div class="ios-step-node" id="stepIndicator_Add2" role="button">
+                    <div class="ios-step-circle">2</div>
+                    <span class="ios-step-label">ที่อยู่ & ติดต่อ</span>
+                </div>
+                <div class="ios-step-connector" id="stepConnector2"></div>
+                <div class="ios-step-node" id="stepIndicator_Add3" role="button">
+                    <div class="ios-step-circle">3</div>
+                    <span class="ios-step-label">องค์กร & ตำแหน่ง</span>
+                </div>
+                <div class="ios-step-connector" id="stepConnector3"></div>
+                <div class="ios-step-node" id="stepIndicator_Add4" role="button">
+                    <div class="ios-step-circle">4</div>
+                    <span class="ios-step-label">เงินเดือน</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- STEP 1: ข้อมูลทั่วไป (General Information) -->
+        <!-- ============================================================== -->
+        <div id="stepAddUser_step1" class="ios-user-card" style="display: block;">
+            <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-id-card text-primary fs-5"></i>
+                    <h5 class="fw-bold mb-0 text-dark" id="textHeader_Adduser">ข้อมูลทั่วไปผู้ใช้งาน</h5>
+                </div>
+                <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 font-size-12">
+                    ขั้นตอน 1 จาก 4
+                </span>
+            </div>
+
+            <!-- Avatar Uploader -->
+            <div class="text-center mb-3">
+                <div class="ios-avatar-uploader">
+                    <img src="https://cdn.jsdelivr.net/gh/JacketJK/image/nonuser.png" alt="รูปประจำตัว" id="addUserByAdmin_Profile" class="ios-avatar-img" onerror="this.onerror=null; this.src='https://cdn.jsdelivr.net/gh/JacketJK/image/nonuser.png'">
+                    <label for="addUserByAdmin_ProfileInput" class="ios-avatar-badge" title="คลิกเพื่ออัปโหลดรูปประจำตัว">
+                        <i class="fa-solid fa-camera"></i>
+                    </label>
+                    <input type="file" accept="image/*" id="addUserByAdmin_ProfileInput" class="d-none">
+                </div>
+                <div class="small text-secondary" style="font-size: 12px;">
+                    <i class="fa-solid fa-cloud-arrow-up me-1 text-primary"></i> คลิกกล้องเพื่อเลือกรูปถ่ายพนักงาน (รองรับ JPG, PNG)
+                </div>
+            </div>
+
+            <form id="formAddUser_Step1">
+                <div class="row g-3">
+                    <div class="col-sm-3 col-md-2">
+                        <div class="inputGroup">
+                            <select id="myHistory_General_Add1" required="" class="inputForm" autocomplete="off">
+                                <option value="นาย" selected>นาย</option>
+                                <option value="นาง">นาง</option>
+                                <option value="นางสาว">นางสาว</option>
+                                <option value="ดร.">ดร.</option>
+                                <option value="ผศ.ดร.">ผศ.ดร.</option>
+                                <option value="อ.">อ.</option>
+                            </select>
+                            <label for="myHistory_General_Add1">คำนำหน้า *</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-4 col-md-5">
+                        <div class="inputGroup">
+                            <input type="text" id="myHistory_General_Add2" required="" class="inputForm" autocomplete="off" placeholder=" ">
+                            <label for="myHistory_General_Add2">ชื่อ (ภาษาไทย) *</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-5 col-md-5">
+                        <div class="inputGroup">
+                            <input type="text" id="myHistory_General_Add3" required="" class="inputForm" autocomplete="off" placeholder=" ">
+                            <label for="myHistory_General_Add3">นามสกุล (ภาษาไทย) *</label>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <div class="inputGroup">
+                            <input type="text" id="myHistory_General_Add4" class="inputForm text-uppercase" autocomplete="off" placeholder=" ">
+                            <label for="myHistory_General_Add4">ชื่อ (English)</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="inputGroup">
+                            <input type="text" id="myHistory_General_Add5" class="inputForm text-uppercase" autocomplete="off" placeholder=" ">
+                            <label for="myHistory_General_Add5">นามสกุล (English)</label>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-4">
+                        <div class="inputGroup">
+                            <input type="text" id="myHistory_General_Add6" class="inputForm" autocomplete="off" placeholder=" ">
+                            <label for="myHistory_General_Add6">ชื่อเล่น</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="inputGroup">
+                            <input type="text" id="myHistory_General_Add7" class="inputForm text-uppercase" autocomplete="off" placeholder=" ">
+                            <label for="myHistory_General_Add7">ชื่อเล่น (EN)</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="inputGroup">
+                            <input type="text" id="myHistory_General_Add8" required="" class="inputForm dateSelect flatpickr" autocomplete="off" placeholder=" ">
+                            <i class="fa-regular field-icon fa-calendar-day"></i>
+                            <label for="myHistory_General_Add8">วันเกิด</label>
+                        </div>
+                    </div>
+
+                    <!-- Nationality & Gender (iOS Segmented Controls) -->
+                    <div class="col-sm-6">
+                        <label class="form-label font-size-13 fw-semibold text-secondary mb-2">ประเภทสัญชาติ *</label>
+                        <div class="ios-segmented-group">
+                            <div class="ios-segmented-item">
+                                <input type="radio" class="d-none ios-segmented-radio" name="myHistory_General_Add9" id="myHistory_General_Add9_1" value="TH" checked onchange="toggleNationAdd()">
+                                <label class="ios-segmented-btn" for="myHistory_General_Add9_1">
+                                    <i class="fa-solid fa-flag me-1 text-primary"></i> คนไทย
+                                </label>
+                            </div>
+                            <div class="ios-segmented-item">
+                                <input type="radio" class="d-none ios-segmented-radio" name="myHistory_General_Add9" id="myHistory_General_Add9_2" value="EN" onchange="toggleNationAdd()">
+                                <label class="ios-segmented-btn" for="myHistory_General_Add9_2">
+                                    <i class="fa-solid fa-globe me-1 text-info"></i> ต่างชาติ
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <label class="form-label font-size-13 fw-semibold text-secondary mb-2">เพศสภาพ *</label>
+                        <div class="ios-segmented-group">
+                            <div class="ios-segmented-item">
+                                <input type="radio" class="d-none ios-segmented-radio" name="myHistory_General_Add10" id="myHistory_General_Add10_1" value="M" checked>
+                                <label class="ios-segmented-btn" for="myHistory_General_Add10_1">
+                                    <i class="fa-solid fa-mars me-1 text-primary"></i> ชาย
+                                </label>
+                            </div>
+                            <div class="ios-segmented-item">
+                                <input type="radio" class="d-none ios-segmented-radio" name="myHistory_General_Add10" id="myHistory_General_Add10_2" value="F">
+                                <label class="ios-segmented-btn" for="myHistory_General_Add10_2">
+                                    <i class="fa-solid fa-venus me-1 text-danger"></i> หญิง
+                                </label>
+                            </div>
+                            <div class="ios-segmented-item">
+                                <input type="radio" class="d-none ios-segmented-radio" name="myHistory_General_Add10" id="myHistory_General_Add10_3" value="L">
+                                <label class="ios-segmented-btn" for="myHistory_General_Add10_3">
+                                    <i class="fa-solid fa-genderless me-1 text-secondary"></i> อื่นๆ
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Thai Citizen fields -->
+                    <div class="col-12" id="nation_thai_Add">
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <div class="inputGroup">
+                                    <input type="text" id="myHistory_General_Add11" class="inputForm input-idcard" maxlength="17" autocomplete="off" placeholder=" ">
+                                    <i class="fa-regular field-icon fa-address-card"></i>
+                                    <label for="myHistory_General_Add11">หมายเลขบัตรประชาชน (13 หลัก)</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="inputGroup">
+                                    <input type="text" id="myHistory_General_Add12" class="inputForm" autocomplete="off" placeholder=" ">
+                                    <i class="fa-regular field-icon fa-file-invoice-dollar"></i>
+                                    <label for="myHistory_General_Add12">เลขประจำตัวผู้เสียภาษี</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Foreigner fields -->
+                    <div class="col-12" id="nation_foreign_Add" style="display: none;">
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <div class="inputGroup">
+                                    <input type="text" id="myHistory_General_Add13" class="inputForm" autocomplete="off" placeholder=" ">
+                                    <i class="fa-regular field-icon fa-passport"></i>
+                                    <label for="myHistory_General_Add13">เลขที่หนังสือเดินทาง (Passport No.)</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="inputGroup">
+                                    <input type="text" id="myHistory_General_Add14" class="inputForm" autocomplete="off" placeholder=" ">
+                                    <label for="myHistory_General_Add14">เลขที่ใบอนุญาตทำงาน (Work Permit)</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="inputGroup">
+                                    <input type="text" id="myHistory_General_Add15" class="inputForm dateSelect flatpickr" autocomplete="off" placeholder=" ">
+                                    <i class="fa-regular field-icon fa-calendar-xmark"></i>
+                                    <label for="myHistory_General_Add15">วันที่ใบอนุญาตหมดอายุ</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="inputGroup">
+                                    <input type="text" id="myHistory_General_Add16" class="inputForm dateSelect flatpickr" autocomplete="off" placeholder=" ">
+                                    <i class="fa-regular field-icon fa-calendar-check"></i>
+                                    <label for="myHistory_General_Add16">วันที่ออกใบอนุญาต</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- STEP 2: ที่อยู่ & ข้อมูลการติดต่อ (Contact & Address) -->
+        <!-- ============================================================== -->
+        <div id="stepAddUser_step2" class="ios-user-card" style="display: none;">
+            <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-address-book text-primary fs-5"></i>
+                    <h5 class="fw-bold mb-0 text-dark">ข้อมูลการติดต่อและที่อยู่</h5>
+                </div>
+                <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 font-size-12">
+                    ขั้นตอน 2 จาก 4
+                </span>
+            </div>
+
+            <form id="formAddUser_Step2">
+                <!-- 1. Contact -->
+                <div class="mb-4">
+                    <h6 class="fw-semibold text-secondary font-size-13 text-uppercase mb-3">
+                        <i class="fa-solid fa-envelope me-1 text-primary"></i> ข้อมูลการติดต่อ
+                    </h6>
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <div class="inputGroup">
+                                <input type="email" id="addressAdd1" required="" class="inputForm" autocomplete="off" placeholder=" ">
+                                <i class="fa-regular field-icon fa-envelope"></i>
+                                <label for="addressAdd1">อีเมลติดต่อ (ใช้เป็นชื่อผู้ใช้) *</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="inputGroup">
+                                <input type="tel" id="addressAdd2" required="" class="inputForm input-tel" autocomplete="off" placeholder=" ">
+                                <i class="fa-regular field-icon fa-phone"></i>
+                                <label for="addressAdd2">หมายเลขโทรศัพท์ *</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="inputGroup">
+                                <input type="text" id="addressAdd3" class="inputForm" autocomplete="off" placeholder=" ">
+                                <i class="fa-brands field-icon fa-line text-success"></i>
+                                <label for="addressAdd3">Line ID</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="inputGroup">
+                                <input type="text" id="addressAdd4" class="inputForm" autocomplete="off" placeholder=" ">
+                                <i class="fa-brands field-icon fa-telegram text-info"></i>
+                                <label for="addressAdd4">Telegram ID</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Registered Address -->
+                <div class="mb-4 pt-3 border-top">
+                    <h6 class="fw-semibold text-secondary font-size-13 text-uppercase mb-3">
+                        <i class="fa-solid fa-house-user me-1 text-primary"></i> ที่อยู่ตามทะเบียนบ้าน
+                    </h6>
+                    <div class="row g-3">
+                        <div class="col-sm-3">
+                            <div class="inputGroup">
+                                <input type="text" id="addressAdd5" class="inputForm" autocomplete="off" placeholder=" ">
+                                <label for="addressAdd5">บ้านเลขที่</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="inputGroup">
+                                <input type="text" id="addressAdd6" class="inputForm" autocomplete="off" placeholder=" ">
+                                <label for="addressAdd6">หมู่ที่</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="inputGroup">
+                                <input type="text" id="addressAdd7" class="inputForm" autocomplete="off" placeholder=" ">
+                                <label for="addressAdd7">ซอย</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="inputGroup">
+                                <input type="text" id="addressAdd8" class="inputForm" autocomplete="off" placeholder=" ">
+                                <label for="addressAdd8">ถนน</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="inputGroup">
+                                <input type="text" id="addressAdd9" class="inputForm" placeholder="ตำบล / แขวง" autocomplete="off">
+                                <label for="addressAdd9">ตำบล / แขวง</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="inputGroup">
+                                <input type="text" id="addressAdd10" class="inputForm" placeholder="อำเภอ / เขต" autocomplete="off">
+                                <label for="addressAdd10">อำเภอ / เขต</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="inputGroup">
+                                <input type="text" id="addressAdd11" class="inputForm" placeholder="จังหวัด" autocomplete="off">
+                                <label for="addressAdd11">จังหวัด</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="inputGroup">
+                                <input type="text" id="addressAdd12" class="inputForm" placeholder="รหัสไปรษณีย์" autocomplete="off">
+                                <label for="addressAdd12">รหัสไปรษณีย์</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Current Address -->
+                <div class="mb-4 pt-3 border-top">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h6 class="fw-semibold text-secondary font-size-13 text-uppercase mb-0">
+                            <i class="fa-solid fa-map-location-dot me-1 text-primary"></i> ที่อยู่ปัจจุบัน
+                        </h6>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" value="1" id="addressAdd13" onchange="copyAddressToAddUser(this.checked)">
+                            <label class="form-check-label font-size-13 fw-semibold text-dark" for="addressAdd13">
+                                เหมือนกับที่อยู่ตามทะเบียนบ้าน
+                            </label>
+                        </div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-sm-3">
+                            <div class="inputGroup">
+                                <input type="text" id="addressAdd14" class="inputForm" autocomplete="off" placeholder=" ">
+                                <label for="addressAdd14">บ้านเลขที่</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="inputGroup">
+                                <input type="text" id="addressAdd15" class="inputForm" autocomplete="off" placeholder=" ">
+                                <label for="addressAdd15">หมู่ที่</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="inputGroup">
+                                <input type="text" id="addressAdd16" class="inputForm" autocomplete="off" placeholder=" ">
+                                <label for="addressAdd16">ซอย</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="inputGroup">
+                                <input type="text" id="addressAdd17" class="inputForm" autocomplete="off" placeholder=" ">
+                                <label for="addressAdd17">ถนน</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="inputGroup">
+                                <input type="text" id="addressAdd18" class="inputForm" placeholder="ตำบล / แขวง" autocomplete="off">
+                                <label for="addressAdd18">ตำบล / แขวง</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="inputGroup">
+                                <input type="text" id="addressAdd19" class="inputForm" placeholder="อำเภอ / เขต" autocomplete="off">
+                                <label for="addressAdd19">อำเภอ / เขต</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="inputGroup">
+                                <input type="text" id="addressAdd20" class="inputForm" placeholder="จังหวัด" autocomplete="off">
+                                <label for="addressAdd20">จังหวัด</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="inputGroup">
+                                <input type="text" id="addressAdd21" class="inputForm" placeholder="รหัสไปรษณีย์" autocomplete="off">
+                                <label for="addressAdd21">รหัสไปรษณีย์</label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="inputGroup flex-grow-1">
+                                    <input type="text" id="addressAdd22" class="inputForm font-monospace font-size-13" autocomplete="off" placeholder=" ">
+                                    <i class="fa-solid field-icon fa-location-crosshairs text-danger"></i>
+                                    <label for="addressAdd22">พิกัด GPS ละติจูด, ลองจิจูด (สำหรับลงเวลา WFH)</label>
+                                </div>
+                                <button type="button" class="btn btn-outline-primary rounded-4 py-2 px-3 flex-shrink-0" onclick="getCurrentLocationForAddUser()" title="ดึงพิกัดปัจจุบัน">
+                                    <i class="fa-solid fa-location-arrow me-1"></i> ดึงพิกัด GPS
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Emergency Contact -->
+                <div class="pt-3 border-top">
+                    <h6 class="fw-semibold text-secondary font-size-13 text-uppercase mb-3">
+                        <i class="fa-solid fa-truck-medical me-1 text-danger"></i> ข้อมูลติดต่อกรณีฉุกเฉิน
+                    </h6>
+                    <div class="row g-3">
+                        <div class="col-sm-4">
+                            <div class="inputGroup">
+                                <input type="text" id="addressAdd23" class="inputForm" autocomplete="off" placeholder=" ">
+                                <label for="addressAdd23">ชื่อผู้ติดต่อ</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="inputGroup">
+                                <input type="text" id="addressAdd24" class="inputForm" autocomplete="off" placeholder=" ">
+                                <label for="addressAdd24">นามสกุล</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="inputGroup">
+                                <select id="addressAdd25" class="inputForm" autocomplete="off">
+                                    <option value="บิดา" selected>บิดา</option>
+                                    <option value="มารดา">มารดา</option>
+                                    <option value="คู่สมรส">คู่สมรส</option>
+                                    <option value="บุตร">บุตร</option>
+                                    <option value="พี่น้อง">พี่น้อง</option>
+                                    <option value="ญาติ">ญาติ</option>
+                                    <option value="เพื่อน">เพื่อน</option>
+                                </select>
+                                <label for="addressAdd25">ความสัมพันธ์</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="inputGroup">
+                                <input type="tel" id="addressAdd26" class="inputForm input-tel" autocomplete="off" placeholder=" ">
+                                <i class="fa-regular field-icon fa-phone"></i>
+                                <label for="addressAdd26">หมายเลขโทรศัพท์ติดต่อฉุกเฉิน</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- STEP 3: องค์กร & การจ้างงาน (Agency & Employment) -->
+        <!-- ============================================================== -->
+        <div id="stepAddUser_step3" class="ios-user-card" style="display: none;">
+            <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-building-user text-primary fs-5"></i>
+                    <h5 class="fw-bold mb-0 text-dark">ข้อมูลองค์กรและการจ้างงาน</h5>
+                </div>
+                <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 font-size-12">
+                    ขั้นตอน 3 จาก 4
+                </span>
+            </div>
+
+            <form id="formAddUser_Step3">
+                <!-- Org Details -->
+                <div class="mb-4">
+                    <h6 class="fw-semibold text-secondary font-size-13 text-uppercase mb-3">
+                        <i class="fa-solid fa-sitemap me-1 text-primary"></i> ข้อมูลตำแหน่งและสังกัด
+                    </h6>
+                    <div class="row g-3">
+                        <div class="col-sm-4">
+                            <div class="inputGroup">
+                                <input type="text" id="informationAdd1" required="" class="inputForm font-monospace fw-bold text-primary" autocomplete="off" placeholder=" ">
+                                <i class="fa-regular field-icon fa-id-badge"></i>
+                                <label for="informationAdd1">รหัสพนักงาน *</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="inputGroup">
+                                <input type="text" id="informationAdd2" required="" class="inputForm" autocomplete="off" placeholder=" ">
+                                <i class="fa-regular field-icon fa-building"></i>
+                                <label for="informationAdd2">แผนก / ฝ่าย / สำนัก *</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="inputGroup">
+                                <select id="informationAdd3" required="" class="inputForm" autocomplete="off"></select>
+                                <label for="informationAdd3">ตำแหน่งงาน *</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-12">
+                            <div class="inputGroup">
+                                <select id="informationAdd4" class="inputForm" autocomplete="off"></select>
+                                <label for="informationAdd4">หัวหน้างานโดยตรง (Manager / Approver)</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Employment Type & Shift -->
+                <div class="mb-4 pt-3 border-top">
+                    <h6 class="fw-semibold text-secondary font-size-13 text-uppercase mb-3">
+                        <i class="fa-solid fa-clock-rotate-left me-1 text-primary"></i> เงื่อนไขและรูปแบบการทำงาน
+                    </h6>
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <div class="inputGroup">
+                                <select id="informationAdd5" required="" class="inputForm" autocomplete="off"></select>
+                                <label for="informationAdd5">กะการทำงาน *</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="inputGroup">
+                                <select id="informationAdd6" required="" class="inputForm" autocomplete="off"></select>
+                                <label for="informationAdd6">ปฏิทินวันหยุด *</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="inputGroup">
+                                <select id="informationAdd7" required="" class="inputForm" autocomplete="off"></select>
+                                <label for="informationAdd7">สถานะการจ้าง *</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="inputGroup">
+                                <select id="informationAdd8" required="" class="inputForm" autocomplete="off"></select>
+                                <label for="informationAdd8">ประเภทการจ้าง *</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dates -->
+                <div class="mb-4 pt-3 border-top">
+                    <h6 class="fw-semibold text-secondary font-size-13 text-uppercase mb-3">
+                        <i class="fa-solid fa-calendar-days me-1 text-primary"></i> วันที่สำคัญในการทำงาน
+                    </h6>
+                    <div class="row g-3">
+                        <div class="col-sm-4">
+                            <div class="inputGroup">
+                                <input type="text" id="informationAdd9" required="" class="inputForm dateSelect flatpickr" autocomplete="off" placeholder=" ">
+                                <i class="fa-regular field-icon fa-calendar-check"></i>
+                                <label for="informationAdd9">วันที่เริ่มทำงาน *</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="inputGroup">
+                                <input type="text" id="informationAdd10" required="" class="inputForm dateSelect flatpickr" autocomplete="off" placeholder=" ">
+                                <i class="fa-regular field-icon fa-calendar-star"></i>
+                                <label for="informationAdd10">วันที่เริ่มใช้งานระบบ *</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="inputGroup">
+                                <input type="text" id="informationAdd11" class="inputForm dateSelect flatpickr" autocomplete="off" placeholder=" ">
+                                <i class="fa-regular field-icon fa-award"></i>
+                                <label for="informationAdd11">วันที่บรรจุแต่งตั้ง</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Workplace & Time recording -->
+                <div class="pt-3 border-top">
+                    <h6 class="fw-semibold text-secondary font-size-13 text-uppercase mb-3">
+                        <i class="fa-solid fa-location-pin me-1 text-primary"></i> สถานที่ปฏิบัติงาน & การลงเวลา
+                    </h6>
+                    <div class="row g-3">
+                        <div class="col-sm-8">
+                            <div class="inputGroup">
+                                <select id="informationAdd12" required="" class="inputForm" autocomplete="off"></select>
+                                <label for="informationAdd12">สถานที่ทำงานหลัก *</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <label class="form-label font-size-13 fw-semibold text-secondary mb-2">บันทึกเวลาเข้างาน *</label>
+                            <div class="ios-segmented-group">
+                                <div class="ios-segmented-item">
+                                    <input type="radio" class="d-none ios-segmented-radio" name="informationAdd13" id="informationAdd13_1" value="1" checked>
+                                    <label class="ios-segmented-btn" for="informationAdd13_1">
+                                        <i class="fa-solid fa-fingerprint me-1 text-success"></i> บันทึก
+                                    </label>
+                                </div>
+                                <div class="ios-segmented-item">
+                                    <input type="radio" class="d-none ios-segmented-radio" name="informationAdd13" id="informationAdd13_2" value="0">
+                                    <label class="ios-segmented-btn" for="informationAdd13_2">
+                                        <i class="fa-solid fa-ban me-1 text-secondary"></i> ไม่บันทึก
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- STEP 4: เงินเดือน & บัญชีธนาคาร (Salary & Compensation) -->
+        <!-- ============================================================== -->
+        <div id="stepAddUser_step4" class="ios-user-card" style="display: none;">
+            <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-money-check-dollar text-success fs-5"></i>
+                    <h5 class="fw-bold mb-0 text-dark">รายละเอียดเงินเดือนและบัญชีรับเงิน</h5>
+                </div>
+                <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-3 py-1 font-size-12">
+                    ขั้นตอน 4 จาก 4 (สุดท้าย)
+                </span>
+            </div>
+
+            <form id="formAddUser_Step4">
+                <div class="mb-4">
+                    <label class="form-label font-size-13 fw-semibold text-secondary mb-2">วิธีการชำระเงิน *</label>
+                    <div class="ios-segmented-group" style="max-width: 320px;">
+                        <div class="ios-segmented-item">
+                            <input type="radio" class="d-none ios-segmented-radio" name="salary_manementAdd" id="salary_manement_Add1" value="BK" checked onchange="toggleInSalaryAdd()">
+                            <label class="ios-segmented-btn" for="salary_manement_Add1">
+                                <i class="fa-solid fa-building-columns me-1 text-primary"></i> ธนาคาร
+                            </label>
+                        </div>
+                        <div class="ios-segmented-item">
+                            <input type="radio" class="d-none ios-segmented-radio" name="salary_manementAdd" id="salary_manement_Add2" value="CH" onchange="toggleInSalaryAdd()">
+                            <label class="ios-segmented-btn" for="salary_manement_Add2">
+                                <i class="fa-solid fa-money-bill-wave me-1 text-success"></i> เงินสด
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bank fields -->
+                <div id="salaryContainerAdd1" class="mb-4 p-3 rounded-4 bg-light border">
+                    <h6 class="fw-semibold text-secondary font-size-13 text-uppercase mb-3">
+                        <i class="fa-solid fa-credit-card me-1 text-primary"></i> ข้อมูลบัญชีธนาคาร
+                    </h6>
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <div class="inputGroup">
+                                <select id="salary_manementAdd2" class="inputForm" autocomplete="off"></select>
+                                <label for="salary_manementAdd2">ธนาคาร *</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="inputGroup">
+                                <input type="text" id="salary_manementAdd3" class="inputForm font-monospace" autocomplete="off" placeholder=" ">
+                                <i class="fa-regular field-icon fa-credit-card"></i>
+                                <label for="salary_manementAdd3">เลขที่บัญชีธนาคาร *</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Salary amount & type -->
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="inputGroup">
+                            <select id="salary_manementAdd1" required="" class="inputForm" autocomplete="off"></select>
+                            <label for="salary_manementAdd1">ประเภทการจ่ายเงิน *</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="inputGroup">
+                            <input type="text" id="salary_manementAdd4" required="" class="inputForm fw-bold text-success font-monospace font-size-16" autocomplete="off" placeholder=" ">
+                            <span class="field-icon fw-bold">฿</span>
+                            <label for="salary_manementAdd4">จำนวนเงินเดือน (บาท) *</label>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+<!-- ============================================================== -->
+<!-- Fixed Glassmorphic Bottom Navigation Bar -->
+<!-- ============================================================== -->
+<div class="ios-bottom-action-bar">
+    <div class="ios-bottom-action-inner">
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge rounded-pill bg-light text-secondary border px-3 py-2 font-size-12">
+                <i class="fa-solid fa-list-check me-1 text-primary"></i> ขั้นตอนที่ <strong id="currentStepBadgeText">1</strong> / 4
+            </span>
+            <span class="d-none d-md-inline text-muted font-size-13" id="currentStepDescText">
+                กรอกข้อมูลส่วนบุคคลและข้อมูลทั่วไป
+            </span>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-4 py-2 font-size-13" id="prevAdduserBtn" style="display: none;">
+                <i class="fa-solid fa-chevron-left me-1"></i> ย้อนกลับ
+            </button>
+            <button type="button" class="btn btn-primary rounded-pill px-4 py-2 font-size-13 fw-semibold shadow-sm" id="nextAdduserBtn">
+                ต่อไป <i class="fa-solid fa-chevron-right ms-1"></i>
+            </button>
+            <button type="button" class="btn btn-success rounded-pill px-4 py-2 font-size-13 fw-semibold shadow-sm" id="saveAdduserBtn" style="display: none;">
+                <i class="fa-solid fa-floppy-disk me-1"></i> บันทึกข้อมูลพนักงาน
+            </button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,189 @@
+<div class="head-title">
+    <div class="left">
+        <h2 class="text-uppercase"><i class="fa-duotone fa-solid fa-clipboard-check"></i> การอนุมัติคำขอ Approve request</h2>
+        <ul class="breadcrumb">
+            <li>
+                <a>ระบบบริหารบุคลากร</a>
+            </li>
+            <li><i class="fa-regular fa-chevron-right"></i></li>
+            <li>
+                <a class="active">อนุมัติ</a>
+            </li>
+            <li style="display:none"><i class="fa-regular fa-chevron-right"></i></li>
+            <li>
+                <a style="display:none"></a>
+            </li>
+        </ul>
+    </div>
+    <div class="right">         
+
+    </div>
+</div>
+
+
+<div class="data-contianer">
+    <div class="container-fluid">
+        <div class="row my-3">
+            <div class="col-sm-4">
+                <div class="inputGroup mt-1">
+                    <input type="search" id="filterApprove1" required="" class="inputForm" autocomplete="off">
+                    <i class="fa-regular field-icon fa-magnifying-glass"></i>
+                    <label for="filterApprove1">เลขที่เอกสาร, ชื่อพนักงาน</label>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="d-flex justify-content-center align-items-center w-100 py-1" role="group">
+                    <input type="radio" class="btn-check" name="filterApprove2" id="filterApprove2_1" autocomplete="off" value="1" checked onchange="switchApproveTab(1)">
+                    <label class="btn btn-outline-check btn-lg rounded-end-0 w-100" for="filterApprove2_1" onclick="setTimeout(() => switchApproveTab(1), 10)">เอกสารอนุมัติ</label>
+
+                    <input type="radio" class="btn-check" name="filterApprove2" id="filterApprove2_2" autocomplete="off" value="2" onchange="switchApproveTab(2)">
+                    <label class="btn btn-outline-check btn-lg rounded-start-0 rounded-end-0 w-100" for="filterApprove2_2" onclick="setTimeout(() => switchApproveTab(2), 10)">เปลี่ยนกะ</label>
+
+                    <input type="radio" class="btn-check" name="filterApprove2" id="filterApprove2_3" autocomplete="off" value="3" onchange="switchApproveTab(3)">
+                    <label class="btn btn-outline-check btn-lg rounded-start-0 w-100" for="filterApprove2_3" onclick="setTimeout(() => switchApproveTab(3), 10)">เปลี่ยนเวลา</label>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="inputGroup">
+                    <select id="filterApprove3" required="" class="inputForm" autocomplete="off">
+                        <option value="all" selected>ทุกช่วงเวลา</option>
+                        <option value="2569">ปี 2569</option>
+                        <option value="2568">ปี 2568</option>
+                    </select>
+                    <label for="filterApprove3">ช่วงเวลา</label>
+                </div>
+            </div>
+        </div>
+        <div class="row my-3 align-items-center">
+            <div class="col-sm-2">
+                <div class="inputGroup">
+                    <select id="filterApprove4" required="" class="inputForm" autocomplete="off">
+                        <option value="all" selected>ทั้งหมด</option>
+                        <option value="รออนุมัติ">รออนุมัติ</option>
+                        <option value="อนุมัติแล้ว">อนุมัติแล้ว</option>
+                        <option value="ไม่อนุมัติ">ไม่อนุมัติ</option>
+                    </select>
+                    <label for="filterApprove4">สถานะ</label>
+                </div>
+            </div>
+            <div class="col-sm-3" id="filterApproveCategoryBox">
+                <div class="inputGroup">
+                    <select id="filterApproveCategory" required="" class="inputForm" autocomplete="off" onchange="if(typeof renderApprovalsTable==='function') renderApprovalsTable()">
+                        <option value="all" selected>ทุกประเภทคำขอ (ลางาน/WFH/โอที/เบิกเงิน)</option>
+                        <option value="ลางาน">ลางาน (Leave)</option>
+                        <option value="นอกสถานที่/WFH">ปฏิบัติงานนอกสถานที่ (WFH)</option>
+                        <option value="โอที (OT)">โอที (Overtime)</option>
+                        <option value="เบิกค่าใช้จ่าย">ค่าใช้จ่าย & เบิกเงิน (Expense)</option>
+                    </select>
+                    <label for="filterApproveCategory">ประเภทเอกสารอนุมัติ</label>
+                </div>
+            </div>
+        </div>
+
+        <div id="approve_container1" class="mb-3">
+            <span class="fw-normal text-secondary font-size-12" id="countTextApprove1">รายการเอกสารอนุมัติ</span>
+            <div class="table-responsive mt-2">
+                <table class="table table-custom align-middle" id="table_ApproveUnified">
+                    <thead class="table-secondery">
+                        <tr>
+                            <th>เลขที่</th>
+                            <th>ประเภทคำขอ</th>
+                            <th>พนักงานผู้ยื่น</th>
+                            <th>รายละเอียด / เหตุผล</th>
+                            <th>ช่วงเวลา / วันที่</th>
+                            <th>สถานะเอกสาร</th>
+                            <th>ไฟล์แนบ (Drive)</th>
+                            <th class="text-center" style="min-width: 170px;">การดำเนินการ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="8" class="text-center py-4 text-secondary">
+                                <div class="spinner-border spinner-border-sm text-primary me-2"></div> กำลังโหลดรายการรออนุมัติ...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="approve_container2" class="mb-3" style="display: none;">
+            <span class="fw-normal text-secondary font-size-12" id="countTextApprove2">รายการขอเปลี่ยนกะการทำงาน</span>
+            <div class="table-responsive mt-2">
+                <table class="table table-custom align-middle" id="table_ApproveShift">
+                    <thead class="table-secondery">
+                        <tr>
+                            <th>เลขที่</th>
+                            <th>ประเภท</th>
+                            <th>พนักงานผู้ยื่น</th>
+                            <th>กะที่ขอเปลี่ยน / สลับกับ</th>
+                            <th>วันที่สลับ/เปลี่ยน</th>
+                            <th>สถานะเอกสาร</th>
+                            <th>ไฟล์แนบ (Drive)</th>
+                            <th class="text-center" style="min-width: 170px;">การดำเนินการ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="8" class="text-center py-4 text-secondary">
+                                <div class="spinner-border spinner-border-sm text-primary me-2"></div> กำลังโหลดรายการรออนุมัติ...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="approve_container3" class="mb-3" style="display: none;">
+            <span class="fw-normal text-secondary font-size-12">ไม่มีคำขอ</span>
+
+            <div class="table-responsive mt-2">
+                <table 
+                    id="table_RequestChangeTime"
+                    data-toggle="table"
+                    data-classes="table table-custom align-middle"
+                    data-pagination="true"
+                    data-locale="th-TH">
+                    <thead class="table-secondery">
+                        <tr>
+                            <th data-field="checkbox">
+                                <label class="container-checkbox ms-2">
+                                    <input type="checkbox" id="allCBRequestChangeTime">
+                                    <div class="checkmarkIndeterminate"></div>
+                                </label>
+                            </th>
+                            <th data-field="numberdoc" data-sortable="true">เลขที่</th>
+                            <th data-field="statusdoc" data-sortable="true">สถานะเอกสาร</th>
+                            <th data-field="employee" data-sortable="true">พนักงาน</th>
+                            <th data-field="oldtime" data-sortable="true">เวลาเดิม</th>
+                            <th data-field="timerequest" data-sortable="true">เวลาที่ขอเปลี่ยน</th>
+                            <th data-field="note" data-sortable="true">เหตุผล</th>
+                            <th data-field="datecreate" data-sortable="true">วันที่สร้าง</th>
+                            <th data-field="action" class="text-center" style="min-width: 170px;">การดำเนินการ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="container-fluid position-fixed sticky-container" id="console_requestCT" style="width: 80%;display: none;">
+                <div class="p-2 px-3 rounded-top-4 shadow bg-sticky">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <button class="btn btn-delete border-0 rounded-3 px-4" id="rejectRequestCtBtn">ปฏิเสธ</button>
+                        </div>
+                        <div>
+                            <span class="font-size-12 text-secondary" id="selecttextRequestCT">เลือก 0 เอกสาร</span>
+                        </div>
+                        <div class="">
+                            <button class="btn btn-cancel rounded-3 px-4" id="editRequestCtBtn">ส่งกลับ</button>
+                            <button class="btn btn-tone rounded-3 px-4 ms-2" id="approveRequestCtBtn">อนุมัติ</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,405 @@
+<div class="head-title">
+    <div class="left">
+        <h2 class="text-uppercase"><i class="fa-duotone fa-solid fa-file-certificate text-tone"></i> ระบบการออกจดหมาย/หนังสือรับรอง Certificate & Letter</h2>
+        <ul class="breadcrumb">
+            <li>
+                <a>ระบบการทำงาน</a>
+            </li>
+            <li><i class="fa-regular fa-chevron-right"></i></li>
+            <li>
+                <a class="active" id="textBreadcrumbLetter">ขอหนังสือรับรอง</a>
+            </li>
+            <li style="display:none"><i class="fa-regular fa-chevron-right"></i></li>
+            <li>
+                <a style="display:none"></a>
+            </li>
+        </ul>
+    </div>
+    <div class="right">         
+    </div>
+</div>
+
+<!-- Navigation Tabs in Original System Style -->
+<div class="data-contianer mb-0 pb-0">
+    <div class="container-fluid mt-2">
+        <div class="nav-tabs-wrapper nav-tabs-Letter">
+            <div class="nav-tabs-container">
+                <ul class="nav nav-tabs pe-4">
+                    <li class="nav-item">
+                        <a class="nav-link profile-tap active" id="tabLetter1" role="button" onclick="changePageLetter(1)">ยื่นคำขอออกหนังสือรับรอง</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link profile-tap" id="tabLetter2" role="button" onclick="changePageLetter(2)">ประวัติคำขอของฉัน</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link profile-tap" id="tabLetter3" role="button" onclick="changePageLetter(3)">จัดการและอนุมัติ (HR)</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================== -->
+<!-- PAGE 1: ยื่นคำขอออกหนังสือรับรอง                                -->
+<!-- ============================================================== -->
+<div class="data-contianer" id="letterPage1" style="display: none;">
+    <div class="container-fluid"> 
+        <div class="head mb-3">
+            <h5><i class="fa-solid fa-file-signature"></i> ยื่นคำขอออกหนังสือรับรอง</h5>
+        </div>
+
+        <!-- Employee Info Card -->
+        <div class="card rounded-4 border-0 shadow-sm p-3 mb-4 bg-white">
+            <div class="d-flex align-items-center">
+                <div class="overflow-hidden rounded-circle border border-2 border-primary border-opacity-25" style="width: 70px; height: 70px;">
+                    <img class="user-profile w-100 h-100 object-fit-cover" src="https://cdn.jsdelivr.net/gh/JacketJK/image/nonuser.png">
+                </div>
+                <div class="d-flex flex-column ms-3">
+                    <span class="fw-bold fs-6 text-dark">ผู้ขอรับรอง: <span class="text-fullname text-primary"></span></span>
+                    <span class="text-muted small mt-1">ตำแหน่ง: <span class="text-jobwork fw-medium text-dark"></span> | สังกัดฝ่าย: <span class="text-department fw-medium text-dark"></span></span>
+                    <span class="text-muted small mt-1"><i class="fa-solid fa-envelope me-1"></i><span class="text-email"></span> | <i class="fa-solid fa-phone me-1"></i><span class="text-tel"></span></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Form Column -->
+            <div class="col-lg-7">
+                <div class="card rounded-4 border-0 shadow-sm p-4 bg-white">
+                    <h6 class="text-tone mb-4"><i class="fa-solid fa-pen-nib me-2"></i>กรอกข้อมูลคำขอออกหนังสือ</h6>
+
+                    <form id="formLetterRequest">
+                        <div class="row g-3">
+                            <div class="col-sm-8">
+                                <div class="inputGroup">
+                                    <select id="letterType" class="inputForm" required="" onchange="updateLetterPreview()">
+                                        <option value="หนังสือรับรองการทำงาน">หนังสือรับรองการทำงาน (ภาษาไทย)</option>
+                                        <option value="Certificate of Employment">Certificate of Employment (ภาษาอังกฤษ)</option>
+                                        <option value="หนังสือรับรองเงินเดือนและรายได้">หนังสือรับรองเงินเดือนและรายได้ (ภาษาไทย)</option>
+                                        <option value="Salary Certificate">Salary Certificate (ภาษาอังกฤษ)</option>
+                                        <option value="หนังสือรับรองเพื่อยื่นขอวีซ่า (Visa Certificate)">หนังสือรับรองเพื่อยื่นขอวีซ่า (ภาษาอังกฤษ)</option>
+                                        <option value="หนังสือรับรองผ่านการทดลองงาน">หนังสือรับรองผ่านการทดลองงาน (ภาษาไทย)</option>
+                                    </select>
+                                    <label for="letterType">ประเภทหนังสือรับรอง *</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="inputGroup">
+                                    <select id="letterLanguage" class="inputForm" onchange="updateLetterPreview()">
+                                        <option value="ไทย">ภาษาไทย</option>
+                                        <option value="อังกฤษ">English</option>
+                                    </select>
+                                    <label for="letterLanguage">ภาษาที่ต้องการ *</label>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <div class="inputGroup">
+                                    <select id="letterPurpose" class="inputForm" required="" onchange="updateLetterPreview()">
+                                        <option value="ยื่นขอสินเชื่อ / กู้ยืมสถาบันการเงิน">ยื่นขอสินเชื่อ / กู้ยืมสถาบันการเงิน</option>
+                                        <option value="สมัครบัตรเครดิต">สมัครบัตรเครดิต</option>
+                                        <option value="ยื่นขอวีซ่าเพื่อการท่องเที่ยว / ดูงาน">ยื่นขอวีซ่าเพื่อการท่องเที่ยว / ดูงาน</option>
+                                        <option value="สมัครศึกษาต่อ">สมัครศึกษาต่อ</option>
+                                        <option value="ติดต่อหน่วยงานราชการ">ติดต่อหน่วยงานราชการ</option>
+                                        <option value="ใช้เป็นหลักฐานทั่วไป">ใช้เป็นหลักฐานทั่วไป</option>
+                                    </select>
+                                    <label for="letterPurpose">วัตถุประสงค์ในการนำไปใช้ *</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="inputGroup">
+                                    <input type="text" id="letterDestination" class="inputForm" required="" placeholder=" " oninput="updateLetterPreview()" autocomplete="off">
+                                    <label for="letterDestination">สถาบัน/หน่วยงานที่ต้องการยื่นถึง</label>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6" id="groupSalaryInput">
+                                <div class="inputGroup">
+                                    <input type="number" id="letterSalary" class="inputForm" required="" placeholder=" " value="35000" oninput="updateLetterPreview()" autocomplete="off">
+                                    <label for="letterSalary">ฐานเงินเดือนปัจจุบัน (บาท/เดือน)</label>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <div class="inputGroup">
+                                    <input type="text" id="letterNeededDate" class="inputForm flatpickr" required="" placeholder=" " autocomplete="off">
+                                    <i class="fa-regular field-icon fa-calendar-lines"></i>
+                                    <label for="letterNeededDate">วันที่ต้องการรับเอกสาร *</label>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <div class="inputGroup">
+                                    <select id="letterReceiveType" class="inputForm" required="">
+                                        <option value="ไฟล์ดิจิทัล (PDF พร้อมตราประทับ)">ไฟล์ดิจิทัล (PDF พร้อมตราประทับ)</option>
+                                        <option value="เอกสารฉบับจริง (ลงลายมือชื่อและตราประทับ)">เอกสารฉบับจริง (ลงลายมือชื่อและตราประทับ)</option>
+                                    </select>
+                                    <label for="letterReceiveType">รูปแบบการรับเอกสาร *</label>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <div class="inputGroup">
+                                    <input type="text" id="letterRemark" class="inputForm" required="" placeholder=" " autocomplete="off">
+                                    <label for="letterRemark">หมายเหตุเพิ่มเติม</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="opacity-25 my-4">
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <button type="button" class="btn btn-outline-tone rounded-3 px-4 py-2" onclick="openPrintModalDirect()">
+                                <i class="fa-regular fa-eye me-1"></i> ดูตัวอย่างเต็มหน้า
+                            </button>
+                            <div>
+                                <button type="reset" class="btn btn-cancel rounded-3 px-4 py-2 me-2">
+                                    ล้างข้อมูล
+                                </button>
+                                <button type="button" class="btn btn-tone rounded-3 px-4 py-2" id="btnSubmitLetterRequest" onclick="submitLetterRequest()">
+                                    <i class="fa-regular fa-paper-plane me-1"></i> ยื่นคำขอหนังสือ
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Live Preview Column -->
+            <div class="col-lg-5">
+                <div class="card rounded-4 border-0 shadow-sm p-3 bg-white h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="text-tone mb-0"><i class="fa-solid fa-file-magnifying-glass me-2"></i>ตัวอย่างหนังสือแบบเรียลไทม์ (Live Preview)</h6>
+                        <span class="badge text-bg-light border small">ร่างตัวอย่าง</span>
+                    </div>
+
+                    <!-- Mini Letter Paper Mockup -->
+                    <div class="paper-preview-sheet border rounded-3 p-4 bg-light shadow-xs position-relative" style="min-height: 440px; font-size: 13px; line-height: 1.6; background-color: #fdfdfd !important;">
+                        <div class="text-center mb-3">
+                            <img src="https://raw.githubusercontent.com/JacketJK/image/main/uploads/Logo_inside_sm.png" style="width: 48px; height: 48px;" alt="Logo" class="mb-1">
+                            <div class="fw-bold fs-6 text-dark" id="previewAgencyName">สำนักงานอิเล็กทรอนิกส์ E-Smart Office</div>
+                            <div class="text-muted" style="font-size: 11px;">ระบบสารบรรณและงานบุคลากรดิจิทัล</div>
+                        </div>
+
+                        <div class="d-flex justify-content-between small text-muted mb-3 pb-2 border-bottom">
+                            <div>เลขที่: <span id="previewDocNo" class="fw-bold text-dark">ศธ ๐๒๑๐/XXXX</span></div>
+                            <div>วันที่: <span id="previewDate" class="text-dark">18 พฤศจิกายน 2569</span></div>
+                        </div>
+
+                        <div class="mb-2">
+                            <strong>เรื่อง:</strong> <span id="previewSubject" class="text-primary fw-medium">หนังสือรับรองการทำงาน</span><br>
+                            <strong>เรียน:</strong> <span id="previewDestination" class="text-dark">ผู้ที่เกี่ยวข้อง</span>
+                        </div>
+
+                        <div class="mt-3 text-secondary text-indent" id="previewContentBody" style="text-align: justify; text-indent: 2em;">
+                            หนังสือฉบับนี้ให้ไว้เพื่อรับรองว่า <strong class="text-dark text-fullname">นายสมชาย ตัวอย่าง</strong> ปัจจุบันดำรงตำแหน่ง <strong class="text-dark text-jobwork">เจ้าหน้าที่บริหารงานทั่วไป</strong> สังกัด <strong class="text-dark text-department">ฝ่ายพัฒนาระบบ</strong> ได้ปฏิบัติหน้าที่ด้วยความเรียบร้อยและมีผลการปฏิบัติงานเป็นไปตามเกณฑ์มาตรฐานของหน่วยงาน
+                        </div>
+
+                        <div class="mt-4 pt-4 text-end" style="margin-right: 20px;">
+                            <div class="d-inline-block text-center">
+                                <div class="text-muted mb-1" style="font-size: 11px;">(ลงชื่อทางอิเล็กทรอนิกส์)</div>
+                                <div class="fw-bold text-dark">ผู้อำนวยการฝ่ายทรัพยากรบุคคล</div>
+                                <div class="text-muted small">E-Smart Office Agency</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================== -->
+<!-- PAGE 2: ประวัติคำขอของฉัน                                      -->
+<!-- ============================================================== -->
+<div class="data-contianer" id="letterPage2" style="display: none;">
+    <div class="container-fluid"> 
+        <div class="head mb-3">
+            <h5><i class="fa-solid fa-clock-rotate-left"></i> ประวัติคำขอหนังสือรับรองของฉัน</h5>
+        </div>
+
+        <!-- Filter bar -->
+        <div class="card rounded-4 border-0 shadow-sm p-3 mb-4 bg-white">
+            <div class="row g-2 align-items-center">
+                <div class="col-sm-5">
+                    <div class="inputGroup">
+                        <input type="search" id="filterMyLetterSearch" class="inputForm" required="" placeholder=" " autocomplete="off">
+                        <i class="fa-regular field-icon fa-magnifying-glass"></i>
+                        <label for="filterMyLetterSearch">ค้นหาคำขอ</label>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="inputGroup">
+                        <select id="filterMyLetterStatus" class="inputForm" required="" onchange="renderMyLettersTable()">
+                            <option value="">ทุกสถานะ</option>
+                            <option value="รอดำเนินการ">รอดำเนินการ</option>
+                            <option value="อนุมัติแล้ว">อนุมัติแล้ว / พร้อมออกเอกสาร</option>
+                            <option value="ไม่อนุมัติ">ไม่อนุมัติ</option>
+                        </select>
+                        <label for="filterMyLetterStatus">สถานะคำขอ</label>
+                    </div>
+                </div>
+                <div class="col-sm-3 text-end">
+                    <button class="btn btn-tone rounded-3 px-4 py-2" onclick="loadMyLetters()">
+                        <i class="fa-solid fa-arrows-rotate me-1"></i> โหลดข้อมูลใหม่
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table of my requests -->
+        <div class="card rounded-4 border-0 shadow-sm p-3 bg-white">
+            <div class="table-responsive">
+                <table 
+                    id="table_myLetters"
+                    data-toggle="table"
+                    data-classes="table table-custom align-middle"
+                    data-pagination="true"
+                    data-page-size="10"
+                    data-locale="th-TH">
+                    <thead class="table-secondery">
+                        <tr>
+                            <th data-field="docNo" data-sortable="true">เลขที่หนังสือ</th>
+                            <th data-field="letterType" data-sortable="true">ประเภทหนังสือรับรอง</th>
+                            <th data-field="createdAt" data-sortable="true">วันที่ยื่นคำขอ</th>
+                            <th data-field="purpose">วัตถุประสงค์</th>
+                            <th data-field="neededDate" data-sortable="true">กำหนดรับ</th>
+                            <th data-field="statusBadge" data-sortable="true" class="text-center">สถานะ</th>
+                            <th data-field="actions" class="text-center">จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================== -->
+<!-- PAGE 3: จัดการและอนุมัติหนังสือรับรอง (HR Management)             -->
+<!-- ============================================================== -->
+<div class="data-contianer" id="letterPage3" style="display: none;">
+    <div class="container-fluid"> 
+        <div class="head mb-3">
+            <h5><i class="fa-solid fa-user-shield"></i> จัดการและอนุมัติหนังสือรับรอง (HR / Admin Management)</h5>
+        </div>
+
+        <!-- KPI Summary Cards in System Style -->
+        <div class="row g-3 mb-4">
+            <div class="col-sm-3 col-6">
+                <div class="modern-dashboard-kpi kpi-blue">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="kpi-info-content">
+                            <span class="kpi-title">คำขอทั้งหมด</span>
+                            <h3 class="kpi-value"><span id="kpiLetterTotal">0</span> <span class="kpi-unit">รายการ</span></h3>
+                            <span class="kpi-subtext"><i class="fa-regular fa-folder-closed me-1 opacity-75"></i> รายการคำขอในระบบ</span>
+                        </div>
+                        <div class="kpi-icon-box">
+                            <i class="fa-duotone fa-solid fa-folder-open"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-3 col-6">
+                <div class="modern-dashboard-kpi kpi-amber">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="kpi-info-content">
+                            <span class="kpi-title">รออนุมัติ</span>
+                            <h3 class="kpi-value"><span id="kpiLetterPending">0</span> <span class="kpi-unit">รายการ</span></h3>
+                            <span class="kpi-subtext"><i class="fa-solid fa-clock text-warning me-1"></i> รอฝ่ายบุคคลพิจารณา</span>
+                        </div>
+                        <div class="kpi-icon-box">
+                            <i class="fa-duotone fa-solid fa-clock-three"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-3 col-6">
+                <div class="modern-dashboard-kpi kpi-green">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="kpi-info-content">
+                            <span class="kpi-title">อนุมัติแล้ว</span>
+                            <h3 class="kpi-value"><span id="kpiLetterApproved">0</span> <span class="kpi-unit">รายการ</span></h3>
+                            <span class="kpi-subtext"><i class="fa-solid fa-check-double text-success me-1"></i> พร้อมออกเอกสาร</span>
+                        </div>
+                        <div class="kpi-icon-box">
+                            <i class="fa-duotone fa-solid fa-circle-check"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-3 col-6">
+                <div class="modern-dashboard-kpi kpi-red">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="kpi-info-content">
+                            <span class="kpi-title">ไม่อนุมัติ</span>
+                            <h3 class="kpi-value"><span id="kpiLetterRejected">0</span> <span class="kpi-unit">รายการ</span></h3>
+                            <span class="kpi-subtext"><i class="fa-solid fa-circle-xmark text-danger me-1"></i> ถูกปฏิเสธคำขอ</span>
+                        </div>
+                        <div class="kpi-icon-box">
+                            <i class="fa-duotone fa-solid fa-circle-xmark"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter bar -->
+        <div class="card rounded-4 border-0 shadow-sm p-3 mb-4 bg-white">
+            <div class="row g-2 align-items-center">
+                <div class="col-sm-5">
+                    <div class="inputGroup">
+                        <input type="search" id="filterAllLetterSearch" class="inputForm" required="" placeholder=" " autocomplete="off">
+                        <i class="fa-regular field-icon fa-magnifying-glass"></i>
+                        <label for="filterAllLetterSearch">ค้นหาคำขอ</label>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="inputGroup">
+                        <select id="filterAllLetterStatus" class="inputForm" required="" onchange="renderAllLettersTable()">
+                            <option value="">ทุกสถานะ</option>
+                            <option value="รอดำเนินการ">รอดำเนินการ</option>
+                            <option value="อนุมัติแล้ว">อนุมัติแล้ว</option>
+                            <option value="ไม่อนุมัติ">ไม่อนุมัติ</option>
+                        </select>
+                        <label for="filterAllLetterStatus">สถานะคำขอ</label>
+                    </div>
+                </div>
+                <div class="col-sm-3 text-end">
+                    <button class="btn btn-tone rounded-3 px-4 py-2" onclick="loadAllLetters()">
+                        <i class="fa-solid fa-arrows-rotate me-1"></i> รีเฟรชข้อมูล
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- All Requests Table -->
+        <div class="card rounded-4 border-0 shadow-sm p-3 bg-white">
+            <div class="table-responsive">
+                <table 
+                    id="table_allLetters"
+                    data-toggle="table"
+                    data-classes="table table-custom align-middle"
+                    data-pagination="true"
+                    data-page-size="10"
+                    data-locale="th-TH">
+                    <thead class="table-secondery">
+                        <tr>
+                            <th data-field="docNo" data-sortable="true">เลขที่หนังสือ</th>
+                            <th data-field="requester" data-sortable="true">ผู้ขอรับรอง</th>
+                            <th data-field="department" data-sortable="true">ฝ่าย/สำนัก</th>
+                            <th data-field="letterType" data-sortable="true">ประเภทหนังสือ</th>
+                            <th data-field="createdAt" data-sortable="true">วันที่ยื่น</th>
+                            <th data-field="statusBadge" data-sortable="true" class="text-center">สถานะ</th>
+                            <th data-field="actions" class="text-center">การจัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

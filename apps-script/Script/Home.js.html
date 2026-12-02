@@ -1,0 +1,1267 @@
+<script>
+/**
+ * Frontend Controller for Pages/002-HomePage.html
+ * Makes 100% of Home Page features, cards, modals, QR codes, and Calendar Offcanvas tables functional
+ */
+
+const homeCache = {
+    data: null,
+    qrInterval: null,
+    cameraStream: null,
+    currentQRToken: '',
+    sortableInstances: [],
+    isEditLayoutMode: false,
+    wasDraggingRecently: false
+};
+
+const HOME_DEFAULT_LAYOUT = {
+    left: ['widget-clock', 'widget-checkin', 'widget-shortcuts'],
+    right: ['widget-announcement', 'widget-holiday', 'widget-workstats', 'widget-leaves', 'widget-requests']
+};
+
+const getHomeLayoutStorageKey = () => {
+    const uid = (localStorage.getItem('UUID') || 'default').replace(/[^a-zA-Z0-9_-]/g, '');
+    return 'esmart_home_layout_v1_' + (uid || 'default');
+};
+
+const isHomeLayoutCustomized = (layoutObj) => {
+    if (!layoutObj || !Array.isArray(layoutObj.left) || !Array.isArray(layoutObj.right)) return false;
+    return JSON.stringify(layoutObj.left) !== JSON.stringify(HOME_DEFAULT_LAYOUT.left) ||
+        JSON.stringify(layoutObj.right) !== JSON.stringify(HOME_DEFAULT_LAYOUT.right);
+};
+
+const updateHomeResetButtonVisibility = () => {
+    const colL = document.getElementById('homeColLeft');
+    const colR = document.getElementById('homeColRight');
+    if (!colL || !colR) return;
+    const cur = {
+        left: Array.from(colL.querySelectorAll(':scope > .home-draggable-widget')).map(el => el.dataset.homeWidget),
+        right: Array.from(colR.querySelectorAll(':scope > .home-draggable-widget')).map(el => el.dataset.homeWidget)
+    };
+    const changed = isHomeLayoutCustomized(cur);
+    $('#btnResetHomeLayout').toggleClass('d-none', !changed);
+};
+
+const saveHomeWidgetLayout = () => {
+    const colL = document.getElementById('homeColLeft');
+    const colR = document.getElementById('homeColRight');
+    if (!colL || !colR) return;
+    const layoutObj = {
+        left: Array.from(colL.querySelectorAll(':scope > .home-draggable-widget')).map(el => el.dataset.homeWidget).filter(Boolean),
+        right: Array.from(colR.querySelectorAll(':scope > .home-draggable-widget')).map(el => el.dataset.homeWidget).filter(Boolean)
+    };
+    try {
+        localStorage.setItem(getHomeLayoutStorageKey(), JSON.stringify(layoutObj));
+    } catch (e) { }
+    updateHomeResetButtonVisibility();
+};
+
+const restoreHomeWidgetLayout = () => {
+    const colL = document.getElementById('homeColLeft');
+    const colR = document.getElementById('homeColRight');
+    if (!colL || !colR) return;
+
+    let saved = null;
+    try {
+        const raw = localStorage.getItem(getHomeLayoutStorageKey());
+        if (raw) saved = JSON.parse(raw);
+    } catch (e) { }
+
+    if (!saved || !Array.isArray(saved.left) || !Array.isArray(saved.right)) {
+        updateHomeResetButtonVisibility();
+        return;
+    }
+
+    const widgetMap = {};
+    document.querySelectorAll('#homeWidgetsGrid .home-draggable-widget').forEach(el => {
+        const key = el.dataset.homeWidget;
+        if (key) widgetMap[key] = el;
+    });
+
+    const placed = new Set();
+    saved.left.forEach(key => {
+        if (widgetMap[key]) {
+            colL.appendChild(widgetMap[key]);
+            placed.add(key);
+        }
+    });
+    saved.right.forEach(key => {
+        if (widgetMap[key]) {
+            colR.appendChild(widgetMap[key]);
+            placed.add(key);
+        }
+    });
+
+    // Ensure any newly introduced widgets are never lost
+    HOME_DEFAULT_LAYOUT.left.forEach(key => {
+        if (!placed.has(key) && widgetMap[key]) { colL.appendChild(widgetMap[key]); placed.add(key); }
+    });
+    HOME_DEFAULT_LAYOUT.right.forEach(key => {
+        if (!placed.has(key) && widgetMap[key]) { colR.appendChild(widgetMap[key]); placed.add(key); }
+    });
+
+    updateHomeResetButtonVisibility();
+};
+
+const initHomeWidgetDragAndDrop = () => {
+    const colL = document.getElementById('homeColLeft');
+    const colR = document.getElementById('homeColRight');
+    if (!colL || !colR) return;
+
+    restoreHomeWidgetLayout();
+
+    if (typeof Sortable === 'undefined') return;
+
+    // Destroy existing instances if re-initialized
+    (homeCache.sortableInstances || []).forEach(inst => {
+        try { inst.destroy(); } catch (e) { }
+    });
+    homeCache.sortableInstances = [];
+
+    const createSortableForCol = (colEl) => new Sortable(colEl, {
+        group: 'homeWidgets',
+        draggable: '.home-draggable-widget',
+        animation: 220,
+        easing: 'cubic-bezier(0.25, 1, 0.5, 1)',
+        ghostClass: 'home-widget-ghost',
+        chosenClass: 'home-widget-chosen',
+        dragClass: 'home-widget-dragging',
+        filter: 'button, input, select, textarea, a, .arrow-btn, .btn-circle, .btn-check-in, .btn-box, .status-card',
+        preventOnFilter: false,
+        delay: 110,
+        delayOnTouchOnly: true,
+        touchStartThreshold: 6,
+        fallbackOnBody: true,
+        swapThreshold: 0.55,
+        onStart: () => {
+            homeCache.wasDraggingRecently = true;
+            document.getElementById('homeWidgetsGrid')?.classList.add('is-dragging-widgets');
+        },
+        onEnd: () => {
+            document.getElementById('homeWidgetsGrid')?.classList.remove('is-dragging-widgets');
+            saveHomeWidgetLayout();
+            setTimeout(() => {
+                homeCache.wasDraggingRecently = false;
+            }, 220);
+        }
+    });
+
+    homeCache.sortableInstances.push(createSortableForCol(colL));
+    homeCache.sortableInstances.push(createSortableForCol(colR));
+
+    // Prevent drag handle click or post-drag click from triggering offcanvas/buttons
+    $(document).off('click.homeDragGuard').on('click.homeDragGuard', '#homeWidgetsGrid .home-drag-handle', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+    });
+    $(document).off('click.homeEditBlock').on('click.homeEditBlock', '#homeWidgetsGrid [data-bs-toggle], #homeWidgetsGrid button, #homeWidgetsGrid [role="button"]', function (e) {
+        if (homeCache.wasDraggingRecently || homeCache.isEditLayoutMode) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+    });
+};
+
+window.toggleHomeEditLayoutMode = function () {
+    homeCache.isEditLayoutMode = !homeCache.isEditLayoutMode;
+    const grid = document.getElementById('homeWidgetsGrid');
+    const btn = $('#btnToggleHomeEditLayout');
+    if (homeCache.isEditLayoutMode) {
+        if (grid) grid.classList.add('home-edit-mode');
+        btn.removeClass('btn-outline-tone').addClass('btn-tone').html('<i class="fa-solid fa-check me-1"></i> เสร็จสิ้นการจัดเรียง');
+        $('#homeLayoutHintText span').text('กำลังอยู่ในโหมดจัดเรียง — ลากกล่องใดก็ได้เพื่อสลับตำแหน่ง (บันทึกอัตโนมัติ)');
+        (homeCache.sortableInstances || []).forEach(inst => {
+            inst.option('filter', '');
+            inst.option('delay', 0);
+        });
+    } else {
+        if (grid) grid.classList.remove('home-edit-mode');
+        btn.removeClass('btn-tone').addClass('btn-outline-tone').html('<i class="fa-solid fa-up-down-left-right me-1"></i> จัดเรียงหน้าแรก');
+        $('#homeLayoutHintText span').text('ลากกล่องแต่ละกล่องเพื่อจัดเรียงหรือสลับฝั่งได้อิสระ');
+        (homeCache.sortableInstances || []).forEach(inst => {
+            inst.option('filter', 'button, input, select, textarea, a, .arrow-btn, .btn-circle, .btn-check-in, .btn-box, .status-card');
+            inst.option('delay', 110);
+        });
+        saveHomeWidgetLayout();
+        if (typeof toastAlert === 'function') toastAlert(1, 'บันทึกการจัดวางหน้าแรกเรียบร้อยแล้ว');
+    }
+};
+
+window.resetHomeWidgetLayout = function () {
+    const colL = document.getElementById('homeColLeft');
+    const colR = document.getElementById('homeColRight');
+    if (!colL || !colR) return;
+
+    const widgetMap = {};
+    document.querySelectorAll('#homeWidgetsGrid .home-draggable-widget').forEach(el => {
+        if (el.dataset.homeWidget) widgetMap[el.dataset.homeWidget] = el;
+    });
+
+    HOME_DEFAULT_LAYOUT.left.forEach(key => { if (widgetMap[key]) colL.appendChild(widgetMap[key]); });
+    HOME_DEFAULT_LAYOUT.right.forEach(key => { if (widgetMap[key]) colR.appendChild(widgetMap[key]); });
+
+    try { localStorage.removeItem(getHomeLayoutStorageKey()); } catch (e) { }
+    updateHomeResetButtonVisibility();
+    if (typeof toastAlert === 'function') toastAlert(1, 'คืนค่าตำแหน่งกล่องหน้าแรกเป็นค่าเริ่มต้นแล้ว');
+};
+
+// ==============================================================
+// 1. INITIALIZATION & REAL-TIME SYNC
+// ==============================================================
+
+const initHomePageSystem = () => {
+    initHomeWidgetDragAndDrop();
+    updateLiveGPSCoordinates();
+    loadHomeDashboard();
+
+    $('#monthTimeWorking, #yearTimeWorking').on('change', () => {
+        setTimeout(loadHomeDashboard, 150);
+    });
+
+    $('.arrow-btn').on('click', () => {
+        setTimeout(loadHomeDashboard, 200);
+    });
+
+    $('#yearAlert').on('change', function () {
+        renderNoticesOffcanvas($(this).val());
+    });
+};
+
+const updateLiveGPSCoordinates = () => {
+    if ('geolocation' in navigator) {
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                const lat = pos.coords.latitude.toFixed(13);
+                const lon = pos.coords.longitude.toFixed(13);
+                const coordEl = document.getElementById('coordinates');
+                if (coordEl) {
+                    coordEl.textContent = `${lat}, ${lon}`;
+                }
+            },
+            () => {}
+        );
+    }
+};
+
+const openCurrentLocationMap = () => {
+    const coordText = ($('#coordinates').text() || '15.925787, 99.597614').split(',');
+    const lat = parseFloat(coordText[0]) || 15.925787;
+    const lon = parseFloat(coordText[1]) || 99.597614;
+    if (typeof showMiniMap === 'function') {
+        showMiniMap(lat, lon);
+    }
+};
+
+function selectWorkPlace(mode) {
+    const wfhCheckbox = document.getElementById('wfhCheckWorking');
+    const isCheckingIn = ($('#texttime_checkin').text() || '-').trim() === '-';
+    const actionText = isCheckingIn ? 'เข้างาน' : 'ออกงาน';
+
+    if (mode === 'WFH') {
+        if (wfhCheckbox) wfhCheckbox.checked = true;
+        $('#btnPlaceWFH').addClass('btn-tone text-white shadow-sm fw-semibold').removeClass('btn-light text-secondary border-0');
+        $('#btnPlaceOffice').removeClass('btn-tone text-white shadow-sm fw-semibold').addClass('btn-light text-secondary border-0');
+        $('#textSubCheckWorking').text(`ยืนยันการลงเวลา${actionText} (WFH) หรือไม่ ?`);
+        if (typeof checkBrowserLocation === 'function') checkBrowserLocation();
+    } else {
+        if (wfhCheckbox) wfhCheckbox.checked = false;
+        $('#btnPlaceOffice').addClass('btn-tone text-white shadow-sm fw-semibold').removeClass('btn-light text-secondary border-0');
+        $('#btnPlaceWFH').removeClass('btn-tone text-white shadow-sm fw-semibold').addClass('btn-light text-secondary border-0');
+        $('#textSubCheckWorking').text(`ยืนยันการลงเวลา${actionText} (สำนักงาน) หรือไม่ ?`);
+        $('#showWFHContainer').hide();
+    }
+}
+window.selectWorkPlace = selectWorkPlace;
+
+const prepareCheckWorkingModal = () => {
+    const checkInText = ($('#texttime_checkin').text() || '-').trim();
+    const isCheckingIn = checkInText === '-';
+    $('#textCheckWorking').text(isCheckingIn ? 'ลงเวลาเข้างาน' : 'ลงเวลาออกงาน');
+
+    const wfhCheckbox = document.getElementById('wfhCheckWorking');
+    const isWfh = wfhCheckbox && wfhCheckbox.checked;
+    selectWorkPlace(isWfh ? 'WFH' : 'OFFICE');
+};
+
+// ==============================================================
+// 2. LOAD HOME DASHBOARD DATA FROM BACKEND
+// ==============================================================
+
+const getSelectedMonthAndYear = () => {
+    const now = new Date();
+    let month = now.getMonth();
+    let year = now.getFullYear();
+
+    try {
+        const mEl = document.getElementById('monthTimeWorking');
+        const yEl = document.getElementById('yearTimeWorking');
+        if (mEl && mEl._flatpickr && mEl._flatpickr.selectedDates[0]) {
+            month = mEl._flatpickr.selectedDates[0].getMonth();
+        }
+        if (yEl && yEl._flatpickr && yEl._flatpickr.selectedDates[0]) {
+            year = yEl._flatpickr.selectedDates[0].getFullYear();
+        }
+    } catch (e) {
+        console.warn('Could not read flatpickr date:', e);
+    }
+
+    return { year, month };
+};
+
+const loadHomeDashboard = () => {
+    const UUID = localStorage.getItem('UUID');
+    if (!UUID) return;
+
+    const { year, month } = getSelectedMonthAndYear();
+
+    google.script.run
+        .withSuccessHandler((res) => {
+            if (!res || !res.status) return;
+            homeCache.data = res;
+
+            // 0. Sync WorkShifts catalog & apply this employee's live WorkShift schedule to Home clock & badges
+            if (Array.isArray(res.workShifts) && res.workShifts.length > 0) {
+                window._workShiftsConfig = res.workShifts;
+                try { localStorage.setItem('cachedWorkShiftsConfig', JSON.stringify(res.workShifts)); } catch (e) { }
+                if (typeof window.syncAllWorkShiftDropdowns === 'function') {
+                    window.syncAllWorkShiftDropdowns(res.workShifts);
+                }
+            }
+            if (res.userShift) {
+                window.currentUserShift = res.userShift;
+                try {
+                    if (res.userShift.raw) localStorage.setItem('WorkShift', res.userShift.raw);
+                } catch (e) { }
+                const sName = res.userShift.name || 'กะปกติ';
+                const sRange = `${res.userShift.start || '08:30'} - ${res.userShift.end || '17:30'}`;
+                const sBreak = res.userShift.breakTime || '12:00 - 13:00';
+                $('#homeShiftBadge, #homeShiftBadgeGhost').text(sName);
+                $('#homeShiftTimeRange').text(sRange);
+                $('#homeShiftBreakRange').text(sBreak);
+            }
+
+            // 1. Merge Attendance, Leave, and OT maps and refresh all 7 Calendar Tables
+            window.userAttendanceLogsMap = Object.assign(window.userAttendanceLogsMap || {}, res.userLogsMap || {});
+            window.userLeavesMap = Object.assign(window.userLeavesMap || {}, res.leaveDaysInMonthMap || {});
+            window.userOTMap = Object.assign(window.userOTMap || {}, res.userOTMap || {});
+
+            if (typeof window.refreshAllAttendanceTables === 'function') {
+                window.refreshAllAttendanceTables();
+            }
+
+            // 2. Update Leave Used Summary Card
+            const ls = res.leaveSummary || {};
+            const q = ls.quotas || {};
+            $('#homeTotalLeaveUsed').text(ls.totalUsed || 0);
+
+            if (q.sick) {
+                $('#homeSickLeaveUsed').text(`${q.sick.used} วัน`);
+            }
+            if (q.vacation) {
+                const pct = Math.min(100, ((q.vacation.used / q.vacation.max) * 100)).toFixed(2);
+                $('#homeVacationUsed').html(`${q.vacation.used} <span class="text-secondary fw-light">/ ${q.vacation.max}</span>`);
+                $('#homeVacationBar').css('width', `${pct}%`);
+            }
+            if (q.personal) {
+                const pct = Math.min(100, ((q.personal.used / q.personal.max) * 100)).toFixed(2);
+                $('#homePersonalUsed').html(`${q.personal.used} <span class="text-secondary fw-light">/ ${q.personal.max}</span>`);
+                $('#homePersonalBar').css('width', `${pct}%`);
+            }
+            if (q.ordain) {
+                const pct = Math.min(100, ((q.ordain.used / q.ordain.max) * 100)).toFixed(2);
+                $('#homeOrdainUsed').html(`${q.ordain.used} <span class="text-secondary fw-light">/ ${q.ordain.max}</span>`);
+                $('#homeOrdainBar').css('width', `${pct}%`);
+            }
+            if (q.military) {
+                const pct = Math.min(100, ((q.military.used / q.military.max) * 100)).toFixed(2);
+                $('#homeMilitaryUsed').html(`${q.military.used} <span class="text-secondary fw-light">/ ${q.military.max}</span>`);
+                $('#homeMilitaryBar').css('width', `${pct}%`);
+            }
+
+            // 3. Update Other Requests Summary Card
+            const or = res.otherRequests || {};
+            $('#homeOutsideUsed').text(or.outsideCount || 0);
+            $('#homeChangeTimeUsed').text(or.changeTimeCount || 0);
+            $('#homeWFHUsed').text(or.wfhCount || 0);
+
+            // 4. Update Announcement Marquee & Offcanvas
+            if (res.notices && res.notices.length > 0) {
+                const marqueeText = res.notices.map(n => `[${n.category}] ${n.title}: ${n.detail}`).join('   •   ');
+                $('#homeAnnouncementMarquee').text(marqueeText);
+            }
+            populateYearAlertDropdown(res.notices || []);
+            renderNoticesOffcanvas('');
+
+            // 5. Render Leave Used & Other Requests Offcanvas Drawers
+            renderLeaveUsedOffcanvas(res.leaveSummary || {});
+            renderOtherRequestsOffcanvas(res.otherRequests || {}, Object.values(window.userAttendanceLogsMap || {}));
+        })
+        .withFailureHandler((err) => {
+            console.error('Error loading home dashboard data:', err);
+        })
+        .getHomeDashboardData(UUID, year, month);
+};
+
+// ==============================================================
+// 3. RENDER NOTICES, LEAVE USED & OTHER REQUESTS DRAWERS
+// ==============================================================
+
+const renderEmptyState = (title = 'ไม่มีข้อมูลในเดือนนี้') => `
+    <div class="d-flex justify-content-center align-items-center flex-column py-5 text-center">
+        <img style="width: 180px; opacity: 0.75;" src="${'https:/' + '/'}raw.githubusercontent.com/JacketJK/image/main/uploads/file%20copy.png" alt="empty">
+        <h6 class="text-secondary mt-3">${title}</h6>
+    </div>
+`;
+
+const populateYearAlertDropdown = (notices) => {
+    const sel = $('#yearAlert');
+    const currentVal = sel.val();
+    const years = [...new Set(notices.map(n => n.yearBE))];
+    const curYearBE = new Date().getFullYear() + 543;
+    if (!years.includes(curYearBE)) years.unshift(curYearBE);
+
+    sel.empty().append('<option value="">ทุกปี</option>');
+    years.forEach(y => sel.append(`<option value="${y}">${y}</option>`));
+    if (currentVal) sel.val(currentVal);
+};
+
+const escNoticeHome = (str) => String(str == null ? '' : str)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/\x22/g, '&quot;').replace(/\x27/g, '&#39;');
+
+const NOTICE_POLL_COLORS = ['bg-primary', 'bg-success', 'bg-warning', 'bg-info', 'bg-danger', 'bg-secondary', 'bg-primary', 'bg-success'];
+
+const getNoticeTotalVotes = (notice) => {
+    const vCounts = (notice && notice.voteCounts) || {};
+    return Object.values(vCounts).reduce((sum, val) => sum + (Number(val) || 0), 0);
+};
+
+const renderNoticePollSectionHtml = (n) => {
+    if (n.enableVoting === false) return '';
+    const vCounts = n.voteCounts || {};
+    const myVote = n.myVote || null;
+    const totalVotes = getNoticeTotalVotes(n);
+    const hasCustomOptions = Array.isArray(n.voteOptions) && n.voteOptions.length >= 2;
+
+    if (hasCustomOptions) {
+        const questionText = n.voteQuestion ? `<div class="fw-semibold font-size-12 text-dark mb-2"><i class="fa-solid fa-square-poll-vertical text-primary me-1"></i>${escNoticeHome(n.voteQuestion)}</div>` : `<div class="fw-semibold font-size-12 text-secondary mb-2"><i class="fa-solid fa-square-poll-vertical text-primary me-1"></i>ร่วมลงคะแนนโหวต (เลือกได้ 1 ตัวเลือก)</div>`;
+        const choicesHtml = n.voteOptions.map((opt) => {
+            const count = Number(vCounts[opt] || 0);
+            const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
+            const isSelected = myVote === opt;
+            return `
+                <button type="button"
+                    class="notice-poll-choice-btn w-100 text-start position-relative overflow-hidden rounded-3 px-3 py-2 mb-1 ${isSelected ? 'selected' : ''}"
+                    data-notice-id="${escNoticeHome(n.id)}"
+                    data-vote-option="${escNoticeHome(opt)}">
+                    <span class="notice-poll-choice-fill" style="width: ${pct}%;"></span>
+                    <span class="position-relative d-flex justify-content-between align-items-center gap-2">
+                        <span class="d-flex align-items-center gap-2 font-size-13 ${isSelected ? 'fw-bold text-primary' : 'fw-medium text-dark'}">
+                            <i class="${isSelected ? 'fa-solid fa-circle-check text-primary' : 'fa-regular fa-circle text-secondary'}"></i>
+                            <span>${escNoticeHome(opt)}</span>
+                        </span>
+                        <span class="font-size-12 text-secondary text-nowrap">
+                            <strong>${count}</strong> เสียง (${pct}%)
+                        </span>
+                    </span>
+                </button>
+            `;
+        }).join('');
+        return `
+            <div class="mt-2 pt-2 border-top border-light-subtle" id="noticePollZone_${escNoticeHome(n.id)}">
+                ${questionText}
+                <div class="d-flex flex-column gap-1">${choicesHtml}</div>
+                <div class="d-flex justify-content-between align-items-center mt-1">
+                    <small class="text-muted font-size-11">รวมผู้ร่วมโหวต <strong id="totalVotesText_${escNoticeHome(n.id)}">${totalVotes}</strong> คน</small>
+                    ${myVote ? '<small class="text-primary font-size-11"><i class="fa-solid fa-check me-1"></i>กดซ้ำเพื่อยกเลิกหรือเลือกข้ออื่นเพื่อเปลี่ยน</small>' : ''}
+                </div>
+            </div>
+        `;
+    }
+
+    const pctAgree = totalVotes > 0 ? Math.round(((vCounts.agree || 0) / totalVotes) * 100) : 0;
+    const pctHelpful = totalVotes > 0 ? Math.round(((vCounts.helpful || 0) / totalVotes) * 100) : 0;
+    const pctIdea = totalVotes > 0 ? Math.round(((vCounts.idea || 0) / totalVotes) * 100) : 0;
+    const nIdEsc = escNoticeHome(n.id);
+    return `
+        <div class="notice-react-group">
+            <button type="button" class="notice-react-pill vote-btn notice-legacy-vote-btn ${myVote === 'agree' ? 'is-active react-agree' : ''}" data-notice-id="${nIdEsc}" data-vote-option="agree" title="เห็นด้วย / ชอบ">
+                <i class="fa-solid fa-thumbs-up text-primary react-icon"></i><span class="react-num" id="voteCountAgree_${nIdEsc}">${vCounts.agree || 0}</span>
+            </button>
+            <button type="button" class="notice-react-pill vote-btn notice-legacy-vote-btn ${myVote === 'helpful' ? 'is-active react-helpful' : ''}" data-notice-id="${nIdEsc}" data-vote-option="helpful" title="เป็นประโยชน์">
+                <i class="fa-solid fa-heart text-danger react-icon"></i><span class="react-num" id="voteCountHelpful_${nIdEsc}">${vCounts.helpful || 0}</span>
+            </button>
+            <button type="button" class="notice-react-pill vote-btn notice-legacy-vote-btn ${myVote === 'idea' ? 'is-active react-idea' : ''}" data-notice-id="${nIdEsc}" data-vote-option="idea" title="น่าสนใจ / ไอเดียดี">
+                <i class="fa-solid fa-lightbulb text-warning react-icon"></i><span class="react-num" id="voteCountIdea_${nIdEsc}">${vCounts.idea || 0}</span>
+            </button>
+        </div>
+        <div class="notice-vote-progress-row ${totalVotes > 0 ? 'd-flex' : 'd-none'} align-items-center gap-2 w-100" id="voteProgressBarContainer_${nIdEsc}">
+            <small class="text-secondary font-size-11 text-nowrap">มติโหวต (<span id="totalVotesText_${nIdEsc}">${totalVotes}</span>)</small>
+            <div class="progress flex-grow-1 notice-vote-progress-track">
+                <div class="progress-bar bg-primary" id="progressBarAgree_${nIdEsc}" style="width: ${pctAgree}%" title="เห็นด้วย ${pctAgree}%"></div>
+                <div class="progress-bar bg-danger" id="progressBarHelpful_${nIdEsc}" style="width: ${pctHelpful}%" title="เป็นประโยชน์ ${pctHelpful}%"></div>
+                <div class="progress-bar bg-warning" id="progressBarIdea_${nIdEsc}" style="width: ${pctIdea}%" title="ไอเดียดี ${pctIdea}%"></div>
+            </div>
+        </div>
+    `;
+};
+
+window.__noticeOffcanvasFilter = window.__noticeOffcanvasFilter || 'all';
+
+const getNoticeCategoryStyle = (cat) => {
+    const c = String(cat || '').trim();
+    if (c.includes('บุคคล') || c.includes('HR')) return { cls: 'ncat-hr', icon: 'fa-users' };
+    if (c.includes('ระเบียบ') || c.includes('นโยบาย') || c.includes('ปฏิบัติ')) return { cls: 'ncat-policy', icon: 'fa-file-shield' };
+    if (c.includes('ระบบ') || c.includes('IT') || c.includes('ข่าวสาร')) return { cls: 'ncat-system', icon: 'fa-microchip' };
+    if (c.includes('ด่วน') || c.includes('สำคัญ')) return { cls: 'ncat-urgent', icon: 'fa-triangle-exclamation' };
+    if (c.includes('กิจกรรม') || c.includes('สวัสดิการ')) return { cls: 'ncat-event', icon: 'fa-sparkles' };
+    return { cls: 'ncat-default', icon: 'fa-bullhorn' };
+};
+
+window.setNoticeOffcanvasFilter = (filterKey) => {
+    window.__noticeOffcanvasFilter = filterKey || 'all';
+    renderNoticesOffcanvas($('#yearAlert').val() || '');
+};
+
+const renderNoticesOffcanvas = (yearFilter) => {
+    const container = $('#offcanvasAlertBody');
+    const notices = (homeCache.data && homeCache.data.notices) || [];
+    const byYear = yearFilter ? notices.filter(n => String(n.yearBE) === String(yearFilter)) : notices;
+
+    // Update header subtitle & filter pills
+    const pendingAckCount = byYear.filter(n => (n.requireAck !== false) && !n.isAckedByMe).length;
+    const $sub = $('#noticeOffcanvasSubtitle');
+    if ($sub.length) {
+        $sub.text(byYear.length > 0
+            ? `${byYear.length} ประกาศ${pendingAckCount > 0 ? ` · รอรับทราบ ${pendingAckCount} รายการ` : ' · รับทราบครบแล้ว'}`
+            : 'ไม่มีประกาศในปีที่เลือก');
+    }
+
+    const cats = [];
+    byYear.forEach(n => {
+        const c = String(n.category || '').trim();
+        if (c && !cats.includes(c)) cats.push(c);
+    });
+
+    const activeFilter = window.__noticeOffcanvasFilter || 'all';
+    const filterPills = [
+        { key: 'all', label: `ทั้งหมด (${byYear.length})` },
+        ...(pendingAckCount > 0 ? [{ key: '__pending__', label: `รอรับทราบ (${pendingAckCount})` }] : []),
+        ...cats.map(c => ({ key: c, label: c }))
+    ];
+    const validKey = filterPills.some(p => p.key === activeFilter) ? activeFilter : 'all';
+    window.__noticeOffcanvasFilter = validKey;
+
+    const $pillBar = $('#noticeFilterPillsBar');
+    if ($pillBar.length) {
+        $pillBar.html(filterPills.map(p => {
+            const safeKey = escNoticeHome(p.key).replace(/\x27/g, '&#39;');
+            return `<button type="button" class="notice-filter-chip ${p.key === validKey ? 'active' : ''}" onclick="setNoticeOffcanvasFilter(\x27${safeKey}\x27)">${escNoticeHome(p.label)}</button>`;
+        }).join(''));
+    }
+
+    const filtered = byYear.filter(n => {
+        if (validKey === 'all') return true;
+        if (validKey === '__pending__') return (n.requireAck !== false) && !n.isAckedByMe;
+        return String(n.category || '').trim() === validKey;
+    });
+
+    if (filtered.length === 0) {
+        container.html(renderEmptyState(validKey === '__pending__' ? 'รับทราบประกาศครบทุกรายการแล้ว' : 'ไม่มีประกาศประชาสัมพันธ์'));
+        return;
+    }
+
+    container.html(filtered.map(n => {
+        const isAcked = !!n.isAckedByMe;
+        const acksCount = Number(n.acksCount) || 0;
+        const requireAck = n.requireAck !== false;
+        const enableVoting = n.enableVoting !== false;
+        const hasCustomOptions = enableVoting && Array.isArray(n.voteOptions) && n.voteOptions.length >= 2;
+        const catStyle = getNoticeCategoryStyle(n.category);
+        const nIdEsc = escNoticeHome(n.id);
+        const safeIdJs = nIdEsc.replace(/\x27/g, '&#39;');
+
+        return `
+        <article class="notice-feed-card ${catStyle.cls} ${isAcked ? 'is-acked' : ''}" id="noticeCard_${nIdEsc}">
+            <div class="notice-card-top">
+                <div class="d-flex align-items-center gap-1 flex-wrap">
+                    <span class="notice-cat-pill ${catStyle.cls}">
+                        <i class="fa-regular ${catStyle.icon}"></i>
+                        <span>${escNoticeHome(n.category || 'ประกาศ')}</span>
+                    </span>
+                    ${isAcked ? '<span class="notice-status-pill is-done"><i class="fa-solid fa-check"></i> รับทราบแล้ว</span>' : (requireAck ? '<span class="notice-status-pill is-pending"><span class="pending-dot"></span> รอรับทราบ</span>' : '')}
+                    ${hasCustomOptions ? '<span class="notice-status-pill is-poll"><i class="fa-solid fa-square-poll-vertical"></i> โพลโหวต</span>' : ''}
+                </div>
+                <span class="notice-date-meta"><i class="fa-regular fa-clock"></i> ${escNoticeHome(n.dateStr)}</span>
+            </div>
+
+            <h6 class="notice-card-title">${escNoticeHome(n.title)}</h6>
+            <p class="notice-card-detail">${escNoticeHome(n.detail)}</p>
+
+            ${(requireAck || enableVoting) ? `
+            <div class="notice-action-dock">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    ${requireAck ? `
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        ${isAcked ? `
+                            <button type="button" class="notice-ack-btn is-acked" disabled>
+                                <i class="fa-solid fa-circle-check"></i>
+                                <span>รับทราบแล้ว</span>
+                            </button>
+                        ` : `
+                            <button type="button" class="notice-ack-btn btn-ack-notice" onclick="handleAcknowledgeNotice(\x27${safeIdJs}\x27)">
+                                <i class="fa-regular fa-circle-check"></i>
+                                <span>กดรับทราบ</span>
+                            </button>
+                        `}
+                        <a role="button" class="notice-ack-count-link" onclick="openNoticeInteractionsModal(\x27${safeIdJs}\x27, \x27acks\x27)" title="คลิกดูรายชื่อผู้รับทราบ">
+                            <i class="fa-regular fa-users"></i>
+                            <strong id="ackCountText_${nIdEsc}">${acksCount}</strong> คนรับทราบ
+                        </a>
+                    </div>
+                    ` : ''}
+
+                    ${(!hasCustomOptions && enableVoting) ? renderNoticePollSectionHtml(n) : ''}
+                </div>
+
+                ${hasCustomOptions ? renderNoticePollSectionHtml(n) : ''}
+            </div>
+            ` : ''}
+
+            <div class="notice-card-footer">
+                ${enableVoting ? `
+                <a role="button" class="notice-results-link" onclick="openNoticeInteractionsModal(\x27${safeIdJs}\x27, \x27votes\x27)">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>ดูผลโหวตทั้งหมด</span>
+                </a>
+                ` : '<span></span>'}
+                <span class="notice-author-chip">
+                    <i class="fa-regular fa-user-pen"></i>
+                    <span>${escNoticeHome(n.author)}</span>
+                </span>
+            </div>
+        </article>
+        `;
+    }).join(''));
+};
+
+$(document).off('click.noticePollVote').on('click.noticePollVote', '.notice-poll-choice-btn, .notice-legacy-vote-btn', function () {
+    const noticeId = $(this).attr('data-notice-id');
+    const voteOpt = $(this).attr('data-vote-option');
+    if (noticeId && voteOpt) {
+        handleVoteNotice(noticeId, voteOpt);
+    }
+});
+
+const handleAcknowledgeNotice = (noticeId) => {
+    const UUID = localStorage.getItem('UUID') || '';
+    const fullName = localStorage.getItem('FullName') || localStorage.getItem('Username') || 'พนักงาน';
+
+    const card = $(`#noticeCard_${noticeId}`);
+    card.addClass('is-acked');
+    card.find('.notice-status-pill.is-pending')
+        .removeClass('is-pending')
+        .addClass('is-done')
+        .html('<i class="fa-solid fa-check"></i> รับทราบแล้ว');
+
+    const btn = card.find('.btn-ack-notice');
+    btn.removeClass('btn-ack-notice').addClass('is-acked').prop('disabled', true)
+       .html('<i class="fa-solid fa-circle-check"></i><span>รับทราบแล้ว</span>');
+
+    const countSpan = $(`#ackCountText_${noticeId}`);
+    const curCount = parseInt(countSpan.text() || '0', 10);
+    countSpan.text(curCount + 1);
+
+    if (typeof toastAlert === 'function') {
+        toastAlert(1, 'บันทึกการรับทราบประกาศเรียบร้อยแล้ว');
+    }
+
+    if (homeCache.data && homeCache.data.notices) {
+        const item = homeCache.data.notices.find(n => String(n.id) === String(noticeId));
+        if (item) {
+            item.isAckedByMe = true;
+            item.acksCount = (item.acksCount || 0) + 1;
+            if (!item.ackUsers) item.ackUsers = [];
+            item.ackUsers.push({
+                uuid: UUID,
+                fullName: fullName,
+                acknowledgedAt: 'เมื่อสักครู่'
+            });
+        }
+        const yVal = $('#yearAlert').val() || '';
+        const byYear = yVal ? homeCache.data.notices.filter(n => String(n.yearBE) === String(yVal)) : homeCache.data.notices;
+        const pendingLeft = byYear.filter(n => (n.requireAck !== false) && !n.isAckedByMe).length;
+        $('#noticeOffcanvasSubtitle').text(`${byYear.length} ประกาศ${pendingLeft > 0 ? ` · รอรับทราบ ${pendingLeft} รายการ` : ' · รับทราบครบแล้ว'}`);
+    }
+
+    google.script.run
+        .withSuccessHandler((res) => {
+            if (res && res.status && res.acksCount) {
+                countSpan.text(res.acksCount);
+            }
+        })
+        .recordNoticeAcknowledgement(noticeId, UUID, fullName);
+};
+
+const handleVoteNotice = (noticeId, voteType) => {
+    const UUID = localStorage.getItem('UUID') || '';
+    const fullName = localStorage.getItem('FullName') || localStorage.getItem('Username') || 'พนักงาน';
+
+    let targetNotice = null;
+    if (homeCache.data && homeCache.data.notices) {
+        targetNotice = homeCache.data.notices.find(n => String(n.id) === String(noticeId));
+    }
+
+    const prevVote = targetNotice ? targetNotice.myVote : null;
+    const isUnvoting = (prevVote === voteType);
+    const newVote = isUnvoting ? null : voteType;
+
+    const refreshNoticeVoteUI = () => {
+        if (!targetNotice) return;
+        const hasCustom = Array.isArray(targetNotice.voteOptions) && targetNotice.voteOptions.length >= 2;
+        if (hasCustom) {
+            const $zone = $(`#noticePollZone_${noticeId}`);
+            if ($zone.length) {
+                $zone.replaceWith(renderNoticePollSectionHtml(targetNotice));
+            } else {
+                renderNoticesOffcanvas($('#yearAlert').val() || '');
+            }
+            return;
+        }
+        const vc = targetNotice.voteCounts || {};
+        const tot = getNoticeTotalVotes(targetNotice);
+        targetNotice.totalVotes = tot;
+        $(`#voteCountAgree_${noticeId}`).text(vc.agree || 0);
+        $(`#voteCountHelpful_${noticeId}`).text(vc.helpful || 0);
+        $(`#voteCountIdea_${noticeId}`).text(vc.idea || 0);
+        $(`#totalVotesText_${noticeId}`).text(tot);
+
+        const card = $(`#noticeCard_${noticeId}`);
+        card.find('.vote-btn').removeClass('is-active react-agree react-helpful react-idea');
+        if (targetNotice.myVote === 'agree') {
+            card.find('.vote-btn[data-vote-option="agree"]').addClass('is-active react-agree');
+        } else if (targetNotice.myVote === 'helpful') {
+            card.find('.vote-btn[data-vote-option="helpful"]').addClass('is-active react-helpful');
+        } else if (targetNotice.myVote === 'idea') {
+            card.find('.vote-btn[data-vote-option="idea"]').addClass('is-active react-idea');
+        }
+        if (tot > 0) {
+            $(`#voteProgressBarContainer_${noticeId}`).removeClass('d-none').addClass('d-flex');
+            $(`#progressBarAgree_${noticeId}`).css('width', `${Math.round(((vc.agree || 0) / tot) * 100)}%`);
+            $(`#progressBarHelpful_${noticeId}`).css('width', `${Math.round(((vc.helpful || 0) / tot) * 100)}%`);
+            $(`#progressBarIdea_${noticeId}`).css('width', `${Math.round(((vc.idea || 0) / tot) * 100)}%`);
+        } else {
+            $(`#voteProgressBarContainer_${noticeId}`).removeClass('d-flex').addClass('d-none');
+        }
+    };
+
+    if (targetNotice) {
+        targetNotice.myVote = newVote;
+        if (!targetNotice.voteCounts) targetNotice.voteCounts = {};
+        if (prevVote && targetNotice.voteCounts[prevVote] > 0) {
+            targetNotice.voteCounts[prevVote]--;
+        }
+        if (newVote) {
+            targetNotice.voteCounts[newVote] = (targetNotice.voteCounts[newVote] || 0) + 1;
+        }
+        targetNotice.totalVotes = getNoticeTotalVotes(targetNotice);
+        refreshNoticeVoteUI();
+    }
+
+    if (typeof toastAlert === 'function') {
+        toastAlert(1, isUnvoting ? 'ยกเลิกการโหวตเรียบร้อย' : `บันทึกคะแนนโหวตเรียบร้อย`);
+    }
+
+    google.script.run
+        .withSuccessHandler((res) => {
+            if (res && res.status && targetNotice) {
+                targetNotice.myVote = res.myVote;
+                targetNotice.voteCounts = res.voteCounts || {};
+                targetNotice.totalVotes = res.totalVotes || getNoticeTotalVotes(targetNotice);
+                refreshNoticeVoteUI();
+                if (typeof loadNoticesSystem === 'function' && $('#page10').is(':visible')) {
+                    loadNoticesSystem();
+                }
+            }
+        })
+        .recordNoticeVote(noticeId, voteType, UUID, fullName);
+};
+
+const renderNoticeInteractionsModalContent = (notice) => {
+    $('#noticeInteractionModalNoticeTitle').text(notice.title || 'รายละเอียดประกาศ');
+    const ackUsers = notice.ackUsers || [];
+    const acksCount = notice.acksCount != null ? notice.acksCount : ackUsers.length;
+    const totalV = notice.totalVotes != null ? notice.totalVotes : getNoticeTotalVotes(notice);
+    $('#modalAckCount').text(acksCount);
+    $('#modalVoteCount').text(totalV);
+
+    const ackContainer = $('#modalAckListContainer');
+    if (ackUsers.length === 0) {
+        ackContainer.html(`
+            <div class="text-center py-4 text-muted">
+                <i class="fa-solid fa-user-clock fa-2x mb-2 opacity-50"></i>
+                <div class="small">ยังไม่มีผู้กดรับทราบประกาศนี้</div>
+            </div>
+        `);
+    } else {
+        ackContainer.html(ackUsers.map((u) => `
+            <div class="list-group-item d-flex justify-content-between align-items-center px-3 py-2 border-0 border-bottom">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center bg-primary text-white font-size-12 fw-bold" style="width: 32px; height: 32px;">
+                        ${escNoticeHome((u.fullName || 'U').charAt(0))}
+                    </div>
+                    <div>
+                        <div class="fw-semibold text-dark font-size-13">${escNoticeHome(u.fullName || 'พนักงาน')}</div>
+                        <small class="text-muted font-size-11"><i class="fa-regular fa-clock me-1"></i>${escNoticeHome(u.acknowledgedAt || 'วันนี้')}</small>
+                    </div>
+                </div>
+                <span class="badge bg-success-subtle text-success rounded-pill px-2 py-1 font-size-11">
+                    <i class="fa-solid fa-check me-1"></i>รับทราบแล้ว
+                </span>
+            </div>
+        `).join(''));
+    }
+
+    const voteContainer = $('#modalVotesContainer');
+    if (notice.enableVoting === false) {
+        voteContainer.html(`
+            <div class="text-center py-4 text-muted">
+                <i class="fa-solid fa-ban fa-2x mb-2 opacity-50"></i>
+                <div class="small">ปิดระบบโหวตสำหรับประกาศนี้</div>
+            </div>
+        `);
+        return;
+    }
+
+    const vCounts = notice.voteCounts || {};
+    const hasCustomOptions = Array.isArray(notice.voteOptions) && notice.voteOptions.length >= 2;
+    const rowsToRender = hasCustomOptions
+        ? notice.voteOptions.map((opt, idx) => ({
+            key: opt,
+            icon: 'fa-solid fa-circle-dot text-primary',
+            label: opt,
+            count: Number(vCounts[opt] || 0),
+            barClass: NOTICE_POLL_COLORS[idx % NOTICE_POLL_COLORS.length]
+        }))
+        : [
+            { key: 'agree', icon: 'fa-solid fa-thumbs-up text-primary', label: 'เห็นด้วย / รับรอง', count: Number(vCounts.agree || 0), barClass: 'bg-primary' },
+            { key: 'helpful', icon: 'fa-solid fa-heart text-danger', label: 'เป็นประโยชน์ / ชอบ', count: Number(vCounts.helpful || 0), barClass: 'bg-danger' },
+            { key: 'idea', icon: 'fa-solid fa-lightbulb text-warning', label: 'น่าสนใจ / มีข้อเสนอแนะ', count: Number(vCounts.idea || 0), barClass: 'bg-warning' }
+        ];
+
+    const questionBanner = notice.voteQuestion
+        ? `<div class="alert alert-info py-2 px-3 rounded-3 font-size-13 mb-3"><i class="fa-solid fa-circle-question me-1"></i> <strong>คำถามโหวต:</strong> ${escNoticeHome(notice.voteQuestion)}</div>`
+        : '';
+
+    const barsHtml = rowsToRender.map((row) => {
+        const pct = totalV > 0 ? Math.round((row.count / totalV) * 100) : 0;
+        const isMine = notice.myVote === row.key;
+        return `
+            <div class="mb-3 p-3 rounded-3 bg-light border ${isMine ? 'border-primary' : 'border-light-subtle'}">
+                <div class="d-flex justify-content-between align-items-center mb-1 gap-2">
+                    <span class="fw-semibold text-dark font-size-13">
+                        ${row.icon ? `<i class="${row.icon} me-1"></i>` : ''}${escNoticeHome(row.label)}
+                        ${isMine ? '<span class="badge bg-primary rounded-pill ms-1 font-size-10">คุณเลือกข้อนี้</span>' : ''}
+                    </span>
+                    <span class="font-size-13 text-nowrap"><strong>${row.count}</strong> เสียง (${pct}%)</span>
+                </div>
+                <div class="progress" style="height: 10px; border-radius: 5px;">
+                    <div class="progress-bar ${row.barClass}" style="width: ${pct}%"></div>
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    voteContainer.html(`
+        ${questionBanner}
+        ${barsHtml}
+        <div class="text-center text-muted font-size-12 mt-2">
+            รวมผู้ร่วมลงคะแนนทั้งหมด: <strong>${totalV}</strong> คน
+        </div>
+    `);
+};
+
+const openNoticeInteractionsModal = (noticeId, initialTab = 'acks') => {
+    let notice = null;
+    if (homeCache.data && homeCache.data.notices) {
+        notice = homeCache.data.notices.find(n => String(n.id) === String(noticeId));
+    }
+    if (!notice && typeof allSysCache !== 'undefined' && allSysCache.notices) {
+        notice = allSysCache.notices.find(n => String(n.id) === String(noticeId));
+    }
+    if (!notice) {
+        notice = { id: noticeId, title: 'ประกาศ', acksCount: 0, ackUsers: [], voteOptions: [], voteCounts: { agree: 0, helpful: 0, idea: 0 }, totalVotes: 0 };
+    }
+
+    renderNoticeInteractionsModalContent(notice);
+
+    if (initialTab === 'votes') {
+        const triggerEl = document.querySelector('#tabNoticeVotes-tab');
+        if (triggerEl && window.bootstrap) bootstrap.Tab.getOrCreateInstance(triggerEl).show();
+    } else {
+        const triggerEl = document.querySelector('#tabNoticeAcks-tab');
+        if (triggerEl && window.bootstrap) bootstrap.Tab.getOrCreateInstance(triggerEl).show();
+    }
+
+    const modalEl = document.getElementById('noticeInteractionModal');
+    if (modalEl && window.bootstrap) {
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }
+
+    const UUID = localStorage.getItem('UUID') || '';
+    google.script.run
+        .withSuccessHandler((fresh) => {
+            if (fresh && fresh.status) {
+                notice.acksCount = fresh.acksCount;
+                notice.ackUsers = fresh.ackUsers;
+                notice.enableVoting = fresh.enableVoting !== false;
+                if (fresh.voteQuestion !== undefined) notice.voteQuestion = fresh.voteQuestion;
+                if (Array.isArray(fresh.voteOptions)) notice.voteOptions = fresh.voteOptions;
+                notice.voteCounts = fresh.voteCounts || {};
+                notice.totalVotes = fresh.totalVotes || 0;
+                notice.myVote = fresh.myVote || null;
+                renderNoticeInteractionsModalContent(notice);
+            }
+        })
+        .getNoticeInteractionsData(noticeId, UUID);
+};
+
+window.handleAcknowledgeNotice = handleAcknowledgeNotice;
+window.handleVoteNotice = handleVoteNotice;
+window.openNoticeInteractionsModal = openNoticeInteractionsModal;
+
+const renderLeaveUsedOffcanvas = (leaveSummary) => {
+    const container = $('#offcanvasLeaveusedBody');
+    const q = leaveSummary.quotas || {};
+    const history = leaveSummary.history || [];
+
+    const quotaCards = Object.values(q).map(item => {
+        const remain = Math.max(0, item.max - item.used);
+        const pct = Math.min(100, (item.used / item.max) * 100).toFixed(0);
+        return `
+            <div class="card rounded-4 border-0 shadow-sm p-3 mb-2 bg-white">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="fw-bold text-dark">${item.label}</span>
+                    <span class="small">ใช้ไป <strong class="text-warning">${item.used}</strong> / ${item.max} วัน (คงเหลือ <strong>${remain}</strong> วัน)</span>
+                </div>
+                <div class="progress" style="height: 8px;">
+                    <div class="progress-bar progress-orange" style="width: ${pct}%"></div>
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    const historyHtml = history.length
+        ? history.map(h => `
+            <div class="p-2 border-bottom small d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="fw-bold">${h.leaveType}</span> (${h.days} วัน)
+                    <div class="text-muted">${h.startDate} - ${h.reason}</div>
+                </div>
+                <span class="badge text-bg-success rounded-pill">${h.status}</span>
+            </div>
+        `).join('')
+        : '<div class="text-center text-muted small py-3">ยังไม่มีประวัติการลาในปีนี้</div>';
+
+    container.html(`
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="fw-bold mb-0">สรุปสิทธิ์และโควต้าวันลาประจำปี</h6>
+            <button class="btn btn-sm btn-primary rounded-pill px-3" data-bs-dismiss="offcanvas" onclick="changePage(4);changePageRequest(7)">
+                <i class="fa-solid fa-paper-plane me-1"></i> ยื่นใบลา
+            </button>
+        </div>
+        ${quotaCards}
+        <h6 class="fw-bold mt-4 mb-2">ประวัติการลาล่าสุด</h6>
+        <div class="card rounded-4 border-0 shadow-sm p-3 bg-white">
+            ${historyHtml}
+        </div>
+    `);
+};
+
+const formatCleanTimeHHMM = (rawVal) => {
+    if (!rawVal && rawVal !== 0) return '--:--';
+    const str = String(rawVal).trim();
+    if (!str || str === '-') return '--:--';
+    const m = str.match(/(\d{1,2}):(\d{2})(?::\d{2})?/);
+    if (m) return String(m[1]).padStart(2, '0') + ':' + m[2];
+    return str;
+};
+
+const renderReqStatusPill = (rawStatus) => {
+    const s = String(rawStatus || '').trim().toLowerCase();
+    if (s === 'approved' || s === 'success' || s.includes('อนุมัติแล้ว') || s === 'อนุมัติ' || s === 'สำเร็จ') {
+        return '<span class="req-status-pill req-status-approved"><i class="fa-solid fa-circle-check me-1"></i>อนุมัติแล้ว</span>';
+    }
+    if (s === 'rejected' || s === 'cancel' || s === 'cancelled' || s.includes('ไม่อนุมัติ') || s.includes('ยกเลิก')) {
+        return '<span class="req-status-pill req-status-rejected"><i class="fa-solid fa-circle-xmark me-1"></i>ไม่อนุมัติ</span>';
+    }
+    return '<span class="req-status-pill req-status-pending"><i class="fa-solid fa-clock me-1"></i>รออนุมัติ</span>';
+};
+
+const renderOtherRequestsOffcanvas = (otherReq, attendedList) => {
+    const container = $('#offcanvasRequestsBody');
+    const ctHistory = (otherReq && otherReq.changeTimeHistory) || [];
+    const wfhDays = (attendedList || []).filter(a => a.placeWork === 'WFH');
+    const outsideCount = Number((otherReq && otherReq.outsideCount) || 0);
+    const changeTimeCount = Number((otherReq && otherReq.changeTimeCount) || ctHistory.length);
+    const wfhCount = Number((otherReq && otherReq.wfhCount) || wfhDays.length);
+
+    const ctHtml = ctHistory.length
+        ? ctHistory.map(c => {
+            const cleanShift = String(c.shift || 'เข้า-ออกงาน').replace(/\s*:\s*$/, '').trim();
+            const oldT = formatCleanTimeHHMM(c.oldTime);
+            const newT = formatCleanTimeHHMM(c.timeRequest);
+            const reqDate = c.requestDate && c.requestDate !== '-' ? c.requestDate : '';
+            const noteTxt = c.note && c.note !== '-' ? c.note : 'ไม่ได้ระบุเหตุผล';
+            return `
+            <div class="req-history-card mb-2">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <div class="d-flex align-items-center gap-2 min-w-0">
+                        <span class="ios-squircle-icon ios-sq-clock" style="width:32px;height:32px;font-size:14px;">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                        </span>
+                        <div class="min-w-0">
+                            <div class="req-card-title text-truncate">ขอเปลี่ยนเวลา${escNoticeHome(cleanShift)}</div>
+                            ${reqDate ? `<div class="req-card-date"><i class="fa-regular fa-calendar me-1"></i>${escNoticeHome(reqDate)}</div>` : ''}
+                        </div>
+                    </div>
+                    <div class="flex-shrink-0">${renderReqStatusPill(c.status)}</div>
+                </div>
+
+                <div class="req-time-compare">
+                    <div class="req-time-slot">
+                        <span class="req-time-label">เวลาเดิม</span>
+                        <span class="req-time-val req-time-old">${escNoticeHome(oldT)} น.</span>
+                    </div>
+                    <div class="req-time-arrow">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                    <div class="req-time-slot">
+                        <span class="req-time-label">เวลาใหม่</span>
+                        <span class="req-time-val req-time-new">${escNoticeHome(newT)} น.</span>
+                    </div>
+                </div>
+
+                <div class="req-card-note mt-2">
+                    <i class="fa-regular fa-comment-dots me-1 opacity-75"></i>
+                    <span>เหตุผล: ${escNoticeHome(noteTxt)}</span>
+                </div>
+            </div>
+            `;
+        }).join('')
+        : `
+            <div class="req-empty-card">
+                <i class="fa-duotone fa-solid fa-clock-rotate-left fa-lg mb-2 opacity-50"></i>
+                <div>ยังไม่มีรายการขอเปลี่ยนเวลาทำงาน</div>
+            </div>
+        `;
+
+    const wfhHtml = wfhDays.length
+        ? wfhDays.map(w => `
+            <div class="req-history-card mb-2">
+                <div class="d-flex justify-content-between align-items-center gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="ios-squircle-icon ios-sq-sound" style="width:32px;height:32px;font-size:14px;">
+                            <i class="fa-solid fa-house-laptop"></i>
+                        </span>
+                        <div>
+                            <div class="req-card-title">${escNoticeHome(w.dateKey)}</div>
+                            <div class="req-card-date">เข้า ${escNoticeHome(formatCleanTimeHHMM(w.checkInTime))} น. • ออก ${escNoticeHome(formatCleanTimeHHMM(w.checkOutTime))} น.</div>
+                        </div>
+                    </div>
+                    <span class="req-status-pill req-status-approved">WFH</span>
+                </div>
+            </div>
+        `).join('')
+        : `
+            <div class="req-empty-card">
+                <i class="fa-duotone fa-solid fa-house-laptop fa-lg mb-2 opacity-50"></i>
+                <div>ไม่มีรายการทำงานที่บ้าน (WFH) ในเดือนนี้</div>
+            </div>
+        `;
+
+    container.html(`
+        <!-- Summary KPI Row -->
+        <div class="row g-2 mb-3">
+            <div class="col-4">
+                <div class="req-kpi-card">
+                    <div class="req-kpi-num text-success">${outsideCount}</div>
+                    <div class="req-kpi-label">นอกสถานที่</div>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="req-kpi-card">
+                    <div class="req-kpi-num text-tone">${changeTimeCount}</div>
+                    <div class="req-kpi-label">เปลี่ยนเวลา</div>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="req-kpi-card">
+                    <div class="req-kpi-num text-primary">${wfhCount}</div>
+                    <div class="req-kpi-label">WFH</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Action Pills -->
+        <div class="d-flex gap-2 mb-3">
+            <button type="button" class="btn btn-sm btn-outline-tone rounded-pill flex-fill py-2 font-size-12 fw-medium" data-bs-dismiss="offcanvas" onclick="changePage(4);changePageRequest(8)">
+                <i class="fa-solid fa-house-laptop me-1"></i> ขอนอกสถานที่/WFH
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-success rounded-pill flex-fill py-2 font-size-12 fw-medium" data-bs-dismiss="offcanvas" onclick="changePage(4);changePageRequest(11)">
+                <i class="fa-solid fa-arrows-rotate me-1"></i> ขอเปลี่ยนกะ
+            </button>
+        </div>
+
+        <!-- Section 1: Change-Time History -->
+        <div class="req-section-head">
+            <span class="d-inline-flex align-items-center gap-2">
+                <i class="fa-solid fa-clock-rotate-left text-tone"></i>
+                <span>ประวัติขอเปลี่ยนเวลาทำงาน</span>
+            </span>
+            <span class="ios-value-pill">${ctHistory.length} รายการ</span>
+        </div>
+        ${ctHtml}
+
+        <!-- Section 2: WFH History -->
+        <div class="req-section-head mt-4">
+            <span class="d-inline-flex align-items-center gap-2">
+                <i class="fa-solid fa-house-user text-success"></i>
+                <span>ประวัติทำงานที่บ้าน (WFH)</span>
+            </span>
+            <span class="ios-value-pill">${wfhDays.length} รายการ</span>
+        </div>
+        ${wfhHtml}
+    `);
+};
+
+// ==============================================================
+// 4. QR CODE SCANNER & GENERATOR FUNCTIONS
+// ==============================================================
+
+const openScanQRModal = () => {
+    stopQRCameraStream();
+    $('#scanQRWorkingModal').modal('show');
+};
+
+const startQRCameraStream = () => {
+    const video = document.getElementById('qrVideoPreview');
+    const placeholder = document.getElementById('qrCameraPlaceholder');
+
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+            .then((stream) => {
+                homeCache.cameraStream = stream;
+                video.srcObject = stream;
+                video.style.display = 'block';
+                placeholder.style.display = 'none';
+                toastAlert(2, 'กำลังสแกนหา QR Code... กดยืนยันสแกนเพื่อบันทึกเวลา');
+            })
+            .catch(() => {
+                toastAlert(0, 'ไม่สามารถเปิดกล้องได้ กรุณาใช้รหัสจุดลงเวลาแทน');
+            });
+    } else {
+        toastAlert(0, 'เบราว์เซอร์ไม่รองรับการเปิดกล้อง กรุณากรอกรหัสจุดสแกน');
+    }
+};
+
+const stopQRCameraStream = () => {
+    if (homeCache.cameraStream) {
+        homeCache.cameraStream.getTracks().forEach(track => track.stop());
+        homeCache.cameraStream = null;
+    }
+    const video = document.getElementById('qrVideoPreview');
+    const placeholder = document.getElementById('qrCameraPlaceholder');
+    if (video) video.style.display = 'none';
+    if (placeholder) placeholder.style.display = 'block';
+};
+
+const submitScanQRCheckInOut = () => {
+    const qrCodeText = $('#qrManualCodeInput').val().trim();
+    if (!qrCodeText) {
+        toastAlert(0, 'กรุณาระบุรหัส QR Code หรือจุดลงเวลา');
+        return;
+    }
+
+    const UUID = localStorage.getItem('UUID');
+    const coordinates = $('#coordinates').text() || '-';
+    const placeWork = $('input[name="qrPlaceType"]:checked').val() || 'OFFICE';
+
+    stopQRCameraStream();
+    loaderShow(1, 'กำลังประมวลผล QR Code...');
+
+    google.script.run
+        .withSuccessHandler((res) => {
+            loaderShow(0);
+            if (res.status === 'success') {
+                $('#scanQRWorkingModal').modal('hide');
+                toastAlert(1, res.message || 'สแกนลงเวลาสำเร็จ!');
+                if (typeof loadRealTimeData === 'function') loadRealTimeData();
+                loadHomeDashboard();
+            } else {
+                toastAlert(3, res.message || 'ไม่สามารถลงเวลาได้');
+            }
+        })
+        .withFailureHandler((err) => {
+            loaderShow(0);
+            toastAlert(0, 'เกิดข้อผิดพลาด: ' + err.message);
+        })
+        .checkInOutByQRCode({
+            UUID: UUID,
+            qrCodeText: qrCodeText,
+            location: coordinates,
+            placeWork: placeWork,
+            noteWorking: 'สแกนผ่าน QR Code'
+        });
+};
+
+const openGenerateQRModal = () => {
+    const fullName = localStorage.getItem('FullName') || 'พนักงาน';
+    const us = window.currentUserShift;
+    const qrShiftTxt = us
+        ? `${us.name || 'กะปกติ'}: ${us.start || '08:30'} - ${us.end || '17:30'}`
+        : (localStorage.getItem('WorkShift') || 'กะปกติ: 08:30 - 17:30');
+    $('#qrGenUserName').text(`${fullName} (${qrShiftTxt})`);
+    refreshGeneratedQR();
+    $('#generateQRWorkingModal').modal('show');
+};
+
+const refreshGeneratedQR = () => {
+    const UUID = localStorage.getItem('UUID') || 'USER';
+    const rand = Math.random().toString(36).substring(2, 8).toUpperCase();
+    const token = `ESMART-${UUID.slice(0, 6).toUpperCase()}-${rand}`;
+    homeCache.currentQRToken = token;
+
+    $('#generatedQRTokenText').text(token);
+    const qrUrl = 'https:' + '//api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(token);
+    $('#generatedQRCodeImg').attr('src', qrUrl);
+
+    let sec = 60;
+    $('#qrCountdownSec').text(sec);
+    if (homeCache.qrInterval) clearInterval(homeCache.qrInterval);
+    homeCache.qrInterval = setInterval(() => {
+        sec--;
+        $('#qrCountdownSec').text(sec);
+        if (sec <= 0) {
+            refreshGeneratedQR();
+        }
+    }, 1000);
+};
+
+const useGeneratedQRToCheckIn = () => {
+    $('#qrManualCodeInput').val(homeCache.currentQRToken || 'ESMART-QR-INSTANT');
+    $('#generateQRWorkingModal').modal('hide');
+    submitScanQRCheckInOut();
+};
+
+window.openScanQRModal = openScanQRModal;
+window.openGenerateQRModal = openGenerateQRModal;
+window.refreshGeneratedQR = refreshGeneratedQR;
+window.useGeneratedQRToCheckIn = useGeneratedQRToCheckIn;
+
+$(document).ready(() => {
+    setTimeout(() => {
+        if (typeof initHomePageSystem === 'function') initHomePageSystem();
+    }, 600);
+});
+</script>

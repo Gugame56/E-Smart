@@ -1,0 +1,314 @@
+<div class="head-title">
+    <div class="left">
+        <h2 class="text-uppercase"><i class="fa-duotone fa-folder-open"></i> แบบฟอร์มเอกสาร Document Form Download</h2>
+        <ul class="breadcrumb">
+            <li>
+                <a>ฟอร์ม</a>
+            </li>
+            <li><i class="fa-regular fa-chevron-right"></i></li>
+            <li>
+                <a class="active" id="textBreadcrumbFormdownload"></a>
+            </li>
+            <li style="display:none"><i class="fa-regular fa-chevron-right"></i></li>
+            <li>
+                <a style="display:none"></a>
+            </li>
+        </ul>
+    </div>
+    <div class="right">         
+    </div>
+</div>
+
+<div class="data-contianer" id="formDowloadPage1" style="display: none;">
+    <div class="datacontent">
+        <div class="head mb-0">
+            <h5><i class="fa-duotone fa-solid fa-file-user"></i>  แบบฟอร์มเอกสารประเภทฝ่ายบุคคล</h5>
+        </div>
+
+        <div class="container-fluid p-3">
+            <div class="row">
+                <div class="col-sm-3">
+                    <div class="inputGroup mt-1">
+                        <input type="search" id="filterHRFormFilter1" required="" class="inputForm" autocomplete="off">
+                        <i class="fa-regular field-icon fa-magnifying-glass"></i>
+                        <label for="filterHRFormFilter1">ค้นหาหัวข้อแบบฟอร์มเอกสาร</label>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="inputGroup mt-1">
+                        <select id="filterHRFormFilter2" required="" class="inputForm" autocomplete="off">
+                        </select>
+                        <label for="filterHRFormFilter2">ปี</label>
+                    </div>
+                </div>
+                <div class="col-sm"></div>
+            </div>
+
+            <div class="table-responsive mt-3">
+                <table 
+                    id="table_HRFormFilter"
+                    data-toggle="table"
+                    data-classes="table table-custom align-middle"
+                    data-locale="th-TH">
+                    <thead class="table-secondery text-center">
+                        <tr>
+                            <th data-field="number" data-sortable="true">#</th>
+                            <th data-field="topic" data-sortable="true">หัวข้อ</th>
+                            <th data-field="creater" data-sortable="true">ผู้สร้าง</th>
+                            <th data-field="datecreate" data-sortable="true">วันที่สร้าง</th>
+                            <th data-field="file" data-sortable="true">ไฟล์</th>
+                            <th data-field="download" data-sortable="true">ดาวน์โหลด</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="data-contianer" id="formDowloadPage2" style="display: none;">
+    <div class="datacontent">
+        <div class="head mb-0">
+            <h5><i class="fa-duotone fa-solid fa-file-certificate"></i>  แบบฟอร์มเอกสารประเภทการเงิน</h5>
+        </div>
+
+        <div class="container-fluid p-3">
+            <div class="row">
+                <div class="col-sm-3">
+                    <div class="inputGroup mt-1">
+                        <input type="search" id="filterFinanceFormFilter1" required="" class="inputForm" autocomplete="off">
+                        <i class="fa-regular field-icon fa-magnifying-glass"></i>
+                        <label for="filterFinanceFormFilter1">ค้นหาหัวข้อแบบฟอร์มเอกสาร</label>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="inputGroup mt-1">
+                        <select id="filterFinanceFormFilter2" required="" class="inputForm" autocomplete="off">
+                        </select>
+                        <label for="filterFinanceFormFilter2">ปี</label>
+                    </div>
+                </div>
+                <div class="col-sm"></div>
+            </div>
+
+            <div class="table-responsive mt-3">
+                <table 
+                    id="table_FinanceFormFilter"
+                    data-toggle="table"
+                    data-classes="table table-custom align-middle"
+                    data-locale="th-TH">
+                    <thead class="table-secondery text-center">
+                        <tr>
+                            <th data-field="number" data-sortable="true">#</th>
+                            <th data-field="topic" data-sortable="true">หัวข้อ</th>
+                            <th data-field="creater" data-sortable="true">ผู้สร้าง</th>
+                            <th data-field="datecreate" data-sortable="true">วันที่สร้าง</th>
+                            <th data-field="file" data-sortable="true">ไฟล์</th>
+                            <th data-field="download" data-sortable="true">ดาวน์โหลด</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="data-contianer" id="formDowloadPage3" style="display: none;">
+    <div class="datacontent">
+        <div class="head mb-0">
+            <h5><i class="fa-duotone fa-solid fa-file-vector"></i>  แบบฟอร์มเอกสารประเภทพัสดุ</h5>
+        </div>
+
+        <div class="container-fluid p-3">
+            <div class="row">
+                <div class="col-sm-3">
+                    <div class="inputGroup mt-1">
+                        <input type="search" id="filterParcelFormFilter1" required="" class="inputForm" autocomplete="off">
+                        <i class="fa-regular field-icon fa-magnifying-glass"></i>
+                        <label for="filterParcelFormFilter1">ค้นหาหัวข้อแบบฟอร์มเอกสาร</label>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="inputGroup mt-1">
+                        <select id="filterParcelFormFilter2" required="" class="inputForm" autocomplete="off">
+                        </select>
+                        <label for="filterParcelFormFilter2">ปี</label>
+                    </div>
+                </div>
+                <div class="col-sm"></div>
+            </div>
+
+            <div class="table-responsive mt-3">
+                <table 
+                    id="table_ParcelFormFilter"
+                    data-toggle="table"
+                    data-classes="table table-custom align-middle"
+                    data-locale="th-TH">
+                    <thead class="table-secondery text-center">
+                        <tr>
+                            <th data-field="number" data-sortable="true">#</th>
+                            <th data-field="topic" data-sortable="true">หัวข้อ</th>
+                            <th data-field="creater" data-sortable="true">ผู้สร้าง</th>
+                            <th data-field="datecreate" data-sortable="true">วันที่สร้าง</th>
+                            <th data-field="file" data-sortable="true">ไฟล์</th>
+                            <th data-field="download" data-sortable="true">ดาวน์โหลด</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="data-contianer" id="formDowloadPage4" style="display: none;">
+    <div class="datacontent">
+        <div class="head mb-0">
+            <h5><i class="fa-duotone fa-solid fa-file-import"></i>  เพิ่มแบบฟอร์มเอกสารสำหรับดาวน์โหลด</h5>
+        </div>
+
+        <hr class="opacity-25">
+
+        <form id="addDocumentDataForm" class="row needs-validation" novalidate onsubmit="saveAddDocumentData(this, event)">
+            <div class="col-sm"></div>
+            <div class="col-sm-4">
+                <input type="hidden" id="addDocumentFormKey" name="addDocumentFormKey">
+                <div class="mb-2 position-relative">
+                    <p class="col-form-label" >ประเภทแบบฟอร์มเอกสาร *</p>
+                    <div class="field-input">
+                        <i class="fa-solid fa-file input-icon fs-5"></i>
+                        <select class="form-field" id="addDocumentForm1" name="addDocumentForm1" required>
+                            <option selected value="">โปรดเลือก</option>
+                            <option value="ฝ่ายบุคคล">ฝ่ายบุคคล</option>
+                            <option value="การเงิน">การเงิน</option>
+                            <option value="พัสดุ">พัสดุ</option>
+                        </select>
+                        <div class="invalid-tooltip">
+                            โปรดเลือกประเภทแบบฟอร์มของเอกสาร
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-2 position-relative">
+                    <p class="col-form-label" >หัวข้อแบบฟอร์มเอกสาร *</p>
+                    <div class="field-input">
+                        <i class="fa-solid fa-file input-icon fs-5"></i>
+                        <textarea class="form-field" id="addDocumentForm2" name="addDocumentForm2" rows="2" required></textarea>
+                        <div class="invalid-tooltip">
+                            โปรดระบุหัวข้อแบบฟอร์มเอกสาร
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm"></div>
+            <div class="col-sm-4">
+                <div class="file-preview" id="filePreview9"></div>
+                <label for="documentUpload9" class="file-container position-relative active" id="dropZoneDocumentUpload9">
+                    <div class="file-upload active">
+                        <i class="fa-solid fa-cloud-upload-alt fa-lg"></i><br><br>
+                        ลากไฟล์วางที่นี่หรือ <span>เลือกไฟล์</span><br>
+                    </div>
+                    <div class="file-type-info">ประเภทไฟล์ image/*, application/pdf</div>
+                    <input type="file" class="d-none" accept="image/*,application/pdf" id="documentUpload9" name="documentUpload9" multiple required>
+                    <div class="invalid-tooltip">
+                        โปรดอัพโหลดไฟล์อย่างน้อย 1 ไฟล์
+                    </div>
+                </label>
+            </div>
+            <div class="col-sm"></div>
+            <hr class="opacity-25 mt-3">
+            <div class="text-end">
+                <button type="button" class="btn btn-outline-warning rounded-pill px-5" style="display: none;" onclick="editAddDocumentForm()" id="editAddDocumentFormBtn"><i class="fa-regular fa-cloud-arrow-down"></i> แก้ไขข้อมูล</button>
+                <button type="submit" class="btn btn-primary rounded-pill px-5" id="saveAddDocumentFormBtn"><i class="fa-regular fa-floppy-disk"></i> บันทึก</button>
+                <button type="reset" class="btn btn-danger rounded-pill px-5"><i class="fa-solid fa-xmark"></i> ยกเลิก</button>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<div class="data-contianer" id="formDowloadPage5" style="display: none;">
+    <div class="datacontent">
+        <div class="head mb-0">
+            <h5><i class="fa-duotone fa-solid fa-books"></i>  จัดการแบบฟอร์มเอกสาร</h5>
+        </div>
+
+        <div class="container-fluid p-3">
+        <div class="row">
+            <div class="col-sm-3">
+                <div class="inputGroup mt-1">
+                    <input type="search" id="filterMenegerDocument1" required="" class="inputForm" autocomplete="off">
+                    <i class="fa-regular field-icon fa-magnifying-glass"></i>
+                    <label for="filterMenegerDocument1">ค้นหาหัวข้อแบบฟอร์มเอกสาร</label>
+                </div>
+            </div>
+            <div class="col-sm-2">
+                <div class="inputGroup mt-1">
+                    <select id="filterMenegerDocument2" required="" class="inputForm" autocomplete="off">
+                        <option selected value="all">ทุกประเภท</option>
+                        <option value="ฝ่ายบุคคล">ฝ่ายบุคคล</option>
+                        <option value="การเงิน">การเงิน</option>
+                        <option value="พัสดุ">พัสดุ</option>
+                    </select>
+                    <label for="filterMenegerDocument2">ประเภทเอกสาร</label>
+                </div>
+            </div>
+            <div class="col-sm-2">
+                <div class="inputGroup mt-1">
+                    <select id="filterMenegerDocument3" required="" class="inputForm" autocomplete="off">
+                        <option selected value="all">ทั้งหมด</option>
+                    </select>
+                    <label for="filterMenegerDocument3">ปี</label>
+                </div>
+            </div>
+            <div class="col-sm-2">
+                <div class="inputGroup mt-1">
+                    <select id="filterMenegerDocument4" required="" class="inputForm" autocomplete="off">
+                        <option selected value="all">ทั้งหมด</option>
+                        <option value="true">เปิดใช้งาน</option>
+                        <option value="false">ปิดใช้งาน</option>
+                    </select>
+                    <label for="filterMenegerDocument4">สถานะ</label>
+                </div>
+            </div>
+            <div class="col-sm"></div>
+            <div class="col-sm-2">
+                <button class="btn btn-tone w-100 rounded-4 paddingbtn-dropdown" onclick="changePageFormdowload(4)"><i class="fa-solid fa-plus"></i> เพิ่มแบบฟอร์มเอกสาร</button>
+            </div>
+        </div>
+
+        <div class="table-responsive mt-3">
+            <table 
+                id="table_MenegerDocument"
+                data-toggle="table"
+                data-classes="table table-custom align-middle"
+                data-pagination="true"
+                data-locale="th-TH">
+                <thead class="table-secondery text-center">
+                    <tr>
+                        <th data-field="number" data-sortable="true">#</th>
+                        <th data-field="topic" data-sortable="true">หัวข้อ</th>
+                        <th data-field="typedoc" data-sortable="true">ประเภท</th>
+                        <th data-field="creater" data-sortable="true">ผู้สร้าง</th>
+                        <th data-field="datecreate" data-sortable="true">วันที่สร้าง</th>
+                        <th data-field="status" data-sortable="true">สถานะ</th>
+                        <th data-field="file" data-sortable="true">ไฟล์</th>
+                        <th data-field="count" data-sortable="true">ดาวน์โหลด (ครั้ง)</th>
+                        <th data-field="actions" data-sortable="true">จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</div>

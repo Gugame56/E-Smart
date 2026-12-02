@@ -1,0 +1,697 @@
+<div class="head-title">
+    <div class="left">
+        <h2 class="text-uppercase"><i class="fa-duotone fa-solid fa-flag-swallowtail"></i> การประเมินพนักงาน Evaluate Employee</h2>
+        <ul class="breadcrumb">
+            <li>
+                <a>ระบบการทำงาน</a>
+            </li>
+            <li><i class="fa-regular fa-chevron-right"></i></li>
+            <li>
+                <a class="active" id="textBreadcrumbEvaluate">ตอบแบบการประเมิน</a>
+            </li>
+            <li style="display:none"><i class="fa-regular fa-chevron-right"></i></li>
+            <li>
+                <a style="display:none"></a>
+            </li>
+        </ul>
+    </div>
+    <div class="right">         
+    </div>
+</div>
+
+<!-- ============================================================== -->
+<!-- PAGE 1: ตอบแบบการประเมิน                                        -->
+<!-- ============================================================== -->
+<div class="data-contianer" id="evaluatePage1" style="display: none;">
+    <div class="container-fluid"> 
+        <div class="head mb-0">
+            <h5><i class="fa-solid fa-file-lines"></i> ตอบแบบการประเมิน</h5>
+        </div>
+
+        <div class="container-fluid mb-3">
+            <div class="d-flex align-items-center">
+                <div class="overflow-hidden rounded-circle" style="width: 80px; height: 80px;">
+                    <img class="user-profile" src="https://cdn.jsdelivr.net/gh/JacketJK/image/nonuser.png">
+                </div>
+                <div class="d-flex flex-column ms-3">
+                    <span class="fw-medium mt-2" style="font-size: 14px;">ชื่อพนักงาน : <span class="text-fullname"></span></span>
+                    <span class="fw-medium mt-1" style="font-size: 13px;">ตำแหน่ง : <span class="text-jobwork"></span></span>
+                    <span class="fw-medium mt-1" style="font-size: 13px;">ฝ่าย : <span class="text-department"></span></span>
+                </div>
+            </div>           
+        </div>
+
+        <!-- Filter tabs for evaluatee vs evaluator view -->
+        <ul class="nav nav-pills mb-3" id="evalTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active rounded-pill px-4" id="tab-assigned-me" onclick="switchEvalTab('assigned')">
+                    <i class="fa-solid fa-list-check me-1"></i> รายการที่ต้องประเมิน <span class="badge bg-danger rounded-pill ms-1" id="badgeAssignedCount">0</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link rounded-pill px-4" id="tab-my-result" onclick="switchEvalTab('myresult')">
+                    <i class="fa-solid fa-award me-1"></i> ผลการประเมินของฉัน <span class="badge bg-secondary rounded-pill ms-1" id="badgeMyResultCount">0</span>
+                </button>
+            </li>
+        </ul>
+
+        <div class="row my-3">
+            <div class="col-sm-4">
+                <div class="inputGroup mt-1">
+                    <select id="filterAssessment1" class="inputForm" autocomplete="off"></select>
+                    <label for="filterAssessment1">รอบการประเมิน</label>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="inputGroup mt-1">
+                    <select id="filterAssessment2" class="inputForm" autocomplete="off"></select>
+                    <label for="filterAssessment2">แบบการประเมิน</label>
+                </div>
+            </div>
+            <div class="col-sm-4 mt-1">
+                <div class="inputGroup">
+                    <select id="filterAssessment5" class="inputForm" autocomplete="off">
+                        <option value="">ทั้งหมด</option>
+                        <option value="รอดำเนินการ">รอดำเนินการ</option>
+                        <option value="ประเมินแล้ว">ประเมินแล้ว</option>
+                    </select>
+                    <label for="filterAssessment5">สถานะ</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive mt-2">
+            <table 
+                id="table_AnswerAssessment"
+                data-toggle="table"
+                data-classes="table table-custom align-middle"
+                data-pagination="true"
+                data-page-size="10"
+                data-locale="th-TH">
+                <thead class="table-secondery">
+                    <tr>
+                        <th data-field="roundName" data-sortable="true">รอบการประเมิน</th>
+                        <th data-field="formTitle" data-sortable="true">แบบการประเมิน</th>
+                        <th data-field="targetPerson" data-sortable="true">ผู้ถูกประเมิน / ผู้ประเมิน</th>
+                        <th data-field="dueDate" data-sortable="true">กำหนดส่ง</th>
+                        <th data-field="score" data-sortable="true" class="text-center">คะแนน</th>
+                        <th data-field="statusBadge" data-sortable="true" class="text-center">สถานะ</th>
+                        <th data-field="action" class="text-center">จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================== -->
+<!-- PAGE 2: เพิ่มรอบการประเมิน                                      -->
+<!-- ============================================================== -->
+<div class="data-contianer" id="evaluatePage2" style="display: none;">
+    <div class="container-fluid"> 
+        <div class="head mb-0">
+            <h5><i class="fa-solid fa-ballot-check"></i> เพิ่มรอบการประเมิน</h5>
+        </div>
+
+        <div class="container-fluid mt-3">
+            <form id="formAddEvaluationRound" class="row d-flex justify-content-center align-items-center">  
+                <div class="col-sm-10">
+                    <h5 class="fw-normal mb-4">รายละเอียดรอบการประเมิน</h5>
+                    
+                    <div class="row mb-4 gx-5 gy-3">
+                        <div class="col-sm-6">
+                            <div class="inputGroup">
+                                <input type="text" id="roundAssessmentAdd1" name="roundAssessmentAdd1" required="" class="inputForm" autocomplete="off">
+                                <label for="roundAssessmentAdd1">ชื่อรอบแบบประเมิน *</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="inputGroup">
+                                <select id="roundAssessmentAdd2" name="roundAssessmentAdd2" required="" class="inputForm" autocomplete="off"></select>
+                                <label for="roundAssessmentAdd2">แบบประเมิน *</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mb-4 gx-5 gy-3">
+                        <div class="col-sm-6">
+                            <div class="inputGroup">
+                                <input type="text" id="roundAssessmentAdd3" name="roundAssessmentAdd3" required="" class="inputForm flatpickr" autocomplete="off" placeholder="เลือกกำหนดส่ง">
+                                <label for="roundAssessmentAdd3">กำหนดส่งคำตอบ *</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <p class="col-form-label mb-2">รูปแบบการประเมิน</p> 
+
+                            <div class="form-check font-size-14">
+                                <input class="form-check-input" type="checkbox" name="roundAssessmentAdd4" id="roundAssessmentAdd4">
+                                <label class="form-check-label" for="roundAssessmentAdd4">
+                                    ประเมินตนเอง (พนักงานประเมินตนเอง)
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h5 class="fw-normal mb-3">ผู้ถูกประเมิน (Evaluatee)</h5>
+                    <div class="row mb-3">
+                        <div class="col-sm-12">
+                            <select class="tree-selection" id="roundAssessmentAdd5" name="roundAssessmentAdd5" multiple="multiple"></select>
+                        </div>
+                    </div>
+
+                    <div id="evaluatorContainer">
+                        <h5 class="fw-normal mb-3">ผู้ประเมิน (Evaluator)</h5>
+                        <div class="row mb-2">
+                            <div class="col-sm-12">
+                                <select class="tree-selection" id="roundAssessmentAdd6" name="roundAssessmentAdd6" multiple="multiple"></select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn btn-green w-100 rounded-4 my-3" id="btnAddRoundPairing"><i class="fa-solid fa-plus"></i> เพิ่มรายชื่อลงในรอบประเมิน</button>
+
+                    <h5 class="fw-normal mt-4 mb-2">ตารางรายการที่จะสร้างรอบประเมิน (<span id="countPlannedPairings">0</span> รายการ)</h5>
+                    <div class="table-responsive mt-2">
+                        <table 
+                            id="table_roundAssessmentAdd"
+                            data-toggle="table"
+                            data-classes="table table-custom align-middle"
+                            data-locale="th-TH">
+                            <thead class="table-secondery text-center">
+                                <tr>
+                                    <th data-field="evaluator">ผู้ประเมิน</th>
+                                    <th data-field="evaluatee">ผู้ถูกประเมิน</th>
+                                    <th data-field="formTitle">แบบประเมิน</th>
+                                    <th data-field="dueDate">กำหนดส่งคำตอบ</th>
+                                    <th data-field="action">ลบ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <hr class="opacity-25 mt-4">
+
+                    <div class="text-end mb-4">
+                        <button type="button" class="btn btn-sm btn-primary rounded-pill px-5" id="roundAssessmentAddBtn"><i class="fa-regular fa-floppy-disk"></i> บันทึกรอบการประเมิน</button>
+                        <button type="reset" class="btn btn-sm btn-danger rounded-pill px-5" id="roundAssessmentResetBtn"><i class="fa-solid fa-xmark"></i> ยกเลิก</button>
+                    </div>
+
+                    <!-- Existing rounds table -->
+                    <div class="card rounded-4 p-3 shadow-sm border-0 mt-5">
+                        <div class="head mb-2">
+                            <h6 class="text-tone"><i class="fa-solid fa-calendar-check"></i> รอบการประเมินที่มีในระบบ</h6>
+                        </div>
+                        <div class="table-responsive">
+                            <table 
+                                id="table_existingRounds"
+                                data-toggle="table"
+                                data-classes="table table-custom align-middle"
+                                data-pagination="true"
+                                data-page-size="5"
+                                data-locale="th-TH">
+                                <thead class="table-secondery">
+                                    <tr>
+                                        <th data-field="name">ชื่อรอบการประเมิน</th>
+                                        <th data-field="formTitle">แบบประเมิน</th>
+                                        <th data-field="dueDate">กำหนดส่ง</th>
+                                        <th data-field="progress" class="text-center">ความคืบหน้า</th>
+                                        <th data-field="createdAt">วันที่สร้าง</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================== -->
+<!-- PAGE 3: เพิ่มแบบการประเมิน                                      -->
+<!-- ============================================================== -->
+<div class="data-contianer" id="evaluatePage3" style="display: none;">
+    <div class="container-fluid"> 
+        <div class="head mb-0">
+            <h5><i class="fa-solid fa-file-circle-check"></i> เพิ่มแบบการประเมิน</h5>
+        </div>
+
+        <div class="container-fluid">
+            <form id="formAddEvaluationQuiz" class="row d-flex justify-content-center align-items-center">
+                <div class="col-sm-10">
+
+                    <h5 class="fw-normal mb-4 mt-3">รายละเอียดแบบประเมิน</h5>
+                    
+                    <div class="row mb-4 gx-5 gy-3">
+                        <div class="col-sm-9">
+                            <div class="inputGroup">
+                                <input type="text" id="quizAssessmentAdd1" name="quizAssessmentAdd1" required="" class="inputForm" autocomplete="off">
+                                <label for="quizAssessmentAdd1">ชื่อแบบประเมิน *</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="inputGroup">
+                                <input type="number" id="quizAssessmentAdd2" name="quizAssessmentAdd2" required="" class="inputForm" autocomplete="off" value="100">
+                                <label for="quizAssessmentAdd2">คะแนนเต็มรวม *</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mb-4 gx-5 gy-3">
+                        <div class="col-sm-12">
+                            <div class="inputGroup">
+                                <textarea type="text" id="quizAssessmentAdd3" name="quizAssessmentAdd3" required="" class="inputForm" autocomplete="off" rows="3"></textarea>
+                                <label for="quizAssessmentAdd3">คำอธิบาย *</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-3 mt-4">
+                        <h5 class="fw-normal mb-0">เพิ่มคำถามแบบประเมิน</h5>
+                        <span class="badge text-bg-light border px-3 py-2 fs-6">รวมคะแนนคำถาม: <strong id="totalCalculatedPoints">100</strong> คะแนน</span>
+                    </div>
+
+                    <div id="question-wrapper">
+                        <div class="question-container" id="question-container">
+                            <div class="question-card">
+                                <div class="drag-handle" style="cursor: move;"><i class="fa-solid fa-bars"></i></div>
+                                <div class="header">
+                                    <p class="col-form-label d-flex flex-column">
+                                        คำถาม 
+                                        <span class="status-tag none-save">not save</span>
+                                    </p>
+                                    <div class="inputGroup question-input">
+                                        <input type="text" id="question" name="question" required="" class="inputForm question-title" autocomplete="off" value="ความรับผิดชอบต่องานและการตรงต่อเวลา">
+                                        <label for="question">Question No. 1</label>
+                                    </div>
+                                    <div class="inputGroup">
+                                        <input type="number" value="25" id="point" name="point" required="" class="inputForm score-input" autocomplete="off">
+                                        <label for="point">Point</label>
+                                    </div>
+                                </div>
+
+                                <div class="answer-type">
+                                    <p class="col-form-label">ประเภทคำตอบ</p>
+                                    
+                                    <div class="type-buttons">
+                                        <button type="button" class="type-btn active"><i class="fa-solid fa-circle-dot"></i> หลายตัวเลือก</button>
+                                        <button type="button" class="type-btn"><i class="fa-solid fa-square-check"></i> หลายคำตอบ</button>
+                                        <button type="button" class="type-btn"><i class="fa-solid fa-money-check-pen"></i> คำตอบสั้นๆ</button>
+                                        <button type="button" class="type-btn"><i class="fa-solid fa-align-justify"></i> ย่อหน้า</button>
+                                    </div>
+                                </div>
+
+                                <div id="answer-fields" class="answer-fields">
+                                    <div class="choice-section" data-type="multiple-choice">
+                                        <div class="choice mb-2">
+                                            <label><input class="form-check-input" type="radio" disabled=""></label>
+                                            <div class="row gx-3 w-100">
+                                                <div class="col-sm-4">
+                                                    <div class="inputGroup">
+                                                        <input type="text" class="inputForm choice-input" value="ดีเยี่ยม (Excellent)">
+                                                        <label>Choice 1</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm">
+                                                    <div class="inputGroup">
+                                                        <input type="text" class="inputForm desc-input" value="ส่งงานตรงเวลาและถูกต้องสมบูรณ์เสมอ">
+                                                        <label>Description</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-2">
+                                                    <div class="inputGroup">
+                                                        <input type="number" value="25" class="inputForm text-center point-input">
+                                                        <label>คะแนน</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-auto d-flex align-items-center">
+                                                    <button type="button" class="delete-choice btn btn-sm btn-outline-danger"><i class="fa-regular fa-trash-can"></i></button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="choice mb-2">
+                                            <label><input class="form-check-input" type="radio" disabled=""></label>
+                                            <div class="row gx-3 w-100">
+                                                <div class="col-sm-4">
+                                                    <div class="inputGroup">
+                                                        <input type="text" class="inputForm choice-input" value="ดี (Good)">
+                                                        <label>Choice 2</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm">
+                                                    <div class="inputGroup">
+                                                        <input type="text" class="inputForm desc-input" value="ส่งงานตามกำหนด">
+                                                        <label>Description</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-2">
+                                                    <div class="inputGroup">
+                                                        <input type="number" value="20" class="inputForm text-center point-input">
+                                                        <label>คะแนน</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-auto d-flex align-items-center">
+                                                    <button type="button" class="delete-choice btn btn-sm btn-outline-danger"><i class="fa-regular fa-trash-can"></i></button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="choice mb-2">
+                                            <label><input class="form-check-input" type="radio" disabled=""></label>
+                                            <div class="row gx-3 w-100">
+                                                <div class="col-sm-4">
+                                                    <div class="inputGroup">
+                                                        <input type="text" class="inputForm choice-input" value="พอใช้ (Fair)">
+                                                        <label>Choice 3</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm">
+                                                    <div class="inputGroup">
+                                                        <input type="text" class="inputForm desc-input" value="งานล่าช้าเป็นบางครั้ง">
+                                                        <label>Description</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-2">
+                                                    <div class="inputGroup">
+                                                        <input type="number" value="15" class="inputForm text-center point-input">
+                                                        <label>คะแนน</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-auto d-flex align-items-center">
+                                                    <button type="button" class="delete-choice btn btn-sm btn-outline-danger"><i class="fa-regular fa-trash-can"></i></button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <a href="#" class="add-choice font-size-14 d-block mt-2"><input class="form-check-input" type="radio" disabled=""> เพิ่มตัวเลือก</a>
+                                    </div>
+                                </div>
+
+                                <hr class="opacity-10">
+                                <div class="footer">
+                                    <i class="fa-regular fa-paste fa-lg" role="button" title="คัดลอกคำถาม"></i>
+                                    <i class="fa-regular fa-trash fa-lg ms-3 text-danger" role="button" title="ลบคำถาม"></i>
+                                </div>
+                            </div>
+                        </div>
+            
+                        <button type="button" class="btn btn-tone rounded-4 w-100 add-question mt-2"><i class="fa-solid fa-plus"></i> เพิ่มคำถาม</button>
+                    </div>
+
+                    <hr class="opacity-25 mt-4">
+
+                    <div class="text-end mb-4">
+                        <button type="button" class="btn btn-sm btn-primary rounded-pill px-5" id="btnSaveQuizAssessment"><i class="fa-regular fa-floppy-disk"></i> บันทึกแบบการประเมิน</button>
+                        <button type="reset" class="btn btn-sm btn-danger rounded-pill px-5" id="btnResetQuizAssessment"><i class="fa-solid fa-xmark"></i> ยกเลิก</button>
+                    </div>
+
+                    <!-- Existing templates table -->
+                    <div class="card rounded-4 p-3 shadow-sm border-0 mt-5">
+                        <div class="head mb-2">
+                            <h6 class="text-tone"><i class="fa-solid fa-file-invoice"></i> แบบการประเมินที่มีในระบบ</h6>
+                        </div>
+                        <div class="table-responsive">
+                            <table 
+                                id="table_existingTemplates"
+                                data-toggle="table"
+                                data-classes="table table-custom align-middle"
+                                data-pagination="true"
+                                data-page-size="5"
+                                data-locale="th-TH">
+                                <thead class="table-secondery">
+                                    <tr>
+                                        <th data-field="title">ชื่อแบบประเมิน</th>
+                                        <th data-field="description">คำอธิบาย</th>
+                                        <th data-field="questionsCount" class="text-center">จำนวนข้อ</th>
+                                        <th data-field="maxScore" class="text-center">คะแนนเต็ม</th>
+                                        <th data-field="createdAt">วันที่สร้าง</th>
+                                        <th data-field="action" class="text-center">จัดการ</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================== -->
+<!-- PAGE 4: การประเมินผลการปฏิบัติงานประจำปี                      -->
+<!-- ============================================================== -->
+<div class="data-contianer" id="evaluatePage4" style="display: none;">
+    <div class="container-fluid"> 
+        <div class="head mb-3">
+            <h5><i class="fa-solid fa-calendar-users"></i> การประเมินผลการปฏิบัติงานประจำปี (Annual Performance Evaluation)</h5>
+        </div>
+
+        <!-- Metric KPI Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-sm-3">
+                <div class="card rounded-4 border-0 shadow-sm p-3 bg-white">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <span class="text-muted small">รอบประเมิน</span>
+                            <h3 class="fw-bold mb-0 text-primary" id="kpiAnnualRounds">0</h3>
+                        </div>
+                        <div class="rounded-circle p-3 bg-primary bg-opacity-10 text-primary">
+                            <i class="fa-solid fa-calendar-star fa-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="card rounded-4 border-0 shadow-sm p-3 bg-white">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <span class="text-muted small">รายการประเมินทั้งหมด</span>
+                            <h3 class="fw-bold mb-0 text-dark" id="kpiAnnualTotal">0</h3>
+                        </div>
+                        <div class="rounded-circle p-3 bg-info bg-opacity-10 text-info">
+                            <i class="fa-solid fa-clipboard-list fa-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="card rounded-4 border-0 shadow-sm p-3 bg-white">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <span class="text-muted small">ประเมินเสร็จแล้ว</span>
+                            <h3 class="fw-bold mb-0 text-success" id="kpiAnnualCompleted">0</h3>
+                        </div>
+                        <div class="rounded-circle p-3 bg-success bg-opacity-10 text-success">
+                            <i class="fa-solid fa-circle-check fa-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="card rounded-4 border-0 shadow-sm p-3 bg-white">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <span class="text-muted small">คะแนนเฉลี่ยรวม</span>
+                            <h3 class="fw-bold mb-0 text-warning" id="kpiAnnualAvgScore">0%</h3>
+                        </div>
+                        <div class="rounded-circle p-3 bg-warning bg-opacity-10 text-warning">
+                            <i class="fa-solid fa-chart-line-up fa-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter and Action bar -->
+        <div class="card rounded-4 border-0 shadow-sm p-3 mb-4 bg-white">
+            <div class="row align-items-center">
+                <div class="col-sm-6">
+                    <div class="inputGroup">
+                        <select id="selectAnnualRound" class="inputForm" onchange="loadAnnualEvaluationReport()"></select>
+                        <label for="selectAnnualRound">เลือกรอบการประเมินประจำปี</label>
+                    </div>
+                </div>
+                <div class="col-sm-6 text-end">
+                    <button class="btn btn-outline-primary rounded-pill px-4" onclick="loadAnnualEvaluationReport()">
+                        <i class="fa-solid fa-arrows-rotate me-1"></i> โหลดข้อมูลใหม่
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Employee Summary Table -->
+        <div class="card rounded-4 border-0 shadow-sm p-3 bg-white">
+            <h6 class="text-tone mb-3"><i class="fa-solid fa-ranking-star"></i> รายงานคะแนนและผลการประเมินรายบุคคล</h6>
+            <div class="table-responsive">
+                <table 
+                    id="table_annualReport"
+                    data-toggle="table"
+                    data-classes="table table-custom align-middle"
+                    data-pagination="true"
+                    data-page-size="10"
+                    data-search="true"
+                    data-locale="th-TH">
+                    <thead class="table-secondery">
+                        <tr>
+                            <th data-field="name" data-sortable="true">ชื่อ-นามสกุล พนักงาน</th>
+                            <th data-field="roundName" data-sortable="true">รอบการประเมิน</th>
+                            <th data-field="evalCount" data-sortable="true" class="text-center">จำนวนผู้ประเมิน</th>
+                            <th data-field="avgScore" data-sortable="true" class="text-center">คะแนนเฉลี่ย (%)</th>
+                            <th data-field="grade" data-sortable="true" class="text-center">ระดับผลการประเมิน</th>
+                            <th data-field="status" data-sortable="true" class="text-center">สถานะ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================== -->
+<!-- PAGE 5: ประเมิน 360 องศา                                        -->
+<!-- ============================================================== -->
+<div class="data-contianer" id="evaluatePage5" style="display: none;">
+    <div class="container-fluid"> 
+        <div class="head mb-3">
+            <h5><i class="fa-solid fa-calendar-star"></i> การประเมิน 360 องศา (360-Degree Evaluation)</h5>
+        </div>
+
+        <div class="card rounded-4 border-0 shadow-sm p-3 mb-4 bg-white">
+            <div class="row align-items-center">
+                <div class="col-sm-6">
+                    <div class="inputGroup">
+                        <select id="select360Employee" class="inputForm" onchange="load360EvaluationReport()"></select>
+                        <label for="select360Employee">เลือกพนักงานที่ต้องการดูผลประเมิน 360 องศา</label>
+                    </div>
+                </div>
+                <div class="col-sm-6 text-end">
+                    <button class="btn btn-outline-primary rounded-pill px-4" onclick="load360EvaluationReport()">
+                        <i class="fa-solid fa-magnifying-glass me-1"></i> ดึงผลประเมิน
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 360 Metric Comparison Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-sm-4">
+                <div class="card rounded-4 border-0 shadow-sm p-3 bg-white text-center">
+                    <span class="text-muted small">คะแนนประเมินตนเอง (Self)</span>
+                    <h2 class="fw-bold my-2 text-primary" id="kpi360SelfScore">-</h2>
+                    <span class="badge text-bg-light rounded-pill">มุมมองพนักงานต่อตนเอง</span>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="card rounded-4 border-0 shadow-sm p-3 bg-white text-center">
+                    <span class="text-muted small">คะแนนจากหัวหน้า/เพื่อนร่วมงาน (Others)</span>
+                    <h2 class="fw-bold my-2 text-success" id="kpi360OthersScore">-</h2>
+                    <span class="badge text-bg-light rounded-pill" id="kpi360EvaluatorsCount">0 ผู้ประเมิน</span>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="card rounded-4 border-0 shadow-sm p-3 bg-white text-center">
+                    <span class="text-muted small">คะแนนเฉลี่ยรวม (Overall 360°)</span>
+                    <h2 class="fw-bold my-2 text-warning" id="kpi360OverallScore">-</h2>
+                    <span class="badge text-bg-light rounded-pill">คะแนนเฉลี่ยทุกมิติ</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 360 Detailed Table -->
+        <div class="card rounded-4 border-0 shadow-sm p-3 bg-white">
+            <h6 class="text-tone mb-3"><i class="fa-solid fa-list-ol"></i> ความคิดเห็นและคะแนนจากแต่ละผู้ประเมิน</h6>
+            <div class="table-responsive">
+                <table 
+                    id="table_360Details"
+                    data-toggle="table"
+                    data-classes="table table-custom align-middle"
+                    data-locale="th-TH">
+                    <thead class="table-secondery">
+                        <tr>
+                            <th data-field="evaluator">ผู้ประเมิน</th>
+                            <th data-field="score" class="text-center">คะแนน (%)</th>
+                            <th data-field="grade" class="text-center">เกรด</th>
+                            <th data-field="comments">ข้อเสนอแนะ / ความคิดเห็น</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================== -->
+<!-- PAGE 6: ประเมินผู้ทดลองงาน                                      -->
+<!-- ============================================================== -->
+<div class="row g-3" id="evaluatePage6" style="display: none;">
+    <div class="col-sm-12">
+        <div class="data-content p-4 mb-3">
+            <div class="head mb-3">
+                <h5 class="text-tone"><i class="fa-solid fa-users-gear"></i> ขั้นตอนการประเมินพนักงานทดลองงาน (Probation Tracking)</h5>
+            </div>
+            <div class="step-container">
+                <div class="step active" id="stepBox1">
+                    <div class="step-number" id="probationCount1">0</div>
+                    <div>พนักงานทดลองงาน</div>
+                </div>
+                <div class="arrow"><i class="fa-solid fa-arrow-right"></i></div>
+                <div class="step" id="stepBox2">
+                    <div class="step-number" id="probationCount2">0</div>
+                    <div>กำลังถูกประเมิน</div>
+                </div>
+                <div class="arrow"><i class="fa-solid fa-arrow-right"></i></div>
+                <div class="step" id="stepBox3">
+                    <div class="step-number" id="probationCount3">0</div>
+                    <div>กำลังตัดสินใจ</div>
+                </div>
+                <div class="arrow"><i class="fa-solid fa-arrow-right"></i></div>
+                <div class="step" id="stepBox4">
+                    <div class="step-number" id="probationCount4">0</div>
+                    <div>รอฝ่ายบุคคลอนุมัติ</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="data-content p-4 mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="text-tone mb-0"><i class="fa-solid fa-user-clock"></i> รายชื่อพนักงานทดลองงาน</h5>
+                <button class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="loadProbationData()">
+                    <i class="fa-solid fa-arrows-rotate me-1"></i> รีเฟรช
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table 
+                    id="table_probationEmployees"
+                    data-toggle="table"
+                    data-classes="table table-custom align-middle"
+                    data-pagination="true"
+                    data-page-size="10"
+                    data-locale="th-TH">
+                    <thead class="table-secondery">
+                        <tr>
+                            <th data-field="name">พนักงาน</th>
+                            <th data-field="department">ฝ่าย/สำนัก</th>
+                            <th data-field="position">ตำแหน่ง</th>
+                            <th data-field="startDate">วันเริ่มงาน</th>
+                            <th data-field="probationDays" class="text-center">ระยะเวลา (วัน)</th>
+                            <th data-field="stage" class="text-center">ขั้นตอนปัจจุบัน</th>
+                            <th data-field="actions" class="text-center">เปลี่ยนขั้นตอน</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

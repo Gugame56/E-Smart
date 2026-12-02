@@ -1,0 +1,364 @@
+<div class="head-title">
+    <div class="left">
+        <h2 class="text-uppercase"><i class="fa-duotone fa-solid fa-gear"></i> การตั้งค่า Setting</h2>
+        <ul class="breadcrumb">
+            <li>
+                <a>การตั้งค่า</a>
+            </li>
+            <li><i class="fa-regular fa-chevron-right"></i></li>
+            <li>
+                <a class="active" id="textBreadcrumbSetting">องค์กร</a>
+            </li>
+            <li style="display:none"><i class="fa-regular fa-chevron-right"></i></li>
+            <li>
+                <a style="display:none"></a>
+            </li>
+        </ul>
+    </div>
+    <div class="right">         
+        <button type="button" class="btn btn-outline-danger rounded-pill px-3 py-2 font-size-13 fw-semibold shadow-sm d-none" id="btnSettingHeaderResetSystem" onclick="openDirectResetSystemModal()">
+            <i class="fa-solid fa-rotate-left me-1"></i> รีเซ็ตข้อมูลระบบ (เหลือเฉพาะ Admin)
+        </button>
+    </div>
+</div>
+
+<div class="data-contianer" >
+    <div class="container-fluid p-3">
+        <div class="row g-4">
+            <div class="col-sm-2 d-flex flex-column align-items-center">
+                <div class="setting-cotainer active">
+                    <i class="fa-solid fa-gear fa-2xl"></i>
+                    <p>องค์กร</p>
+                </div>
+                <div class="setting-cotainer">
+                    <i class="fa-solid fa-location-pen fa-2xl"></i>
+                    <p>การลงเวลา</p>
+                </div>
+                <div class="setting-cotainer">
+                    <i class="fa-solid fa-user-gear fa-2xl"></i>
+                    <p>บทบาทสิทธิ์ผู้ใช้งาน</p>
+                </div>
+                <div class="setting-cotainer">
+                    <i class="fa-solid fa-folder-open fa-2xl"></i>
+                    <p>จัดการข้อมูล</p>
+                </div>
+                <div class="setting-cotainer">
+                    <i class="fa-solid fa-server fa-2xl"></i>
+                    <p>การเก็บข้อมูล</p>
+                </div>
+                <div class="setting-cotainer">
+                    <i class="fa-solid fa-car-building fa-2xl"></i>
+                    <p>รถและห้องประชุม</p>
+                </div>
+            </div>
+            <div class="col-sm-10">
+                <div id="settingManu1" style="display: block;">
+                    <div class="setting-item-container">
+                        <div class="icon-wrapper">
+                            <i class="fa-regular fa-buildings"></i>
+                        </div>
+                        <div class="setting-content">
+                            <p class="setting-title">หน่วยงาน</p>
+                            <p class="setting-description">ระบุข้อมูลหน่วยงาน เงื่อนไขการทำงาน และเงื่อนไขการทำโอที</p>
+                        </div>
+                        <div class="setting-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                    <div class="setting-item-container">
+                        <div class="icon-wrapper">
+                            <i class="fa-regular fa-sitemap"></i>
+                        </div>
+                        <div class="setting-content">
+                            <p class="setting-title">โครงสร้างองค์กร</p>
+                            <p class="setting-description">ตั้งค่าโครงสร้างองค์กร และระดับองค์กร</p>
+                        </div>
+                        <div class="setting-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                    <div class="setting-item-container">
+                        <div class="icon-wrapper">
+                            <i class="fa-regular fa-arrow-up-right"></i>
+                        </div>
+                        <div class="setting-content">
+                            <p class="setting-title">ระดับตำแหน่ง</p>
+                            <p class="setting-description">ตั้งค่าระดับตำแหน่ง และกำหนดลำดับ</p>
+                        </div>
+                        <div class="setting-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                    <div class="setting-item-container">
+                        <div class="icon-wrapper">
+                            <i class="fa-regular fa-chair-office"></i>
+                        </div>
+                        <div class="setting-content">
+                            <p class="setting-title">ตำแหน่ง</p>
+                            <p class="setting-description">ตั้งค่าตำแหน่ง และกำหนดตำแหน่ง</p>
+                        </div>
+                        <div class="setting-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                    <div class="setting-item-container">
+                        <div class="icon-wrapper">
+                            <i class="fa-regular fa-arrow-right-arrow-left"></i>
+                        </div>
+                        <div class="setting-content">
+                            <p class="setting-title">เวิร์กโฟลว์</p>
+                            <p class="setting-description">ตั้งค่าเวิร์กโฟลว์สำหรับการอนุมัติเอกสารพนักงาน</p>
+                        </div>
+                        <div class="setting-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                    <div class="setting-item-container">
+                        <div class="icon-wrapper">
+                            <i class="fa-regular fa-bell"></i>
+                        </div>
+                        <div class="setting-content">
+                            <p class="setting-title">แจ้งเตือน</p>
+                            <p class="setting-description">ตั้งค่าการแจ้งเตือนผ่าน Line, Discord, หรือ Telegram</p>
+                        </div>
+                        <div class="setting-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                    <div class="setting-item-container" data-subpage="settingSubPage21">
+                        <div class="icon-wrapper">
+                            <i class="fa-regular fa-tags"></i>
+                        </div>
+                        <div class="setting-content">
+                            <p class="setting-title">หมวดหมู่ค่าใช้จ่าย</p>
+                            <p class="setting-description">ตั้งค่าหมวดหมู่สำหรับแบบฟอร์มขอเบิกค่าใช้จ่าย เพิ่ม แก้ไข เรียงลำดับ และเปิด/ปิดการใช้งาน</p>
+                        </div>
+                        <div class="setting-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="settingManu2" style="display: none;">
+                    <div class="setting-item-container">
+                        <div class="icon-wrapper">
+                            <i class="fa-regular fa-timer"></i>
+                        </div>
+                        <div class="setting-content">
+                            <p class="setting-title">กะการทำงาน</p>
+                            <p class="setting-description">ตั้งค่ากะการทำงาน</p>
+                        </div>
+                        <div class="setting-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                    <div class="setting-item-container">
+                        <div class="icon-wrapper">
+                            <i class="fa-regular fa-calendar-lines"></i>
+                        </div>
+                        <div class="setting-content">
+                            <p class="setting-title">ปฏิทิน</p>
+                            <p class="setting-description">ตั้งค่าปฏิทินวันหยุด</p>
+                        </div>
+                        <div class="setting-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                    <div class="setting-item-container">
+                        <div class="icon-wrapper">
+                            <i class="fa-regular fa-face-vomit"></i>
+                        </div>
+                        <div class="setting-content">
+                            <p class="setting-title">ประเภทการลา</p>
+                            <p class="setting-description">ตั้งค่าประเภทการลา เพิ่ม ลบ แก้ไข จัดการการใช้งานเกี่ยวกับการลา</p>
+                        </div>
+                        <div class="setting-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                    <div class="setting-item-container">
+                        <div class="icon-wrapper">
+                            <i class="fa-regular fa-location-dot"></i>
+                        </div>
+                        <div class="setting-content">
+                            <p class="setting-title">สถานที่ทำงาน</p>
+                            <p class="setting-description">ตั้งค่าสถานที่ทำงานสำหรับลงเวลาเข้างาน-ออกงาน</p>
+                        </div>
+                        <div class="setting-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="settingManu3" style="display: none;">
+                    <div class="setting-item-container">
+                        <div class="icon-wrapper">
+                            <i class="fa-regular fa-users-rectangle"></i>
+                        </div>
+                        <div class="setting-content">
+                            <p class="setting-title">บทบาท</p>
+                            <p class="setting-description">ตั้งค่าบทบาท จัดกลุ่มผู้ใช้งาน</p>
+                        </div>
+                        <div class="setting-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                    <div class="setting-item-container">
+                        <div class="icon-wrapper">
+                            <i class="fa-regular fa-users"></i>
+                        </div>
+                        <div class="setting-content">
+                            <p class="setting-title">ผู้ใช้งาน</p>
+                            <p class="setting-description">ตั้งค่าข้อมูลและบทบาทผู้ใช้ สำหรับล็อกอินเข้าใช้งานระบบ</p>
+                        </div>
+                        <div class="setting-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                    <div class="setting-item-container">
+                        <div class="icon-wrapper">
+                            <i class="fa-regular fa-shield-check"></i>
+                        </div>
+                        <div class="setting-content">
+                            <p class="setting-title">กำหนดสิทธิ์การใช้งาน</p>
+                            <p class="setting-description">ตั้งค่ากำหนดสิทธิ์การใช้งาน</p>
+                        </div>
+                        <div class="setting-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="settingManu4" style="display: none;">
+                    <div class="setting-item-container">
+                        <div class="icon-wrapper">
+                            <i class="fa-regular fa-business-time"></i>
+                        </div>
+                        <div class="setting-content">
+                            <p class="setting-title">ลงเวลางาน</p>
+                            <p class="setting-description">นำเข้าข้อมูล การลงเวลาเข้า-ออกงาน</p>
+                        </div>
+                        <div class="setting-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                    <div class="setting-item-container">
+                        <div class="icon-wrapper">
+                            <i class="fa-regular fa-calendar-circle-minus"></i>
+                        </div>
+                        <div class="setting-content">
+                            <p class="setting-title">สิทธิ์การลา</p>
+                            <p class="setting-description">นำเข้าข้อมูล สิทธิ์การลา</p>
+                        </div>
+                        <div class="setting-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                    <div class="setting-item-container">
+                        <div class="icon-wrapper">
+                            <i class="fa-regular fa-file-zipper"></i>
+                        </div>
+                        <div class="setting-content">
+                            <p class="setting-title">เอกสารพนักงาน</p>
+                            <p class="setting-description">ตั้งค่าเอกสารพนักงาน</p>
+                        </div>
+                        <div class="setting-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                    <div class="setting-item-container-action border border-success border-opacity-25 bg-success bg-opacity-10" onclick="openSalaryItemsConfigModal()">
+                        <div class="icon-wrapper bg-white text-success border border-success border-opacity-25 shadow-sm">
+                            <i class="fa-duotone fa-solid fa-money-check-dollar-pen"></i>
+                        </div>
+                        <div class="setting-content">
+                            <p class="setting-title text-success fw-bold">หัวข้อเงินได้และรายการหัก (Salary Items)</p>
+                            <p class="setting-description text-secondary">เพิ่ม ลบ แก้ไข หัวข้อรายได้และรายการหักสำหรับคำนวณเงินเดือนและออกสลิปเงินเดือน</p>
+                        </div>
+                        <div class="setting-arrow text-success">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                    <div class="setting-item-container-action border border-primary border-opacity-25 bg-primary bg-opacity-10" onclick="openAccountIdFormatModal()">
+                        <div class="icon-wrapper bg-white text-primary border border-primary border-opacity-25 shadow-sm">
+                            <i class="fa-duotone fa-solid fa-id-card"></i>
+                        </div>
+                        <div class="setting-content">
+                            <p class="setting-title text-primary fw-bold">รูปแบบชื่อบัญชี / รหัสผู้ใช้งาน (Account ID Format)</p>
+                            <p class="setting-description text-secondary">กำหนดจำนวนหลัก รูปแบบการขีดคั่น คำนำหน้า และเงื่อนไขการกรอกชื่อบัญชีเข้าสู่ระบบ/สมัครใช้งาน</p>
+                        </div>
+                        <div class="setting-arrow text-primary">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="settingManu5" style="display: none;">
+                    <div class="setting-item-container">
+                        <div class="icon-wrapper">
+                            <i class="fa-regular fa-file-spreadsheet"></i>
+                        </div>
+                        <div class="setting-content">
+                            <p class="setting-title">ชีทข้อมูล</p>
+                            <p class="setting-description">ตั้งค่า Google Sheet สำหรับจัดเก็บข้อมูล</p>
+                        </div>
+                        <div class="setting-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                    <div class="setting-item-container">
+                        <div class="icon-wrapper">
+                            <i class="fa-regular fa-folder-open"></i>
+                        </div>
+                        <div class="setting-content">
+                            <p class="setting-title">โฟลเดอร์ข้อมูล</p>
+                            <p class="setting-description">ตั้งค่า Google Folder สำหรับจัดเก็บข้อมูล</p>
+                        </div>
+                        <div class="setting-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                    <div class="setting-item-container-action setting-reset-card border border-danger border-opacity-25 bg-danger bg-opacity-10 d-none" id="cardResetSystemManu5" onclick="openDirectResetSystemModal()">
+                        <div class="icon-wrapper bg-white text-danger border border-danger border-opacity-25 shadow-sm">
+                            <i class="fa-duotone fa-solid fa-rotate-left"></i>
+                        </div>
+                        <div class="setting-content">
+                            <p class="setting-title text-danger fw-bold">รีเซ็ตข้อมูลระบบทั้งหมด (Factory Reset)</p>
+                            <p class="setting-description text-danger text-opacity-75">ล้างข้อมูลประวัติและพนักงานทั้งหมด คงไว้เฉพาะบัญชีผู้ดูแลระบบ (Admin) และข้อมูลตั้งค่าเริ่มต้นเพื่อให้ระบบทำงานต่อได้ทันที</p>
+                        </div>
+                        <div class="setting-arrow text-danger">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="settingManu6" style="display: none;">
+                    <div class="setting-item-container">
+                        <div class="icon-wrapper">
+                            <i class="fa-regular fa-car-side"></i>
+                        </div>
+                        <div class="setting-content">
+                            <p class="setting-title">รถส่วนกลาง</p>
+                            <p class="setting-description">ตั้งค่าข้อมูลรถส่วนกลาง เลขทะเบียน ยี่ห้อ/รุ่น เลขไมล์ และสถานะความพร้อมใช้งาน</p>
+                        </div>
+                        <div class="setting-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                    <div class="setting-item-container">
+                        <div class="icon-wrapper">
+                            <i class="fa-regular fa-screen-users"></i>
+                        </div>
+                        <div class="setting-content">
+                            <p class="setting-title">ห้องประชุม</p>
+                            <p class="setting-description">ตั้งค่าห้องประชุม ข้อมูลอุปกรณ์ประจำห้อง ความจุที่นั่ง และสถานะการเปิดจอง</p>
+                        </div>
+                        <div class="setting-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

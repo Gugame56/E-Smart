@@ -1,0 +1,1678 @@
+<script>
+// const dataHasChanged = (newData, oldData) => {
+//     if (!oldData || newData.length !== oldData.length) {
+//         return true;
+//     }
+//     return newData.some((row, index) => {
+//         if (Array.isArray(row) && Array.isArray(oldData[index])) {
+//             return row.join(',') !== oldData[index].join(',');
+//         }
+//         return JSON.stringify(row) !== JSON.stringify(oldData[index]);
+//     });
+// };
+
+let Alldata = {};
+
+const fetchDataFromSheet = async (sheetName) => {
+    const UUID = localStorage.getItem('UUID');
+    return new Promise((resolve, reject) => {
+        google.script.run
+            .withSuccessHandler((data) => {
+                Alldata[sheetName] = data;
+                resolve(data);
+            })
+            .withFailureHandler((error) => {
+                toastAlert(0, 'เกิดข้อผิดพลาดในการดึงข้อมูล');
+                console.error('Error fetching data:', error);
+                reject(error);
+            })
+            .fetchDataFromSheet(UUID, sheetName);
+    });
+};
+
+const calculateAge = (birthday) => {
+    const [day, month, year] = birthday.split('/');
+    const birthDate = new Date(parseInt(year) - 543, parseInt(month) - 1, parseInt(day));
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    if (
+        today.getMonth() < birthDate.getMonth() ||
+        (today.getMonth() === birthDate.getMonth() && today.getDate() < birthDate.getDate())
+    ) {
+        age--;
+    }
+    return age;
+};
+
+const populateTableFamily = (data) => {
+    if (!data || data.length === 0) {
+        $('#table_Family tbody, #table_Family_Edit tbody').html(`
+            <tr>
+                <td colspan="6">
+                    <div class="d-flex justify-content-center align-items-center flex-column">
+                        <img style="width: 300px" src="${'https:/' + '/'}raw.githubusercontent.com/JacketJK/image/main/uploads/file%20copy.png" alt="lock-image" class="lock-image">
+                        <h3 class="text-secondary mt-3">ไม่มีข้อมูล</h3>
+                    </div>
+                </td>
+            </tr>
+        `);
+    } else {
+        const formattedData = data.map((row) => {
+            const age = calculateAge(row.birthday) || '- ';
+            const fullName = `${row.firstname || row.fristname} ${row.surname}`;
+            const actions = `<button class="btn rounded-circle" onclick="manageDataFamily('${row.id}')">
+                                <i class="fa-regular fa-pen-to-square"></i>
+                             </button>`;
+            return {
+                ...row,
+                age: `${age} ปี`,
+                fullName,
+                actions,
+            };
+        });
+
+        $('#table_Family, #table_Family_Edit').bootstrapTable('load', formattedData);
+    }
+};
+
+const addFamilyOnModal = () => {
+    $('#addFamilyModal').modal('show');
+    $('#editBtnAddFamily, #deleteBtnAddFamily').hide();
+    $('#createBtnAddFamily').show();
+    $('#textHeaderAddFamily').html('เพิ่มสมาชิกครอบครัว');
+    document.querySelectorAll('#addFamilyModal input,#addFamilyModal select').forEach(input => input.value = '');
+};
+
+const manageDataFamily = (id) => {
+    $('#addFamilyModal').modal('show');
+    $('#textHeaderAddFamily').html('แก้ไขสมาชิกครอบครัว');
+
+    $('#editBtnAddFamily, #deleteBtnAddFamily').show();
+    $('#createBtnAddFamily').hide();
+
+    const filterData = Alldata.FamilyResponses.filter(row => row.id === id);
+
+    if (filterData.length > 0) {
+        const row = filterData[0];  
+
+        document.getElementById('addFamilyInputKey').value = row.id;
+        document.getElementById('addFamilyInput1').value = row.firstname;
+        document.getElementById('addFamilyInput2').value = row.surname;
+        document.getElementById('addFamilyInput3').value = row.relationships;
+        document.getElementById('addFamilyInput4').value = row.birthday;
+        document.getElementById('addFamilyInput5').value = row.occupation;
+        document.getElementById('addFamilyInput6').value = row.numberphone;
+        document.getElementById('textnameDeleteFamily').innerText = row.firstname + " " + row.surname;
+
+        $('#editBtnAddFamily').off('click').on('click', function() {
+            const key = document.getElementById('addFamilyInputKey').value.trim();
+            const firstname = document.getElementById('addFamilyInput1').value.trim();
+            const surname = document.getElementById('addFamilyInput2').value.trim();
+            const relationships = document.getElementById('addFamilyInput3').value.trim();
+            const birthday = document.getElementById('addFamilyInput4').value.trim();
+            const occupation = document.getElementById('addFamilyInput5').value.trim();
+            const numberphone = document.getElementById('addFamilyInput6').value.trim();
+            const UUID = localStorage.getItem('UUID');
+
+            const formData = {
+                firstname,
+                surname,
+                relationships,
+                birthday,
+                occupation,
+                numberphone,
+            };
+
+            loaderShow(1, 'กำลังแก้ไขข้อมูล');
+
+            google.script.run
+                .withSuccessHandler((response) => {
+                    if (response) {
+                        toastAlert(1, 'บันทึกข้อมูลสำเร็จ');
+
+                        document.querySelectorAll('#addFamilyModal input,#addFamilyModal select').forEach(input => input.value = '');
+                        $('#addFamilyModal').modal('hide');
+                        initializeTableFamily();
+                    } else {
+                        toastAlert(0, 'บันทึกข้อมูลไม่สำเร็จ');
+                    }
+                }).editFamilyFunction(key, formData, UUID);
+        });
+
+        $('#deleteBtnAddFamily').off('click').on('click', function() {
+            const modal = new bootstrap.Modal(document.getElementById('deleteFamilyModal'));
+            modal.show();
+        });
+    } else {
+        toastAlert(0, 'เกิดข้อผิกพลาด');
+    }
+};
+
+const deleteFamilyFunction = () => {
+    loaderShow(1, 'กำลังลบข้อมูลครอบครัว');
+    const UUID = localStorage.getItem('UUID');
+    const key = document.getElementById('addFamilyInputKey').value;
+
+    google.script.run
+        .withSuccessHandler((response) => {
+            if (response) {
+                toastAlert(1, 'ลบข้อมูลสำเร็จ');
+                $('#deleteFamilyModal').modal('hide');
+                $('#addFamilyModal').modal('hide');
+                initializeTableFamily();
+            } else {
+                toastAlert(0, 'ลบข้อมูลไม่สำเร็จ');
+            }
+        })
+        .deleteFamilyFunction(key, UUID);
+};
+
+const initializeTableFamily = async () => {
+    try {
+        await fetchDataFromSheet('FamilyResponses').then(populateTableFamily);
+    } catch (error) {
+        toastAlert(0, 'Error during table initialization:' + error);
+    }
+};
+
+const addExperienceOnModal = () => {
+    $('#addExperienceModal').modal('show');
+    $('#editBtnAddExperience, #deleteBtnAddExperience').hide();
+    $('#createBtnAddExperience').show();
+    $('#textHeaderAddExperience').html('เพิ่มประสบการณ์การทำงาน');
+    document.querySelectorAll('#addExperienceModal input,#addExperienceModal select').forEach(input => input.value = '');
+};
+
+const populateTableExperience = (data) => {
+    if (!data || data.length === 0) {
+        $('#table_experience tbody, #table_experience_Edit tbody').html(`
+            <tr>
+                <td colspan="4">
+                    <div class="d-flex justify-content-center align-items-center flex-column">
+                        <img style="width: 300px" src="${'https:/' + '/'}raw.githubusercontent.com/JacketJK/image/main/uploads/file%20copy.png" alt="lock-image" class="lock-image">
+                        <h3 class="text-secondary mt-3">ไม่มีข้อมูล</h3>
+                    </div>
+                </td>
+            </tr>
+        `);
+    } else {
+        const formattedData = data.map((row) => {
+            function convertToFullMonthYear(inputDate) {
+                const [month, year] = inputDate.split('.'); 
+                const fullYear = parseInt(year, 10) + 2543; 
+                const monthNames = [
+                    'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน',
+                    'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม',
+                    'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+                ];
+                const fullMonth = monthNames[parseInt(month, 10) - 1]; 
+
+                return `${fullMonth} ${fullYear}`; 
+            }
+
+            const startdateFormatted = convertToFullMonthYear(row.startdate);
+            const enddateFormatted = convertToFullMonthYear(row.enddate);
+
+            const workdate = `${startdateFormatted} - ${enddateFormatted}`;
+            const actions = `<button class="btn rounded-circle" onclick="manageDataExperience('${row.id}')">
+                                <i class="fa-regular fa-pen-to-square"></i>
+                             </button>`;
+            return {
+                ...row,
+                workdate,
+                actions,
+            };
+        });
+
+        $('#table_experience, #table_experience_Edit').bootstrapTable('load', formattedData);
+    }
+};
+
+const initializeTableExperience = async () => {
+    try {
+        await fetchDataFromSheet('ExperienceResponses').then(populateTableExperience);
+    } catch (error) {
+        toastAlert(0, 'Error during table initialization:' + error);
+    }
+};
+
+const manageDataExperience = (id) => {
+    $('#addExperienceModal').modal('show');
+
+    $('#textHeaderAddExperience').html('แก้ไขประสบการณ์การทำงาน');
+    $('#editBtnAddExperience, #deleteBtnAddExperience').show();
+    $('#createBtnAddExperience').hide();
+
+    const filterData = Alldata.ExperienceResponses.filter(row => row.id === id);
+
+    if (filterData.length > 0) {
+        const row = filterData[0];  
+
+        document.getElementById('addExperienceInputKey').value = row.id;
+        document.getElementById('addExperienceInput1').value = row.company;
+        document.getElementById('addExperienceInput2').value = row.position;
+        document.getElementById('addExperienceInput3').value = row.salary;
+        document.getElementById('textnameDeleteExperience').innerText = row.company + "(" + row.position + ")";
+        const flatpickrInstance1 = document.getElementById('addExperienceInput4')._flatpickr;
+        flatpickrInstance1.setDate(row.startdate, true);
+        const flatpickrInstance2 = document.getElementById('addExperienceInput5')._flatpickr;
+        flatpickrInstance2.setDate(row.enddate, true);
+        document.getElementById('addExperienceInput6').value = row.responsibility;
+
+        $('#editBtnAddExperience').off('click').on('click', function() {
+            const key = document.getElementById('addExperienceInputKey').value.trim();
+            const company = document.getElementById('addExperienceInput1').value.trim();
+            const position = document.getElementById('addExperienceInput2').value.trim();
+            const salary = document.getElementById('addExperienceInput3').value.trim();
+            const startdate = document.getElementById('addExperienceInput4').value.trim();
+            const enddate = document.getElementById('addExperienceInput5').value.trim();
+            const responsibility = document.getElementById('addExperienceInput6').value.trim();
+            const UUID = localStorage.getItem('UUID');
+
+            const formData = {
+                company,
+                position,
+                salary,
+                startdate,
+                enddate,
+                responsibility,
+            };
+
+            loaderShow(1, 'กำลังแก้ไขข้อมูล');
+
+            google.script.run
+                .withSuccessHandler((response) => {
+                    if (response) {
+                        toastAlert(1, 'บันทึกข้อมูลสำเร็จ');
+
+                        document.querySelectorAll('#addExperienceModal input,#addExperienceModal select').forEach(input => input.value = '');
+                        $('#addExperienceModal').modal('hide');
+                        initializeTableExperience();
+                    } else {
+                        toastAlert(0, 'บันทึกข้อมูลไม่สำเร็จ');
+                    }
+                }).editExperienceFunction(key, formData, UUID);
+        });
+
+        $('#deleteBtnAddExperience').off('click').on('click', function() {
+            const modal = new bootstrap.Modal(document.getElementById('deleteExperienceModal'));
+            modal.show();
+        });
+    } else {
+        toastAlert(0, 'เกิดข้อผิกพลาด');
+    }
+};
+
+const deleteExperienceFunction = () => {
+    loaderShow(1, 'กำลังลบข้อมูลประสบการณ์ทำงาน');
+    const UUID = localStorage.getItem('UUID');
+    const key = document.getElementById('addExperienceInputKey').value;
+
+    google.script.run
+        .withSuccessHandler((response) => {
+            if (response) {
+                toastAlert(1, 'ลบข้อมูลสำเร็จ');
+                $('#deleteExperienceModal').modal('hide');
+                $('#addExperienceModal').modal('hide');
+                initializeTableExperience();
+            } else {
+                toastAlert(0, 'ลบข้อมูลไม่สำเร็จ');
+            }
+        })
+        .deleteExperienceFunction(key, UUID);
+};
+
+const addStudyOnModal = () => {
+    $('#addStudyModal').modal('show');
+    $('#editBtnAddStudy, #deleteBtnAddStudy').hide();
+    $('#createBtnAddStudy').show();
+    $('#textHeaderAddStudy').html('เพิ่มการศึกษา');
+    document.querySelectorAll('#addStudyModal input, #addStudyModal select').forEach(input => {
+        if (input.type === 'radio') {
+            input.checked = false; 
+        } else {
+            input.value = ''; // เคลียร์ค่าอื่น ๆ
+        }
+    });
+};
+
+const populateTableStudy = (data) => {
+    if (!data || data.length === 0) {
+        $('#table_study tbody, #table_study_Edit tbody').html(`
+            <tr>
+                <td colspan="5">
+                    <div class="d-flex justify-content-center align-items-center flex-column">
+                        <img style="width: 300px" src="${'https:/' + '/'}raw.githubusercontent.com/JacketJK/image/main/uploads/file%20copy.png" alt="lock-image" class="lock-image">
+                        <h3 class="text-secondary mt-3">ไม่มีข้อมูล</h3>
+                    </div>
+                </td>
+            </tr>
+        `);
+    } else {
+        const formattedData = data.map((row) => {
+            const year = `${row.startstudying} - ${row.endstudying}`;
+            const actions = `<button class="btn rounded-circle" onclick="manageDataStudy('${row.id}')">
+                                <i class="fa-regular fa-pen-to-square"></i>
+                             </button>`;
+            return {
+                ...row,
+                year,
+                actions,
+            };
+        });
+
+        $('#table_study, #table_study_Edit').bootstrapTable('load', formattedData);
+    }
+};
+
+const initializeTableStudy = async () => {
+    try {
+        await fetchDataFromSheet('StudyResponses').then(populateTableStudy);
+    } catch (error) {
+        toastAlert(0, 'Error during table initialization:' + error);
+    }
+};
+
+const manageDataStudy = (id) => {
+    $('#addStudyModal').modal('show');
+
+    $('#textHeaderAddStudy').html('แก้ไขข้อมูลการศึกษา');
+    $('#editBtnAddStudy, #deleteBtnAddStudy').show();
+    $('#createBtnAddStudy').hide();
+
+    const filterData = Alldata.StudyResponses.filter(row => row.id === id);
+
+    if (filterData.length > 0) {
+        const row = filterData[0];  
+
+        document.getElementById('addStudyInputKey').value = row.id;
+        document.getElementById('addStudyInput1').value = row.institution;
+        document.getElementById('addStudyInput2').value = row.qualification;
+        document.querySelector(`input[name='addStudyInput3'][value='${row.graduatedfrom}']`).checked = true;
+        document.getElementById('addStudyInput4').value = row.group;
+        document.getElementById('addStudyInput5').value = row.major;
+        document.getElementById('addStudyInput6').value = row.startstudying;
+        document.getElementById('addStudyInput7').value = row.endstudying;
+        document.getElementById('addStudyInput8').value = row.gpa;
+        document.getElementById('textnameDeleteStudy').innerText = row.institution;
+
+        $('#editBtnAddStudy').off('click').on('click', function() {
+            const key = document.getElementById('addStudyInputKey').value.trim();
+            const institution = document.getElementById('addStudyInput1').value.trim();
+            const qualification = document.getElementById('addStudyInput2').value.trim();
+            const graduatedfrom = document.querySelector("input[name='addStudyInput3']:checked").value;
+            const group = document.getElementById('addStudyInput4').value.trim();
+            const major = document.getElementById('addStudyInput5').value.trim();
+            const startstudying = document.getElementById('addStudyInput6').value.trim();
+            const endstudying = document.getElementById('addStudyInput7').value.trim();
+            const gpa = document.getElementById('addStudyInput8').value.trim();
+            const UUID = localStorage.getItem('UUID');
+
+            const formData = {
+                institution,
+                qualification,
+                graduatedfrom,
+                group,
+                major,
+                startstudying,
+                endstudying,
+                gpa,
+            };
+
+            loaderShow(1, 'กำลังแก้ไขข้อมูล');
+
+            google.script.run
+                .withSuccessHandler((response) => {
+                    if (response) {
+                        toastAlert(1, 'บันทึกข้อมูลสำเร็จ');
+
+                        document.querySelectorAll('#addStudyModal input, #addStudyModal select').forEach(input => {
+                            if (input.type === 'radio') {
+                                input.checked = false; 
+                            } else {
+                                input.value = ''; 
+                            }
+                        });
+                        $('#addStudyModal').modal('hide');
+                        initializeTableStudy();
+                    } else {
+                        toastAlert(0, 'บันทึกข้อมูลไม่สำเร็จ');
+                    }
+                }).editStudyFunction(key, formData, UUID);
+        });
+
+        $('#deleteBtnAddStudy').off('click').on('click', function() {
+            const modal = new bootstrap.Modal(document.getElementById('deleteStudyModal'));
+            modal.show();
+        });
+    } else {
+        toastAlert(0, 'เกิดข้อผิกพลาด');
+    }
+};
+
+const deleteStudyFunction = () => {
+    loaderShow(1, 'กำลังลบข้อมูลการศึกษา');
+    const UUID = localStorage.getItem('UUID');
+    const key = document.getElementById('addStudyInputKey').value;
+
+    google.script.run
+        .withSuccessHandler((response) => {
+            if (response) {
+                toastAlert(1, 'ลบข้อมูลสำเร็จ');
+                $('#deleteStudyModal').modal('hide');
+                $('#addStudyModal').modal('hide');
+                initializeTableStudy();
+            } else {
+                toastAlert(0, 'ลบข้อมูลไม่สำเร็จ');
+            }
+        })
+        .deleteStudyFunction(key, UUID);
+};
+
+let DataRequestCT = [];
+let PeDataRequestCT = [];
+
+const fetchDataRequestChangeTime = async () => {
+    return new Promise((resolve, reject) => {
+        google.script.run
+            .withSuccessHandler((data) => {
+                PeDataRequestCT = DataRequestCT;
+                DataRequestCT = data;
+                resolve(data);
+            })
+            .withFailureHandler((error) => {
+                toastAlert(0, 'เกิดข้อผิดพลาดในการดึงข้อมูล');
+                console.error('Error fetching data:', error);
+                reject(error);
+            })
+            .fetchDataRequestChangeTime();
+    });
+};
+
+const initializeTableChangeTime = async () => {
+    try {
+        const data = await fetchDataRequestChangeTime();
+        if (Array.isArray(data)) {
+            populateTableChangeTime([...data]);
+            populateTableUserChangeTime([...data]);
+        }
+    } catch (error) {
+        toastAlert(0, 'Error during table initialization:' + error);
+    }
+};
+
+const populateTableChangeTime = (data) => {
+    if (!data || data.length === 0) {
+        $('#table_RequestChangeTime tbody').html(`
+            <tr>
+                <td colspan="9">
+                    <div class="d-flex justify-content-center align-items-center flex-column">
+                        <img style="width: 260px" src="${'https:/' + '/'}raw.githubusercontent.com/JacketJK/image/main/uploads/file%20copy.png" alt="no-data" class="lock-image">
+                        <h4 class="text-secondary mt-3">ไม่มีข้อมูลคำขอ</h4>
+                    </div>
+                </td>
+            </tr>
+        `);
+    } else {
+        const formattedData = data.map((row) => {
+            let checkbox = `<label class="container-checkbox ms-1" data-id="${row.id}">
+                                <input type="checkbox" ${row.status === "Pending" ? '' : 'disabled'}>
+                                <div class="checkmark"></div>
+                            </label>`;
+
+            const statusMap = {
+                "Pending": '<span class="badge text-bg-primary">รออนุมัติ</span>',
+                "Success": '<span class="badge text-bg-success">อนุมัติ</span>',
+                "Reject": '<span class="badge text-bg-danger">ปฏิเสธ</span>',
+                "Cancel": '<span class="badge text-bg-warning">ยกเลิก</span>',
+                "Edit": '<span class="badge text-bg-info">รอแก้ไข</span>',
+            };
+            const status = statusMap[row.status] || `<span class="badge text-bg-secondary">${row.status || '-'}</span>`;
+
+            const userRequest = (row.userrequest && row.userrequest[0]) ? row.userrequest[0] : {};
+            const user = `<div class="d-flex align-items-center">
+                                <img src="${userRequest.Profile || ('https:/' + '/raw.githubusercontent.com/JacketJK/image/main/uploads/icon-192.png')}" alt="User Image" class="rounded-circle object-fit-cover me-2" style="width: 40px; height: 40px;">
+                                <div>
+                                    <span class="fw-medium">${userRequest.FullName || '-'}</span>
+                                </div>
+                            </div>`;
+
+            const shift = {
+                ' เข้างาน :': '<i class="fa-solid fa-location-dot fa-lg text-tone me-1" title="เข้างาน"></i>',
+                ' ออกงาน :': '<i class="fa-solid fa-briefcase fa-lg text-orange me-1" title="ออกงาน"></i>',
+            };
+
+            function convertToBuddhistYear(dateStr) {
+                if (!dateStr) return '-';
+                if (!dateStr.includes('/')) return dateStr;
+                const [day, month, year] = dateStr.split('/');
+                return `${day}/${month}/${parseInt(year) + 543}`;
+            }
+
+            const date = convertToBuddhistYear(row.datecreate);
+
+            let actionHtml = '';
+            if (row.status === "Pending") {
+                actionHtml = `
+                    <div class="d-flex align-items-center justify-content-center gap-1">
+                        <button class="btn btn-sm btn-success rounded-pill px-3 shadow-sm" onclick="event.stopPropagation(); handleDirectApproveCt('${row.id}', 'Success')">
+                            <i class="fa-solid fa-check me-1"></i> อนุมัติ
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger rounded-pill px-2" onclick="event.stopPropagation(); handleDirectApproveCt('${row.id}', 'Reject')">
+                            <i class="fa-solid fa-xmark me-1"></i> ปฏิเสธ
+                        </button>
+                        <button class="btn btn-sm btn-outline-primary rounded-pill px-2" onclick="event.stopPropagation(); handleRowClick('${row.id}')" title="ดูรายละเอียด">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                `;
+            } else if (row.status === "Success") {
+                actionHtml = `
+                    <div class="d-flex align-items-center justify-content-center gap-1">
+                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1">
+                            <i class="fa-solid fa-check me-1"></i> อนุมัติแล้ว
+                        </span>
+                        <button class="btn btn-sm btn-outline-primary rounded-pill px-2" onclick="event.stopPropagation(); handleRowClick('${row.id}')" title="ดูรายละเอียด">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                `;
+            } else if (row.status === "Reject") {
+                actionHtml = `
+                    <div class="d-flex align-items-center justify-content-center gap-1">
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 py-1">
+                            <i class="fa-solid fa-xmark me-1"></i> ปฏิเสธแล้ว
+                        </span>
+                        <button class="btn btn-sm btn-outline-primary rounded-pill px-2" onclick="event.stopPropagation(); handleRowClick('${row.id}')" title="ดูรายละเอียด">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                `;
+            } else {
+                actionHtml = `
+                    <div class="d-flex align-items-center justify-content-center gap-1">
+                        <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-1">${row.status || '-'}</span>
+                        <button class="btn btn-sm btn-outline-primary rounded-pill px-2" onclick="event.stopPropagation(); handleRowClick('${row.id}')" title="ดูรายละเอียด">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                `;
+            }
+
+            return {
+                ...row,
+                checkbox,
+                numberdoc: row.id,
+                statusdoc: status,
+                employee: user,
+                timerequest: (shift[row.shift] || '') + " " + (row.timerequest || '-'),
+                oldtime: (shift[row.shift] || '') + " " + (row.oldtime || '-'),
+                note: row.note || '-',
+                datecreate: date,
+                action: actionHtml
+            };
+        });
+
+        // 1. Direct render to tbody for 100% display reliability
+        const rowsHtml = formattedData.map(r => `
+            <tr data-id="${r.id}" style="cursor: pointer;">
+                <td>${r.checkbox}</td>
+                <td class="font-monospace small text-primary fw-medium">${r.numberdoc}</td>
+                <td>${r.statusdoc}</td>
+                <td>${r.employee}</td>
+                <td>${r.oldtime}</td>
+                <td>${r.timerequest}</td>
+                <td>${r.note || '-'}</td>
+                <td>${r.datecreate}</td>
+                <td class="text-center">${r.action}</td>
+            </tr>
+        `).join('');
+        $('#table_RequestChangeTime tbody').html(rowsHtml);
+
+        // 2. Load into bootstrap table if initialized
+        try {
+            if (window.jQuery && $.fn.bootstrapTable && $('#table_RequestChangeTime').data('bootstrap.table')) {
+                $('#table_RequestChangeTime').bootstrapTable('load', formattedData);
+            }
+        } catch (e) {}
+
+        $('#table_RequestChangeTime tbody').off('click').on('click', 'tr', function (event) {
+            if ($(event.target).is('input[type="checkbox"], .checkmark, label, button, button *')) {
+                return; 
+            }
+            const id = $(this).attr('data-id');
+            if (id) {
+                handleRowClick(id);
+            }
+        });
+
+        $('#allCBRequestChangeTime').off('change').on('change', function () {
+            const isChecked = $(this).is(':checked'); 
+            $('#console_requestCT').show();
+
+            $('#table_RequestChangeTime tbody input[type="checkbox"]:not(:disabled)').each(function () {
+                $(this).prop('checked', isChecked);
+            });
+
+            const selectedCount = $('#table_RequestChangeTime tbody input[type="checkbox"]:checked').length;
+            $('#selecttextRequestCT').text('เลือก ' + selectedCount + ' เอกสาร');
+
+            if (selectedCount === 0) {
+                $(this).prop('checked', false);
+                $('#console_requestCT').hide();
+            }
+        });
+
+        $('#table_RequestChangeTime tbody').off('change').on('change', 'input[type="checkbox"]', function () {
+            const selectedCount = $('#table_RequestChangeTime tbody input[type="checkbox"]:checked').length;
+            $('#console_requestCT').show();
+            $('#selecttextRequestCT').text('เลือก ' + selectedCount + ' เอกสาร');
+
+            if (selectedCount === 0) {
+                $('#allCBRequestChangeTime').prop('checked', false);
+                $('#console_requestCT').hide();
+            }
+        });
+
+        // Batch Approve Button in sticky bar
+        $('#approveRequestCtBtn').off('click').on('click', function () {
+            let checkedId = [];
+            const UUID = localStorage.getItem('UUID');
+
+            $('#table_RequestChangeTime tbody input[type="checkbox"]:checked').each(function () {
+                const id = $(this).closest('label').data('id');
+                if (id) checkedId.push(id);
+            });
+
+            if (checkedId.length === 0) {
+                toastAlert(0, 'กรุณาเลือกเอกสารอย่างน้อย 1 รายการ');
+                return;
+            }
+
+            Swal.fire({
+                title: 'ยืนยันการอนุมัติคำขอที่เลือก?',
+                text: `ต้องการอนุมัติคำขอเปลี่ยนเวลาจำนวน ${checkedId.length} รายการหรือไม่?`,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'ยืนยันอนุมัติ',
+                cancelButtonText: 'ยกเลิก',
+                confirmButtonColor: '#34c759',
+                cancelButtonColor: '#8e8e93',
+                customClass: { popup: 'rounded-4' }
+            }).then(async (result) => {
+                if (result.isConfirmed) {
+                    loaderShow(1, 'กำลังบันทึกการอนุมัติ...');
+                    for (const iddocument of checkedId) {
+                        try {
+                            await new Promise((resolve) => {
+                                google.script.run
+                                    .withSuccessHandler(resolve)
+                                    .withFailureHandler(resolve)
+                                    .approveRequestCt(iddocument, 'Success', UUID);
+                            });
+                        } catch (e) {}
+                    }
+                    loaderShow(0);
+                    toastAlert(1, `อนุมัติคำขอจำนวน ${checkedId.length} รายการเรียบร้อยแล้ว`);
+                    $('#console_requestCT').hide();
+                    $('#allCBRequestChangeTime').prop('checked', false);
+                    initializeTableChangeTime();
+                    if (typeof checkNewNotifications === 'function') checkNewNotifications();
+                }
+            });
+        });
+
+        // Batch Reject Button in sticky bar
+        $('#rejectRequestCtBtn').off('click').on('click', function () {
+            let checkedId = [];
+            const UUID = localStorage.getItem('UUID');
+
+            $('#table_RequestChangeTime tbody input[type="checkbox"]:checked').each(function () {
+                const id = $(this).closest('label').data('id');
+                if (id) checkedId.push(id);
+            });
+
+            if (checkedId.length === 0) {
+                toastAlert(0, 'กรุณาเลือกเอกสารอย่างน้อย 1 รายการ');
+                return;
+            }
+
+            Swal.fire({
+                title: 'ยืนยันการปฏิเสธคำขอที่เลือก?',
+                text: `ต้องการปฏิเสธคำขอเปลี่ยนเวลาจำนวน ${checkedId.length} รายการหรือไม่?`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'ยืนยันปฏิเสธ',
+                cancelButtonText: 'ยกเลิก',
+                confirmButtonColor: '#ff3b30',
+                cancelButtonColor: '#8e8e93',
+                customClass: { popup: 'rounded-4' }
+            }).then(async (result) => {
+                if (result.isConfirmed) {
+                    loaderShow(1, 'กำลังบันทึกการปฏิเสธ...');
+                    for (const iddocument of checkedId) {
+                        try {
+                            await new Promise((resolve) => {
+                                google.script.run
+                                    .withSuccessHandler(resolve)
+                                    .withFailureHandler(resolve)
+                                    .approveRequestCt(iddocument, 'Reject', UUID);
+                            });
+                        } catch (e) {}
+                    }
+                    loaderShow(0);
+                    toastAlert(1, `ปฏิเสธคำขอจำนวน ${checkedId.length} รายการเรียบร้อยแล้ว`);
+                    $('#console_requestCT').hide();
+                    $('#allCBRequestChangeTime').prop('checked', false);
+                    initializeTableChangeTime();
+                    if (typeof checkNewNotifications === 'function') checkNewNotifications();
+                }
+            });
+        });
+
+        // Batch Edit/Return Button in sticky bar
+        $('#editRequestCtBtn').off('click').on('click', function () {
+            let checkedId = [];
+            const UUID = localStorage.getItem('UUID');
+
+            $('#table_RequestChangeTime tbody input[type="checkbox"]:checked').each(function () {
+                const id = $(this).closest('label').data('id');
+                if (id) checkedId.push(id);
+            });
+
+            if (checkedId.length === 0) {
+                toastAlert(0, 'กรุณาเลือกเอกสารอย่างน้อย 1 รายการ');
+                return;
+            }
+
+            loaderShow(1, 'กำลังส่งกลับคำขอ...');
+            Promise.all(checkedId.map(iddocument => new Promise((resolve) => {
+                google.script.run
+                    .withSuccessHandler(resolve)
+                    .withFailureHandler(resolve)
+                    .approveRequestCt(iddocument, 'Edit', UUID);
+            }))).then(() => {
+                loaderShow(0);
+                toastAlert(1, `ส่งกลับคำขอจำนวน ${checkedId.length} รายการเรียบร้อยแล้ว`);
+                $('#console_requestCT').hide();
+                $('#allCBRequestChangeTime').prop('checked', false);
+                initializeTableChangeTime();
+                if (typeof checkNewNotifications === 'function') checkNewNotifications();
+            });
+        });
+    }
+};
+
+const handleDirectApproveCt = (id, status) => {
+    const isApprove = status === 'Success';
+    const actionText = isApprove ? 'อนุมัติ' : 'ปฏิเสธ';
+    
+    Swal.fire({
+        title: `ยืนยันการ${actionText}คำขอเปลี่ยนเวลา?`,
+        text: `ต้องการ${actionText}คำขอเลขที่ ${id} หรือไม่?`,
+        icon: isApprove ? 'question' : 'warning',
+        showCancelButton: true,
+        confirmButtonText: `ยืนยัน${actionText}`,
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: isApprove ? '#34c759' : '#ff3b30',
+        cancelButtonColor: '#8e8e93',
+        customClass: { popup: 'rounded-4' }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            const UUID = localStorage.getItem('UUID');
+            loaderShow(1, `กำลังดำเนินการ${actionText}...`);
+            google.script.run
+                .withSuccessHandler((res) => {
+                    loaderShow(0);
+                    toastAlert(1, `${actionText}คำขอ ${id} สำเร็จ พร้อมส่งการแจ้งเตือนแล้ว`);
+                    initializeTableChangeTime();
+                    if (typeof checkNewNotifications === 'function') checkNewNotifications();
+                })
+                .withFailureHandler((err) => {
+                    loaderShow(0);
+                    toastAlert(0, 'เกิดข้อผิดพลาด: ' + (err.message || err));
+                })
+                .approveRequestCt(id, status, UUID);
+        }
+    });
+};
+
+const filterChangeTimeTable = () => {
+    if (!Array.isArray(DataRequestCT)) return;
+    const search = ($('#filterApprove1').val() || '').toLowerCase().trim();
+    const statusFilter = $('#filterApprove4').val() || 'all';
+    const timeFilter = $('#filterApprove3').val() || 'all';
+
+    const filtered = DataRequestCT.filter(row => {
+        if (statusFilter !== 'all') {
+            const mappedStatus = {
+                'รออนุมัติ': 'Pending',
+                'อนุมัติแล้ว': 'Success',
+                'ไม่อนุมัติ': 'Reject'
+            }[statusFilter];
+            if (mappedStatus && row.status !== mappedStatus) return false;
+        }
+
+        if (search) {
+            const idMatch = (row.id || '').toLowerCase().includes(search);
+            const user = (row.userrequest && row.userrequest[0]) ? (row.userrequest[0].FullName || '').toLowerCase() : '';
+            const userMatch = user.includes(search);
+            if (!idMatch && !userMatch) return false;
+        }
+
+        if (timeFilter !== 'all' && row.datecreate) {
+            if (!row.datecreate.includes(timeFilter)) return false;
+        }
+
+        return true;
+    });
+
+    populateTableChangeTime([...filtered]);
+};
+
+const handleRowClick = (id) => {
+    const data = DataRequestCT.filter(row => row.id === id);
+    const timelineList = (window.AllTimelineRequest || (typeof AllTimelineRequest !== 'undefined' ? AllTimelineRequest : [])) || [];
+    const timeline = timelineList.filter(row => row && row[0] === id);
+    timeline.reverse();
+
+    const offcanvasElement = document.getElementById('offcanvasRequest');
+    const offcanvasInstance = new bootstrap.Offcanvas(offcanvasElement);
+    const containerTimeline = document.getElementById('timelineRequest');
+    containerTimeline.innerHTML = "";
+
+    if (data.length > 0) {
+        offcanvasInstance.show();
+        document.querySelectorAll('.offcanvas-body.overflow-x-hidden.overflow-y-auto').forEach(element => {
+            element.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        $('#textHeadderRequest').text('เปลี่ยนเวลาทำงาน');
+        $('#textIDRequest').html('<i class="fa-duotone fa-solid fa-file-contract"></i> ' + id);
+
+        let shiftText = '-';
+        if (data[0].userrequest[0].WorkShift) {
+            const shift = data[0].userrequest[0].WorkShift.split(': ');
+            shiftText = shift[1] || '-';
+        }
+
+        let oldTime = '-';
+        if (data[0].userrequest[0].DateWorkStart) {
+            const time = data[0].userrequest[0].DateWorkStart;
+
+            const [day, month, year] = time.split('/');
+            const yearAD = parseInt(year, 10) - 543;
+
+            const startDate = new Date(`${yearAD}-${month}-${day}`);
+            const currentDate = new Date();
+            let years = currentDate.getFullYear() - startDate.getFullYear();
+            let months = currentDate.getMonth() - startDate.getMonth();
+            let days = currentDate.getDate() - startDate.getDate();
+
+            if (days < 0) {
+                months -= 1;
+                const previousMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 0); 
+                days += previousMonth.getDate();
+            }
+            if (months < 0) {
+                years -= 1;
+                months += 12;
+            }
+
+            oldTime = `${years} ปี ${months} เดือน ${days} วัน`;
+        }
+
+        $('#requestShowProfile').prop('src', data[0].userrequest[0].Profile);
+        $('#requestShowFullname')
+            .text(data[0].userrequest[0].FullName)
+            .css('cursor', 'pointer')
+            .attr('data-bs-toggle', 'tooltip')
+            .attr('data-bs-custom-class', 'custom-tooltip')
+            .attr('data-bs-placement', 'top')
+            .attr('data-bs-title', data[0].userrequest[0].FullName);
+
+        $('#requestShowTel')
+            .text(data[0].userrequest[0].TelephoneNumber)
+            .css('cursor', 'pointer')
+            .attr('data-bs-toggle', 'tooltip')
+            .attr('data-bs-custom-class', 'custom-tooltip')
+            .attr('data-bs-placement', 'top')
+            .attr('data-bs-title', data[0].userrequest[0].TelephoneNumber);
+
+        $('#requestShowDepart')
+            .text(data[0].userrequest[0].WorkGroup)
+            .css('cursor', 'pointer')
+            .attr('data-bs-toggle', 'tooltip')
+            .attr('data-bs-custom-class', 'custom-tooltip')
+            .attr('data-bs-placement', 'top')
+            .attr('data-bs-title', data[0].userrequest[0].WorkGroup);
+
+        $('#requestShowEmail')
+            .text(data[0].userrequest[0].EMail)
+            .css('cursor', 'pointer')
+            .attr('data-bs-toggle', 'tooltip')
+            .attr('data-bs-custom-class', 'custom-tooltip')
+            .attr('data-bs-placement', 'top')
+            .attr('data-bs-title', data[0].userrequest[0].EMail);
+
+        $('#requestShowPosition')
+            .text(data[0].userrequest[0].JobPosition)
+            .css('cursor', 'pointer')
+            .attr('data-bs-toggle', 'tooltip')
+            .attr('data-bs-custom-class', 'custom-tooltip')
+            .attr('data-bs-placement', 'top')
+            .attr('data-bs-title', data[0].userrequest[0].JobPosition);
+
+        $('#requestShowTimework')
+            .text(shiftText)
+            .css('cursor', 'pointer')
+            .attr('data-bs-toggle', 'tooltip')
+            .attr('data-bs-custom-class', 'custom-tooltip')
+            .attr('data-bs-placement', 'top')
+            .attr('data-bs-title', data[0].userrequest[0].WorkShift);
+
+        $('#requestShowLeftwork')
+            .text(oldTime)
+            .css('cursor', 'pointer')
+            .attr('data-bs-toggle', 'tooltip')
+            .attr('data-bs-custom-class', 'custom-tooltip')
+            .attr('data-bs-placement', 'top')
+            .attr('data-bs-title', 'วันเริ่มงาน: ' + data[0].userrequest[0].DateWorkStart + ' (' + oldTime + ')');
+
+        $('[data-bs-toggle="tooltip"]').tooltip();
+
+        const statusMap = {
+            "Pending": '<span class="badge text-bg-primary">รออนุมัติ</span>',
+            "Success": '<span class="badge text-bg-success">อนุมัติ</span>',
+            "Reject": '<span class="badge text-bg-danger">ปฏิเสธ</span>',
+            "Cancel": '<span class="badge text-bg-warning">ยกเลิก</span>',
+            "Edit": '<span class="badge text-bg-info">รอแก้ไข</span>',
+        };
+        const status = statusMap[data[0].status] || '';
+
+        function convertToBuddhistYear(dateStr) {
+            const [datePart, timePart] = dateStr.split(', '); 
+            const [day, month, year] = datePart.split('/');  
+            const buddhistYear = parseInt(year) + 543;      
+            const [hour, minute] = timePart.split(':');    
+            return `${day}/${month}/${buddhistYear} ${hour}:${minute}`; 
+        }
+
+        document.getElementById('requestShowStatus').innerHTML = status;
+        document.getElementById('requestShowTypedoc').innerHTML = "ขอเปลี่ยนเวลาทำงาน";
+        document.getElementById('requestShowDaterequest').innerHTML = convertToBuddhistYear(data[0].datecreate);
+        document.getElementById('requestShowNote').innerHTML = data[0].note;
+        document.getElementById('requestShowResponsible').innerHTML = "-";
+        document.getElementById('requestShowFile').innerHTML = "-";
+
+        if (data[0].status === "Success" || data[0].status === "Edit" || data[0].status === "Cancel") {
+            $('#rejectRequestBtn').hide();
+            $('#editRequestBtn').hide();
+            $('#approveRequestBtn').hide();
+            $('#controlerRequestBtn').show();
+        } else if (data[0].status === "Pending") {
+            $('#rejectRequestBtn').show();
+            $('#editRequestBtn').show();
+            $('#approveRequestBtn').show();
+            $('#controlerRequestBtn').show();
+        } else if (data[0].status === "Reject") {
+            $('#controlerRequestBtn').hide();
+        }
+
+        window._currentOffcanvasDocId = id;
+
+        $('#approveRequestBtn').off('click').on('click', function () {
+            if (!window._currentOffcanvasDocId) return;
+            handleDirectApproveCt(window._currentOffcanvasDocId, 'Success');
+            const offcanvasEl = document.getElementById('offcanvasRequest');
+            if (offcanvasEl && window.bootstrap) {
+                const inst = bootstrap.Offcanvas.getInstance(offcanvasEl);
+                if (inst) inst.hide();
+            }
+        });
+
+        $('#rejectRequestBtn').off('click').on('click', function () {
+            if (!window._currentOffcanvasDocId) return;
+            handleDirectApproveCt(window._currentOffcanvasDocId, 'Reject');
+            const offcanvasEl = document.getElementById('offcanvasRequest');
+            if (offcanvasEl && window.bootstrap) {
+                const inst = bootstrap.Offcanvas.getInstance(offcanvasEl);
+                if (inst) inst.hide();
+            }
+        });
+
+        $('#editRequestBtn').off('click').on('click', function () {
+            if (!window._currentOffcanvasDocId) return;
+            handleDirectApproveCt(window._currentOffcanvasDocId, 'Edit');
+            const offcanvasEl = document.getElementById('offcanvasRequest');
+            if (offcanvasEl && window.bootstrap) {
+                const inst = bootstrap.Offcanvas.getInstance(offcanvasEl);
+                if (inst) inst.hide();
+            }
+        });
+
+        $('#cancelRequestBtn').off('click').on('click', function () {
+            if (!window._currentOffcanvasDocId) return;
+            handleDirectApproveCt(window._currentOffcanvasDocId, 'Cancel');
+            const offcanvasEl = document.getElementById('offcanvasRequest');
+            if (offcanvasEl && window.bootstrap) {
+                const inst = bootstrap.Offcanvas.getInstance(offcanvasEl);
+                if (inst) inst.hide();
+            }
+        });
+
+        if (timeline.length > 0) {
+            const timelineContainer = document.createElement('div');
+            timelineContainer.className = "timeline";
+
+            timeline.forEach(row => {
+                const statusMap = {
+                    "Pending": 'ส่งเอกสาร',
+                    "Success": 'อนุมัติ',
+                    "Reject": 'ปฏิเสธ',
+                    "Cancel": 'ยกเลิกเอกสาร',
+                    "Edit": 'รอแก้ไข',
+                }
+                const status = statusMap[row[4]] || '';
+
+                const timelineItem = document.createElement('div');
+                timelineItem.className = "timeline-item";
+                timelineItem.innerHTML = `
+                    <div class="timeline-dot ${row[4]}"></div>
+                    <div class="timeline-content ${row[4]}">
+                        <div class="content-header">
+                            <div class="content-user">
+                                <img src="${row[17]}" alt="User Image" class="user-image">
+                            </div>
+                            <div class="content-info">
+                                <div class="d-flex justify-content-between mt-1">
+                                    <span class="status">${status}</span>
+                                    <span class="timestamp">${convertToBuddhistYear(row[2])}</span>
+                                </div>
+                                <span class="name">${row[8]}${row[9]} ${row[10]}</span>
+                                <span class="reason">เหตุผล: ${row[3]}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                timelineContainer.appendChild(timelineItem);
+            });
+            containerTimeline.appendChild(timelineContainer);
+        }
+    }; 
+};
+
+const populateTableUserChangeTime = (data) => {
+    const UUID = localStorage.getItem('UUID');
+    const dataRequest = data.filter(row => row.uuid === UUID);
+    dataRequest.reverse();
+
+    if (!dataRequest || dataRequest.length === 0) {
+        $('#table_ChangeTimeRequest tbody').html(`
+            <tr>
+                <td colspan="8">
+                    <div class="d-flex justify-content-center align-items-center flex-column">
+                        <img style="width: 300px" src="${'https:/' + '/'}raw.githubusercontent.com/JacketJK/image/main/uploads/file%20copy.png" alt="lock-image" class="lock-image">
+                        <h3 class="text-secondary mt-3">ไม่มีข้อมูล</h3>
+                    </div>
+                </td>
+            </tr>
+        `);
+    } else {
+        const formattedData = dataRequest.map((row) => {
+            let checkbox = `<label class="container-checkbox ms-1" data-id="${row.id}">
+                                <input type="checkbox" ${row.status === "Pending" ? '' : 'disabled'}>
+                                <div class="checkmark"></div>
+                            </label>`
+
+            const statusMap = {
+                "Pending": '<span class="badge text-bg-primary">รออนุมัติ</span>',
+                "Success": '<span class="badge text-bg-success">อนุมัติ</span>',
+                "Reject": '<span class="badge text-bg-danger">ปฏิเสธ</span>',
+                "Cancel": '<span class="badge text-bg-warning">ยกเลิก</span>',
+                "Edit": '<span class="badge text-bg-info">รอแก้ไข</span>',
+            };
+            const status = statusMap[row.status] || '';
+
+            const userRequest = row.userrequest[0];
+            const user = `<div class="d-flex align-items-center">
+                                <img src="${userRequest.Profile}" alt="User Image" class="rounded-circle object-fit-cover me-3" style="width: 45px; height: 45px;">
+                                <div>
+                                    <span>${userRequest.FullName}</span>
+                                </div>
+                            </div>`;
+
+            function convertToBuddhistYear(dateStr) {
+                const [day, month, year] = dateStr.split('/');
+                return `${day}/${month}/${parseInt(year) + 543}`;
+            }
+
+            const date = convertToBuddhistYear(row.datecreate);
+
+            return {
+                ...row,
+                numberdoc: row.id,
+                statusdoc: status,
+                employee: user,
+                timerequest: row.shift + " " + row.timerequest,
+                oldtime: row.shift + " " + row.oldtime,
+                note: row.note,
+                datecreate: date,
+            };
+        });
+        $('#table_ChangeTimeRequest').bootstrapTable('load', formattedData);
+        $('#table_ChangeTimeRequest tbody').off('click').on('click', 'tr', function (event) {            
+            const rowIndex = $(this).index();
+            const selectedRow = formattedData[rowIndex];
+            if (selectedRow) {
+                const id = selectedRow.id; 
+                handleRowClick(id);
+            }
+        });
+    }
+}
+
+const createTableHeader = (startDate, endDate) => {
+    const headerRow = document.getElementById("dynamicHeader");
+    headerRow.innerHTML = ""; 
+
+    headerRow.innerHTML = `
+        <th data-field="star"><i class="fa-solid fa-chevrons-left"></i></th>   
+        <th data-field="codename">รหัส</th>
+        <th data-field="employee">พนักงาน</th>
+    `;
+
+    const dayNamesThai = ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."];
+
+    let currentDate = new Date(startDate);
+    const stopDate = new Date(endDate);
+
+    while (currentDate <= stopDate) {
+        const dayOfWeek = dayNamesThai[currentDate.getDay()]; 
+        const dateField = `date-${currentDate.getDate()}`; 
+        const formattedDate = `
+            <h6 class="font-size-14 fw-normal">${currentDate.getDate()}</h6>
+            <h6 class="font-size-10 text-secondary mt--2">${dayOfWeek}</h6>
+        `; 
+        headerRow.innerHTML += `<th data-field="${dateField}" class="text-center day-table">${formattedDate}</th>`;
+        currentDate.setDate(currentDate.getDate() + 1); 
+    }
+};
+
+// createTableHeader("2025-01-01", "2025-01-31");
+
+const createTableHeaderWorking = (startDate, endDate) => {
+    const headerRow = document.getElementById("dynamicHeaderWorking");
+    if (!headerRow) return;
+    headerRow.innerHTML = ""; 
+
+    headerRow.innerHTML = `
+        <th data-field="star"><i class="fa-solid fa-chevrons-left"></i></th>   
+        <th data-field="codename">รหัส</th>
+        <th data-field="employee">พนักงาน</th>
+    `;
+
+    const dayNamesThai = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
+
+    let currentDate = new Date(startDate);
+    const stopDate = new Date(endDate);
+
+    while (currentDate <= stopDate) {
+        const dayOfWeek = dayNamesThai[currentDate.getDay()]; 
+        const dateField = `date-${currentDate.getDate()}`; 
+        const formattedDate = `
+            <h6 class="font-size-14 fw-normal">${currentDate.getDate()}</h6>
+            <h6 class="font-size-10 text-secondary mt--2">${dayOfWeek}</h6>
+        `; 
+        headerRow.innerHTML += `<th data-field="${dateField}" class="text-center day-table">${formattedDate}</th>`;
+        currentDate.setDate(currentDate.getDate() + 1); 
+    }
+};
+
+createTableHeaderWorking("2025-01-01", "2025-01-31");
+
+
+</script>    
+
+<!-- Form Download Document -->
+<script>
+const populateTableAllformDownload = (data) => {
+    if (!data || data.length === 0) {
+        $('#table_MenegerDocument tbody').html(`
+            <tr>
+                <td colspan="9">
+                    <div class="d-flex justify-content-center align-items-center flex-column">
+                        <img style="width: 300px" src="${'https:/' + '/'}raw.githubusercontent.com/JacketJK/image/main/uploads/file%20copy.png" alt="lock-image" class="lock-image">
+                        <h3 class="text-secondary mt-3">ไม่มีข้อมูล</h3>
+                    </div>
+                </td>
+            </tr>
+        `);
+    } else {
+        const formattedData = data.map((row, index) => {
+            const number = index + 1;
+
+            const rawDate = new Date(row[4]); 
+            const thaiYear = rawDate.getFullYear() + 543; 
+            const formattedDate = `${rawDate.getDate()}/${rawDate.getMonth() + 1}/${thaiYear}`; 
+
+            var imgdoc = (window.SAFE_HTTPS_PROTOCOL || ('https:/' + '/')) + 'raw.githubusercontent.com/JacketJK/image/main/uploads/documents.png';
+            let file = ""; 
+            const links = row[3] ? row[3].split(",") : []; 
+
+            for (let j = 0; j < links.length; j++) {
+                const link = links[j].trim(); 
+                if (link !== "") {
+                    file += `<a href='${link}' class='ms-1' target='_blank'>
+                                <img src='${imgdoc}' data-bs-toggle='tooltip' data-bs-placement='top' 
+                                    data-bs-custom-class='custom-tooltip' data-bs-title='เอกสารแนบ' width='25'>
+                            </a>`;
+                }
+            }
+
+            if (file === "") {
+                file = `<i class='fa-solid fa-ban' style='color: #db0000;' 
+                            data-bs-toggle='tooltip' data-bs-placement='top' 
+                            data-bs-custom-class='custom-tooltip' data-bs-title='ไม่มีเอกสารแนบ'></i>`;
+            }
+
+            const topic = row[2];
+            const typedoc = row[1];
+            const creater = `<div class="d-flex align-items-center">
+                                <img src="${row[9]}" alt="User Image" class="rounded-circle object-fit-cover me-3" style="width: 45px; height: 45px;">
+                                <div>
+                                    <span>${row[8]}</span><br>
+                                    <span class="font-size-12">${row[10]}</span>
+                                </div>
+                            </div>`;
+            const statusMap = {
+                "true": '<span class="badge text-bg-success">เปิดใช้งานอยู่</span>',
+                "false": '<span class="badge text-bg-danger">ปิดใช้งาน</span>',
+            };
+            const status = statusMap[row[5]] || '';
+            const count = `<div class="text-center"> 
+                                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill px-3 py-1 fw-semibold"><i class="fa-solid fa-download me-1"></i> ${row[7] || 0}</span>
+                            </div>`;
+            const actions = `<button class="btn rounded-circle" onclick="manageDataFormDownload('${row[0]}')">
+                                <i class="fa-regular fa-pen-to-square"></i>
+                             </button>`;
+            return {
+                number,
+                topic,
+                typedoc,
+                creater,
+                datecreate: formattedDate, 
+                file,
+                status,
+                count,
+                actions,
+            };
+        });
+
+        $('#table_MenegerDocument').bootstrapTable('load', formattedData);
+    }
+};
+
+const filterTableAllformDownload = () => {
+    const searchKeyword = $('#filterMenegerDocument1').val().toLowerCase();
+    const typeFilter = $('#filterMenegerDocument2').val();
+    const yearFilter = $('#filterMenegerDocument3').val();
+    const statusFilter = $('#filterMenegerDocument4').val();
+
+    const filteredData = DataFormDownload.filter(row => {      
+        const topic = row[2]?.toLowerCase() || ""; 
+        const type = row[1] || ""; 
+        const year = row[4] 
+                    ? (new Date(row[4]).getFullYear() + 543).toString() 
+                    : ""; 
+        const status = row[5]?.toString() || "";
+
+        const matchesKeyword = searchKeyword === "" || topic.includes(searchKeyword);
+        const matchesType = typeFilter === "all" || type === typeFilter;
+        const matchesYear = yearFilter === "all" || year === yearFilter;
+        const matchesStatus = statusFilter === "all" || status === statusFilter;
+
+        return matchesKeyword && matchesType && matchesYear && matchesStatus;
+    });
+
+    populateTableAllformDownload(filteredData);
+};
+
+const filters = [
+    document.getElementById('filterMenegerDocument1'),
+    document.getElementById('filterMenegerDocument2'),
+    document.getElementById('filterMenegerDocument3'),
+    document.getElementById('filterMenegerDocument4')
+];
+
+filters.forEach(filter => {
+    if (filter) {
+        filter.addEventListener('input', filterTableAllformDownload);
+        filter.addEventListener('change', filterTableAllformDownload);
+    }
+});
+
+window.editAddDocumentForm = () => {
+    const form = document.getElementById('addDocumentForm');
+    if (form) {
+        form.requestSubmit ? form.requestSubmit() : $(form).trigger('submit');
+    } else if (typeof toastAlert === 'function') {
+        toastAlert(0, 'ไม่พบฟอร์มแก้ไขเอกสาร');
+    }
+};
+
+const manageDataFormDownload = (key) => {
+    const modalElement = document.getElementById('formDownloadModal');
+    const modalInstance = new bootstrap.Modal(modalElement);
+
+    const data = DataFormDownload.filter(row => row[0] === key);
+
+    if (data.length != 0) {
+        const rawDate = new Date(data[0][4]); 
+        const thaiYear = rawDate.getFullYear() + 543; 
+        const formattedDate = `${rawDate.getDate()}/${rawDate.getMonth() + 1}/${thaiYear}`; 
+
+        const imgdoc = (window.SAFE_HTTPS_PROTOCOL || ('https:/' + '/')) + 'raw.githubusercontent.com/JacketJK/image/main/uploads/documents.png';
+        let file = ""; 
+        const links = data[0][3] ? data[0][3].split(",") : []; 
+
+        for (let j = 0; j < links.length; j++) {
+            const link = links[j].trim(); 
+            if (link !== "") {
+                file += `<a href='${link}' class='ms-1' target='_blank'>
+                            <img src='${imgdoc}' data-bs-toggle='tooltip' data-bs-placement='top' 
+                                data-bs-custom-class='custom-tooltip' data-bs-title='เอกสารแนบ' width='25'>
+                        </a>`;
+            }
+        }
+
+        if (file === "") {
+            file = `<i class='fa-solid fa-ban' style='color: #db0000;' 
+                        data-bs-toggle='tooltip' data-bs-placement='top' 
+                        data-bs-custom-class='custom-tooltip' data-bs-title='ไม่มีเอกสารแนบ'></i>`;
+        }
+
+        modalInstance.show();
+        document.getElementById('textIDFormDownload').innerHTML = 'ข้อมูลแบบฟอร์มเอกสาร' + data[0][2];
+        document.getElementById('textFormDownloadKey').value = data[0][0];
+        document.getElementById('textFormDownloadType').innerHTML = data[0][1];
+        document.getElementById('textFormDownloadTopic').innerHTML = data[0][2];
+        document.getElementById('textFormDownloadDate').innerHTML = formattedDate;
+        document.getElementById('textFormDownloadCreater').innerHTML = `<div class="d-flex align-items-center">
+                                                                            <img src="${data[0][9]}" alt="User Image" class="rounded-circle object-fit-cover me-3" style="width: 45px; height: 45px;">
+                                                                            <div>
+                                                                                <span>${data[0][8]}</span><br>
+                                                                                <span class="font-size-12">${data[0][10]}</span>
+                                                                            </div>
+                                                                        </div>`;
+
+        document.getElementById('textFormDownloadFile').innerHTML = file;
+        document.getElementById('textFormDownloadCheck').checked = !!data[0][5];    
+    } else {
+        toastAlert(3, 'ไม่พบข้อมูล')
+    }
+};
+
+const swiftStatusFormDownload = () => {
+    const key = document.getElementById('textFormDownloadKey').value.trim();
+    const status = document.getElementById('textFormDownloadCheck').checked;
+    const UUID = localStorage.getItem('UUID');
+
+    if (!key) {
+        toastAlert(0, 'กรุณากรอก Key');
+        return;
+    }
+
+    const object = { key, status, UUID };
+    loaderShow(1, 'กำลังเปลี่ยนสถานะ');
+
+    google.script.run
+        .withSuccessHandler((response) => {
+            if (response === "Success") {
+                toastAlert(1, 'เปลี่ยนสถานะสำเร็จ');
+                getDataFormDownload();
+            } else {
+                toastAlert(0, 'ไม่พบ Key หรือเกิดข้อผิดพลาด');
+            }
+        })
+        .swiftStatusFormDownload(object);
+};
+
+const populateTableFiltered = (tableId, data) => {
+    if (!data || data.length === 0) {
+        document.querySelector(`#${tableId} tbody`).innerHTML =
+            `<tr>
+                <td colspan="6">
+                    <div class="d-flex justify-content-center align-items-center flex-column">
+                        <img style="width: 300px" src="${'https:/' + '/'}raw.githubusercontent.com/JacketJK/image/main/uploads/file%20copy.png" alt="lock-image" class="lock-image">
+                        <h3 class="text-secondary mt-3">ไม่มีข้อมูล</h3>
+                    </div>
+                </td>
+            </tr>`;
+    } else {
+        const formattedData = data.map((row, index) => {
+            const number = index + 1;
+
+            const rawDate = new Date(row[4]);
+            const thaiYear = rawDate.getFullYear() + 543;
+            const formattedDate = `${rawDate.getDate()}/${rawDate.getMonth() + 1}/${thaiYear}`;
+
+            const imgdoc = (window.SAFE_HTTPS_PROTOCOL || ('https:/' + '/')) + "raw.githubusercontent.com/JacketJK/image/main/uploads/documents.png";
+            let file = "";
+            const links = row[3] ? row[3].split(",") : [];
+
+            links.forEach(link => {
+                if (link.trim() !== "") {
+                    file += `
+                        <a href="${link.trim()}" class="ms-1" target="_blank">
+                            <img src="${imgdoc}" data-bs-toggle="tooltip" data-bs-placement="top" 
+                                data-bs-custom-class="custom-tooltip" data-bs-title="เอกสารแนบ" width="25">
+                        </a>`;
+                }
+            });
+
+            if (file === "") {
+                file = `<i class='fa-solid fa-ban' style='color: #db0000;' 
+                            data-bs-toggle='tooltip' data-bs-placement='top' 
+                            data-bs-custom-class='custom-tooltip' data-bs-title='ไม่มีเอกสารแนบ'></i>`;
+            }
+
+            const topic = row[2];
+            const creater = `
+                <div class='d-flex align-items-center'>
+                    <img src="${row[9]}" alt="User Image" class="rounded-circle object-fit-cover me-3" style="width: 45px; height: 45px;">
+                    <div>
+                        <span class="text-nowrap">${row[8]}</span><br>
+                        <span class="text-nowrap font-size-12">${row[10]}</span>
+                    </div>
+                </div>`;
+
+            const downloadButton = links.length > 0
+                ? `
+                    <div class="text-center">
+                        <button 
+                            class="btn btn-tone px-3 rounded-4 btn-sm download-all-btn" 
+                            data-links="${encodeURIComponent(links.join(','))}"
+                            data-row-id="${row[0]}"
+                            data-table-id="${tableId}">
+                            <i class="fa-solid fa-download"></i> ดาวน์โหลดทั้งหมด
+                        </button>
+                    </div>`
+                : `<span class="text-danger">ไม่มีไฟล์สำหรับดาวน์โหลด</span>`;
+
+            return {
+                number: number,
+                topic: topic,
+                creater: creater,
+                datecreate: formattedDate,
+                file: file,
+                download: downloadButton,
+            };
+        });
+
+        $(`#${tableId}`).bootstrapTable('load', formattedData);
+    }
+};
+
+document.addEventListener('click', (event) => {
+    const button = event.target.closest('.download-all-btn');
+    if (button && !button.classList.contains('downloaded')) {
+        button.classList.add('downloaded'); 
+
+        const links = decodeURIComponent(button.dataset.links).split(',');
+        const rowID = button.dataset.rowId;
+
+        countFormDownload(rowID); 
+
+        links.forEach(link => {
+            if (link.trim() !== "") {
+                const fileId = link.match(new RegExp('/d/(.*?)/'))?.[1];
+                if (fileId) {
+                    const downloadLink = `${'https:/' + '/'}drive.google.com/uc?id=${fileId}&export=download`;
+                    window.open(downloadLink, "_blank");
+                }
+            }
+        });
+    }
+});
+
+
+const countFormDownload = (rowID) => {
+    loaderShow(1, 'กำลังดาวน์โหลดข้อมูล');
+    const UUID = localStorage.getItem('UUID'); 
+
+    google.script.run.withSuccessHandler((response) => {
+        if (response === "Success") {
+            toastAlert(4, 'ดาวน์โหลดข้อมูลสำเร็จ');
+        } else {
+            toastAlert(0, 'ดาวน์โหลดข้อมูลไม่สำเร็จ');
+        }
+    }).countFormDownload(rowID, UUID);
+};
+
+</script>
+
+<!-- User Table -->
+<script>
+
+const fetchDataUsers = async () => {
+    return new Promise((resolve, reject) => {
+        google.script.run
+            .withSuccessHandler((data) => {
+                resolve(data);
+            })
+            .withFailureHandler((error) => {
+                toastAlert(0, 'เกิดข้อผิดพลาดในการดึงข้อมูล');
+                console.error('Error fetching data:', error);
+                reject(error);
+            })
+            .fetchDataUsers();
+    });
+};
+
+const initializeTableUsers = async () => {
+    try {
+        await fetchDataUsers().then(populateTableUsers);
+    } catch (error) {
+        toastAlert(0, 'Error during table initialization:' + error);
+    }
+};
+
+const populateTableUsers = (data) => {
+    if (!data || data.length === 0) {
+        document.querySelector(`#table_Users tbody`).innerHTML =
+            `<tr>
+                <td colspan="7">
+                    <div class="d-flex justify-content-center align-items-center flex-column">
+                        <img style="width: 300px" src="${'https:/' + '/'}raw.githubusercontent.com/JacketJK/image/main/uploads/file%20copy.png" alt="lock-image" class="lock-image">
+                        <h3 class="text-secondary mt-3">ไม่มีข้อมูล</h3>
+                    </div>
+                </td>
+            </tr>`;
+    } else {
+        const formattedData = data.map((row, index) => {
+            
+            const user = `<div class="d-flex align-items-center">
+                                    <img src="${row.Profile}" alt="User Image" class="rounded-circle object-fit-cover me-3" style="width: 45px; height: 45px;">
+                                    <div class="text-start">
+                                        <span>${row.FullName}</span><br>
+                                        <span class="font-size-12">${row.Username}</span>
+                                    </div>
+                                </div>`;
+
+            const position = `<div class="text-start font-size-12">${row.Bureau} : ${row.WorkGroup}<br>(${row.JobPosition})</div>`;
+            
+            const action = `<button class="btn btn-tone rounded-4 btn-sm font-size-12 action-btn" onclick="managerUsers('${row.UUID}')">ตัวเลือก</button>`;
+            
+            let statusMap = {
+                "TRUE": `<span class="badge text-bg-success"><i class="fa-solid fa-check"></i> ปกติ</span>`,
+                "FALSE": `<span class="badge text-bg-danger"><i class="fa-solid fa-xmark"></i> ถูกระงับ</span>`,
+            }; 
+            const status = statusMap[row.Status] || "ไม่ระบุสถานะ";  
+
+            const normRight = (typeof window.normalizeUsageRightClient === 'function')
+                ? window.normalizeUsageRightClient(row.UsageRights)
+                : String(row.UsageRights || '5');
+            const rightsMaps = {
+                "1": '<span class="badge text-bg-info"><img src="' + 'https:/' + '/raw.githubusercontent.com/JacketJK/image/main/uploads/unauthorized-person.png" style="width: 25px;"> แอดมินดูแลระบบ</span>',
+                "2": '<span class="badge text-bg-success"><img src="' + 'https:/' + '/raw.githubusercontent.com/JacketJK/image/main/uploads/boss.png" style="width: 25px;"> ระดับผู้เชี่ยวชาญ</span>',
+                "3": '<span class="badge text-bg-danger"><img src="' + 'https:/' + '/raw.githubusercontent.com/JacketJK/image/main/uploads/networking.png" style="width: 25px;"> ระดับสูง</span>',
+                "4": '<span class="badge text-bg-warning"><img src="' + 'https:/' + '/raw.githubusercontent.com/JacketJK/image/main/uploads/business-man.png" style="width: 25px;"> ระดับกลาง</span>',
+                "5": '<span class="badge text-bg-primary"><img src="' + 'https:/' + '/raw.githubusercontent.com/JacketJK/image/main/uploads/worker.png" style="width: 25px;"> ระดับต้น</span>',
+            };
+            const rights = (typeof window.buildInlineRoleSelectHtml === 'function')
+                ? `<div class="d-inline-flex align-items-center gap-1" onclick="event.stopPropagation()">${window.buildInlineRoleSelectHtml(row.UUID, normRight, 'onInlineUserRoleChange')}<span class="role-row-saving-icon d-none text-tone"><i class="fa-solid fa-spinner fa-spin"></i></span></div>`
+                : (rightsMaps[normRight] || rightsMaps["5"]);  
+
+            return {
+                0: user,
+                1: row.TelephoneNumber,
+                2: row.EMail,
+                3: rights,
+                4: position,
+                5: status,
+                6: action,
+                _uuid: row.UUID 
+            };
+        });
+
+        $(`#table_Users`).bootstrapTable('load', formattedData);
+
+        $('#table_Users tbody').off('click').on('click', 'tr', function(event) {
+            if (!$(event.target).closest('.action-btn, .role-inline-select, select').length) {
+                const uuid = $(this).data('uuid');
+                if (uuid) {
+                    openControllerEditUser(uuid);
+                }
+            }
+        });
+
+        setTimeout(() => {
+            $('#table_Users tbody tr').each(function(index) {
+                $(this).attr('data-uuid', formattedData[index]._uuid);
+            });
+        }, 200);
+    }
+};
+
+$('#table_LaveaEdit').bootstrapTable({
+    emptyTemplate: function () {
+        return `
+            <tr>
+                <td colspan="5" class="text-center">
+                    <div class="d-flex justify-content-center align-items-center flex-column">
+                        <img style="width: 300px" src="${'https:/' + '/'}raw.githubusercontent.com/JacketJK/image/main/uploads/file%20copy.png" alt="lock-image" class="lock-image">
+                        <h3 class="text-secondary mt-3">ไม่มีข้อมูล</h3>
+                    </div>
+                </td>
+            </tr>
+        `;
+    }
+});
+
+
+</script>

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.vercel/
+.env
+.env.local
+.env*.local
+apps-script/.clasprc.json
+.DS_Store
+Thumbs.db

@@ -1,0 +1,599 @@
+<div class="head-title">
+    <div class="left">
+        <h2 class="text-uppercase"><i class="fa-duotone fa-solid fa-id-card-clip"></i> ระบบจัดการพนักงาน employee System
+        </h2>
+        <ul class="breadcrumb">
+            <li>
+                <a>ระบบบริหารบุคลากร</a>
+            </li>
+            <li><i class="fa-regular fa-chevron-right"></i></li>
+            <li>
+                <a class="active">พนักงาน</a>
+            </li>
+            <li style="display:none"><i class="fa-regular fa-chevron-right"></i></li>
+            <li>
+                <a style="display:none"></a>
+            </li>
+        </ul>
+    </div>
+    <div class="right">
+
+    </div>
+</div>
+
+<div class="data-contianer">
+    <div class="datacontent overflow-x-hidden p-2">
+        <div class="position-relative line-loadcontainer d-none">
+            <div class="line-loader"></div>
+        </div>
+
+        <div class="container-fluid mt-3">
+            <div class="nav-tabs-wrapper nav-tabs-Employee">
+                <button class="scroll-button left" onclick="employeeTabs.scrollTabs(-300)">
+                    <i class="fa-duotone fa-solid fa-chevron-left"></i>
+                </button>
+                <div class="nav-tabs-container">
+                    <ul class="nav nav-tabs pe-4">
+                        <li class="nav-item">
+                            <a class="nav-link profile-tap active" role="button"
+                                onclick="changePageEmployee(1)">พนักงาน</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link profile-tap" role="button" onclick="changePageEmployee(2)">ตารางทำงาน</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link profile-tap" role="button"
+                                onclick="changePageEmployee(3)">หนังสือเตือน</a>
+                        </li>
+                    </ul>
+                </div>
+                <button class="scroll-button right" onclick="employeeTabs.scrollTabs(300)">
+                    <i class="fa-duotone fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+
+
+        <div class="container-fluid mt-4 md-3 p-3" id="employeePage1" style="display: none;">
+            <div class="row w-100 mx-2 g-3">
+                <div class="col-sm-3">
+                    <div class="inputGroup">
+                        <input type="search" id="filterSearch_Employee" required="" class="inputForm"
+                            autocomplete="off">
+                        <i class="fa-regular field-icon fa-magnifying-glass"></i>
+                        <label for="filterSearch_Employee">ค้นหา</label>
+                    </div>
+                </div>
+                <div class="col-sm"></div>
+                <div class="col-sm-auto d-flex align-items-center justify-content-center">
+                    <button class="btn btn-cancel rounded-circle border-0 text-secondary h-100" id="btnToggleEmpView"
+                        title="สลับมุมมอง ตาราง / การ์ด" onclick="toggleEmployeeViewMode()">
+                        <i class="fa-solid fa-grid fa-xl" id="iconEmpView"></i>
+                    </button>
+                </div>
+                <div class="col-sm-2">
+                    <div class="inputGroup">
+                        <select id="filterView_Employee" required="" class="inputForm" autocomplete="off"></select>
+                        <label for="filterView_Employee">การแสดงผล</label>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="inputGroup">
+                        <select id="filterFill_Employee" required="" class="inputForm" autocomplete="off"></select>
+                        <label for="filterFill_Employee">กรอง</label>
+                    </div>
+                </div>
+                <div class="col-sm-auto d-flex align-items-center justify-content-center">
+                    <div class="dropdown">
+                        <button class="btn btn-lg btn-tone w-100 rounded-4" type="button" data-bs-toggle="dropdown"
+                            aria-expanded="false">
+                            <i class="fa-solid fa-plus"></i> เพิ่มพนักงาน <i class="fa-solid fa-chevron-down me-2"></i>
+                        </button>
+                        <ul class="dropdown-menu rounded-4 overflow-hidden" style="font-size: 16px;">
+                            <li><a class="dropdown-item py-2" role="button" onclick="handleAddSingleEmployee()"><i
+                                        class="fa-regular fa-user-plus me-2 text-primary"></i> เพิ่มรายบุคคล</a></li>
+                            <li><a class="dropdown-item py-2" role="button" onclick="handleImportEmployee()"><i
+                                        class="fa-solid fa-file-spreadsheet me-2 text-success"></i>
+                                    นำเข้าข้อมูลพนักงาน</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="container-fluid mt-3">
+                <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                    <span class="font-size-13 text-secondary fw-semibold" id="empCountHeader">พนักงาน 0 คน</span>
+                </div>
+
+                <div class="employee-table-outer position-relative">
+                    <div class="table-responsive w-100 rounded-4 shadow-sm border bg-white custom-scroll-x"
+                        id="empTableViewWrapper" style="overflow-x: auto; scroll-behavior: smooth;">
+                        <table id="table_Employee" class="table table-custom align-middle mb-0 text-nowrap">
+                            <thead class="table-secondery">
+                                <tr>
+                                    <th data-field="star" class="text-center" style="width: 44px; min-width: 44px;">
+                                        <i class="fa-regular fa-star text-muted"></i>
+                                    </th>
+                                    <th data-field="codename" data-sortable="true" style="min-width: 120px;">รหัส</th>
+                                    <th data-field="name" data-sortable="true" style="min-width: 230px;">ชื่อ-นามสกุล
+                                    </th>
+                                    <th data-field="email" data-sortable="true" style="min-width: 200px;">อีเมล</th>
+                                    <th data-field="role" data-sortable="true" style="min-width: 110px;">บทบาท</th>
+                                    <th data-field="department" data-sortable="true" style="min-width: 150px;">แผนก</th>
+                                    <th data-field="position" data-sortable="true" style="min-width: 220px;">ตำแหน่ง
+                                    </th>
+                                    <th data-field="workshift" data-sortable="true" style="min-width: 180px;">กะการทำงาน
+                                    </th>
+                                    <th data-field="paymenttype" data-sortable="true" style="min-width: 150px;">
+                                        ประเภทการจ่ายเงิน</th>
+                                    <th data-field="employmenttype" data-sortable="true" style="min-width: 140px;">
+                                        ประเภทการจ้าง</th>
+                                    <th data-field="status" data-sortable="true" style="min-width: 110px;">สถานะ</th>
+                                    <th data-field="startdate" data-sortable="true" style="min-width: 130px;">
+                                        วันที่เริ่มทำงาน</th>
+                                    <th data-field="actions" class="text-center" style="width: 80px; min-width: 80px;">
+                                        การกระทำ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="empTableBody">
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="empCardGridWrapper" class="row g-3 mt-2" style="display: none;">
+                    <!-- Dynamic Employee Cards -->
+                </div>
+            </div>
+        </div>
+
+        <div class="container-fluid mt-4 md-3 p-3" id="employeePage2" style="display: none;">
+            <div class="row w-100 mx-2 g-3">
+                <div class="col-sm-2">
+                    <div class="inputGroup">
+                        <input type="search" id="filterSearch_EmployeeRange" required="" class="inputForm"
+                            autocomplete="off" oninput="filterWorkingScheduleSearch()">
+                        <i class="fa-regular field-icon fa-magnifying-glass"></i>
+                        <label for="filterSearch_EmployeeRange">ค้นหาพนักงาน</label>
+                    </div>
+                </div>
+                <div class="col-sm"></div>
+                <div class="col-sm-auto d-flex align-items-center justify-content-center">
+                    <button class="btn btn-cancel rounded-circle border-0 text-secondary h-100" title="คำแนะนำ">
+                        <i class="fa-solid fa-circle-question fa-xl"></i>
+                    </button>
+                </div>
+                <div class="col-sm-auto">
+                    <button class="btn btn-cancel btn-lg rounded-4 w-100 paddingbtn-dropdown"
+                        onclick="navigateWorkingSchedule(0)">วันนี้</button>
+                </div>
+                <div class="col-sm-3">
+                    <div class="inputGroup">
+                        <button class="arrow-btn prev" type="button" onclick="navigateWorkingSchedule(-1)"><i
+                                class="fa-solid fa-chevron-left"></i></button>
+                        <input type="text" id="filterFill_EmployeeRange" required="" class="inputForm text-center"
+                            autocomplete="off" readonly>
+                        <button class="arrow-btn next" type="button" onclick="navigateWorkingSchedule(1)"><i
+                                class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                </div>
+                <div class="col-sm-auto">
+                    <div class="dropdown">
+                        <button class="btn btn-lg btn-cancel w-100 rounded-4 paddingbtn-dropdown" type="button"
+                            data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fa-solid fa-bars-filter"></i> กรอง <i class="fa-solid fa-chevron-down ms-2"></i>
+                        </button>
+                        <ul class="dropdown-menu rounded-4 overflow-hidden" style="font-size: 16px;">
+                            <li><a class="dropdown-item py-2" role="button"
+                                    onclick="filterWorkingSchedule('all')">ทั้งหมด</a></li>
+                            <li><a class="dropdown-item py-2" role="button"
+                                    onclick="filterWorkingSchedule('office')">ออฟฟิศ</a></li>
+                            <li><a class="dropdown-item py-2" role="button"
+                                    onclick="filterWorkingSchedule('outdoor')">นอกสถานที่ / WFH</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-sm-auto">
+                    <button class="btn btn-tone btn-lg rounded-4 w-100 paddingbtn-dropdown"
+                        onclick="openAssignShiftModal()"><i class="fa-solid fa-clock me-1"></i> กำหนดกะ</button>
+                </div>
+                <div class="col-sm-auto d-flex align-items-center justify-content-center">
+                    <div class="dropdown">
+                        <button class="btn btn-lg btn-cancel w-100 rounded-4" type="button" data-bs-toggle="dropdown"
+                            aria-expanded="false">
+                            <i class="fa-regular fa-ellipsis-vertical"></i>
+                        </button>
+                        <ul class="dropdown-menu rounded-4 overflow-hidden" style="font-size: 16px;">
+                            <li><a class="dropdown-item py-2" role="button" onclick="navigateWorkingSchedule(0)"><i
+                                        class="fa-regular fa-clock-rotate-left me-2"></i> สัปดาห์ปัจจุบัน</a></li>
+                            <li><a class="dropdown-item py-2" role="button" onclick="printWorkingScheduleReport()"><i
+                                        class="fa-solid fa-print me-2"></i> พิมพ์ตารางทำงาน (A4)</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-3">
+                <div class="table-responsive w-100">
+                    <table id="table_Working" class="table table-custom table-bordered align-middle w-100">
+                        <thead class="table-secondery">
+                            <tr id="dynamicHeaderWorking">
+                            </tr>
+                        </thead>
+                        <tbody id="dynamicBodyWorking">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="container-fluid mt-4 md-3 p-3" id="employeePage3" style="display: none;">
+            <div class="row w-100 mx-2 g-3">
+                <div class="col-sm-3">
+                    <div class="inputGroup">
+                        <input type="search" id="filterSearch_Warning" required="" class="inputForm" autocomplete="off"
+                            oninput="filterWarningLetters()">
+                        <i class="fa-regular field-icon fa-magnifying-glass"></i>
+                        <label for="filterSearch_Warning">เลขที่หนังสือเตือน,ชื่อพนักงาน</label>
+                    </div>
+                </div>
+                <div class="col-sm"></div>
+                <div class="col-sm-2">
+                    <div class="inputGroup">
+                        <select id="filterDoctype_Warning" required="" class="inputForm" autocomplete="off"
+                            onchange="filterWarningLetters()"></select>
+                        <label for="filterDoctype_Warning">ประเภทหนังสือเตือน</label>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="inputGroup">
+                        <select id="filterStatus_Warning" required="" class="inputForm" autocomplete="off"
+                            onchange="filterWarningLetters()"></select>
+                        <label for="filterStatus_Warning">สถานะ</label>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="inputGroup">
+                        <select id="filterYear_Warning" required="" class="inputForm" autocomplete="off"
+                            onchange="filterWarningLetters()"></select>
+                        <label for="filterYear_Warning">ปี</label>
+                    </div>
+                </div>
+                <div class="col-sm-auto">
+                    <button class="btn btn-tone btn-lg rounded-4 w-100 paddingbtn-dropdown"
+                        onclick="changePageEmployee(4)"><i class="fa-solid fa-plus me-1"></i> สร้างหนังสือเตือน</button>
+                </div>
+            </div>
+
+            <div class="mt-3">
+                <span class="fw-normal text-secondary font-size-12" id="warningCountText">ประวัติหนังสือเตือน</span>
+                <div class="table-responsive w-100">
+                    <table id="table_Warning" class="table table-custom align-middle w-100">
+                        <thead class="table-secondery">
+                            <tr>
+                                <th>เลขที่</th>
+                                <th>สถานะ</th>
+                                <th>วันที่กระทำผิด</th>
+                                <th>วันที่ออกหนังสือ</th>
+                                <th>ชื่อ-นามสกุล</th>
+                                <th>ประเภท / รายละเอียด</th>
+                                <th>การรับทราบ</th>
+                                <th class="text-center">การกระทำ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="warningTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="container-fluid mt-4 md-3 p-3" id="employeePage4" style="display: none;">
+            <div class="row d-flex justify-content-center align-items-center">
+                <div class="col-sm-6">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h5 class="fw-semibold mb-0"><i class="fa-solid fa-triangle-exclamation text-warning me-2"></i>
+                            สร้างหนังสือเตือน</h5>
+                        <button class="btn btn-cancel rounded-3 px-3 py-1 font-size-13"
+                            onclick="changePageEmployee(3)"><i class="fa-solid fa-arrow-left me-1"></i>
+                            กลับหน้ารายการ</button>
+                    </div>
+
+                    <div class="fw-medium mt-4 mb-2">เลือกพนักงานที่กระทำผิด</div>
+                    <div class="inputGroup">
+                        <select id="warningInput1" required="" class="inputForm" autocomplete="off"></select>
+                        <label for="warningInput1">พนักงาน *</label>
+                    </div>
+
+                    <div class="fw-medium mt-3 mb-2">วันที่</div>
+                    <div class="inputGroup">
+                        <input type="text" id="warningInput2" required="" class="inputForm flatpickr dateSelect"
+                            autocomplete="off">
+                        <i class="fa-solid fa-calendar-lines field-icon"></i>
+                        <label for="warningInput2">วันที่กระทำผิด *</label>
+                    </div>
+
+                    <div class="fw-medium mt-3 mb-2">รายละเอียดหนังสือเตือน</div>
+                    <div class="row g-2">
+                        <div class="col-sm-6">
+                            <div class="inputGroup">
+                                <select id="warningInput3" required="" class="inputForm" autocomplete="off"></select>
+                                <label for="warningInput3">ประเภทหนังสือเตือน *</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="inputGroup">
+                                <select id="warningInputCategory" required="" class="inputForm" autocomplete="off">
+                                    <option value="วินัยการทำงานทั่วไป" selected>วินัยการทำงานทั่วไป</option>
+                                    <option value="การเข้างาน (ขาดงาน / มาสาย / ละทิ้งหน้าที่)">การเข้างาน
+                                        (ขาด/สาย/ละทิ้ง)</option>
+                                    <option value="ระเบียบข้อบังคับและคำสั่งหัวหน้างาน">คำสั่งและระเบียบข้อบังคับ
+                                    </option>
+                                    <option value="ความประพฤติและจริยธรรม">ความประพฤติและจริยธรรม</option>
+                                    <option value="การรักษาความลับและทรัพย์สิน">ความลับและทรัพย์สินบริษัท</option>
+                                    <option value="อื่นๆ">อื่นๆ</option>
+                                </select>
+                                <label for="warningInputCategory">หมวดการกระทำผิด</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="inputGroup mt-3">
+                        <textarea id="warningInput4" required="" class="inputForm" autocomplete="off" rows="3"
+                            placeholder="ระบุข้อเท็จจริงและเหตุการณ์การกระทำผิด"></textarea>
+                        <label for="warningInput4">รายละเอียดการกระทำผิด *</label>
+                    </div>
+                    <div class="inputGroup mt-3">
+                        <input type="text" id="warningInputSanction" class="inputForm" placeholder=" "
+                            autocomplete="off">
+                        <label for="warningInputSanction">บทลงโทษ / เงื่อนไขการปรับปรุงตัว</label>
+                    </div>
+                    <div class="inputGroup mt-3">
+                        <select id="warningInput5" required="" class="inputForm" autocomplete="off"></select>
+                        <label for="warningInput5">พยานหรือผู้รับทราบ</label>
+                    </div>
+
+                    <div class="fw-medium mt-3 mb-2">ไฟล์แนบ (ถ้ามี)</div>
+                    <div class="file-preview" id="filePreview8"></div>
+                    <label for="documentUpload8" class="file-container active" id="dropZoneDocumentUpload8">
+                        <div class="file-upload">
+                            <i class="fa-solid fa-cloud-upload-alt fa-lg"></i><br><br>
+                            ลากไฟล์วางที่นี่หรือ <span>เลือกไฟล์</span><br>
+                        </div>
+                        <div class="file-type-info">ประเภทไฟล์ image/*, application/pdf</div>
+                        <input type="file" class="d-none" accept="image/*,application/pdf" id="documentUpload8"
+                            multiple>
+                    </label>
+
+                    <div class="d-flex mt-4 justify-content-end align-items-center">
+                        <button class="btn btn-cancel rounded-3 px-4 py-2"
+                            onclick="changePageEmployee(3)">ยกเลิก</button>
+                        <button class="btn btn-tone rounded-3 px-4 py-2 ms-3" id="saveWarningBtn"><i
+                                class="fa-solid fa-plus me-2"></i> สร้างหนังสือเตือน</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Modal 1: Quick Edit Employee Info -->
+<div class="modal fade modal-icon" id="modalQuickEditEmployee" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 680px;">
+        <div class="modal-content rounded-5">
+            <div class="border-bottom-1 d-flex justify-content-between px-4 pt-4 pb-2">
+                <div class="d-flex flex-column">
+                    <h5 class="modal-title"><i class="fa-regular fa-pen-to-square text-tone me-2"></i>แก้ไขข้อมูลพนักงาน
+                    </h5>
+                    <h6 class="text-secondary font-size-14 fw-light">ปรับปรุงข้อมูลพื้นฐาน ตำแหน่งงาน
+                        และสิทธิ์การใช้งานพนักงาน</h6>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body px-4 pb-4">
+                <input type="hidden" id="editEmpUUID">
+                <div class="row gx-3 gy-3 mb-3">
+                    <div class="col-sm-3">
+                        <div class="inputGroup">
+                            <input type="text" id="editEmpPrefix" class="inputForm" placeholder=" " required="">
+                            <label for="editEmpPrefix">คำนำหน้า</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="inputGroup">
+                            <input type="text" id="editEmpFirstName" class="inputForm" placeholder=" " required="">
+                            <label for="editEmpFirstName">ชื่อจริง *</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-5">
+                        <div class="inputGroup">
+                            <input type="text" id="editEmpSurname" class="inputForm" placeholder=" " required="">
+                            <label for="editEmpSurname">นามสกุล *</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="inputGroup">
+                            <input type="text" id="editEmpBureau" class="inputForm" placeholder=" " required="">
+                            <label for="editEmpBureau">สำนัก / ฝ่าย</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="inputGroup">
+                            <input type="text" id="editEmpPosition" class="inputForm" placeholder=" " required="">
+                            <label for="editEmpPosition">ตำแหน่งงาน *</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="inputGroup">
+                            <input type="tel" id="editEmpPhone" class="inputForm" placeholder=" " required="">
+                            <label for="editEmpPhone">เบอร์โทรศัพท์</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="inputGroup">
+                            <input type="email" id="editEmpEmail" class="inputForm" placeholder=" " required="">
+                            <label for="editEmpEmail">อีเมล</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="inputGroup">
+                            <select id="editEmpRole" class="inputForm" required="">
+                                <option value="0">พนักงานทั่วไป (สิทธิ์พนักงาน)</option>
+                                <option value="1">ผู้ดูแลระบบ (แอดมิน)</option>
+                            </select>
+                            <label for="editEmpRole">บทบาท / สิทธิ์การใช้งาน</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="inputGroup">
+                            <select id="editEmpStatus" class="inputForm" required="">
+                                <option value="true">ปกติ (เปิดใช้งาน)</option>
+                                <option value="false">ระงับการใช้งาน</option>
+                            </select>
+                            <label for="editEmpStatus">สถานะการทำงาน</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end align-items-center mt-4">
+                    <button type="button" class="btn btn-cancel btn-lg rounded-3 px-4"
+                        data-bs-dismiss="modal">ยกเลิก</button>
+                    <button type="button" class="btn btn-tone btn-lg rounded-3 px-4 ms-2"
+                        onclick="submitQuickEditEmployee()">บันทึกข้อมูล</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal 2: Assign Shift Modal -->
+<div class="modal fade modal-icon" id="modalAssignShift" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 520px;">
+        <div class="modal-content rounded-5">
+            <div class="border-bottom-1 d-flex justify-content-between px-4 pt-4 pb-2">
+                <div class="d-flex flex-column">
+                    <h5 class="modal-title"><i class="fa-regular fa-clock text-tone me-2"></i>กำหนดกะการทำงาน</h5>
+                    <h6 class="text-secondary font-size-14 fw-light">เลือกพนักงานและกำหนดกะเวลาทำงาน</h6>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body px-4 pb-4">
+                <div class="row gx-3 gy-3 mb-3">
+                    <div class="col-12">
+                        <div class="inputGroup">
+                            <select id="shiftEmpSelect" class="inputForm" required="">
+                                <option value="all">พนักงานทุกคนในระบบ</option>
+                            </select>
+                            <label for="shiftEmpSelect">เลือกพนักงาน *</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="inputGroup">
+                            <select id="shiftTypeSelect" class="inputForm" required="">
+                                <option value="SHIFT1 (08:30 - 17:30)">กะปกติ (08:30 - 17:30 น.)</option>
+                                <option value="SHIFT2 (08:00 - 17:00)">กะเช้า (08:00 - 17:00 น.)</option>
+                                <option value="SHIFT3 (09:00 - 18:00)">กะสาย (09:00 - 18:00 น.)</option>
+                                <option value="SHIFT4 (13:00 - 22:00)">กะบ่าย (13:00 - 22:00 น.)</option>
+                                <option value="WFH (08:30 - 17:30)">ปฏิบัติงานนอกสถานที่ / WFH (08:30 - 17:30 น.)
+                                </option>
+                            </select>
+                            <label for="shiftTypeSelect">รูปแบบกะการทำงาน *</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="inputGroup">
+                            <input type="date" id="shiftEffectiveDate" class="inputForm" required="" placeholder=" ">
+                            <label for="shiftEffectiveDate">วันที่มีผลบังคับใช้ *</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end align-items-center mt-4">
+                    <button type="button" class="btn btn-cancel btn-lg rounded-3 px-4"
+                        data-bs-dismiss="modal">ยกเลิก</button>
+                    <button type="button" class="btn btn-tone btn-lg rounded-3 px-4 ms-2"
+                        onclick="submitAssignShift()">บันทึกกะทำงาน</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal 3: Import Employee Modal -->
+<div class="modal fade modal-icon" id="modalImportEmployees" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content rounded-5">
+            <div class="border-bottom d-flex justify-content-between align-items-center px-4 pt-4 pb-3">
+                <div class="d-flex flex-column">
+                    <h5 class="modal-title fw-bold mb-1"><i
+                            class="fa-regular fa-file-spreadsheet text-tone me-2"></i>นำเข้าข้อมูลพนักงาน (Excel / CSV)
+                    </h5>
+                    <span class="text-secondary font-size-12 fw-light">รองรับการสร้างบัญชี <strong>Username</strong> และ <strong>รหัสผ่านเข้าใช้งาน</strong> ให้อัตโนมัติ (หรือกำหนดเองในไฟล์)</span>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body px-4 py-3">
+                <!-- Download Template Banner -->
+                <div class="p-3 rounded-4 border mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2" style="background: linear-gradient(135deg, #f0f9ff 0%, #f8fafc 100%); border-color: #bae6fd !important;">
+                    <div style="flex: 1 1 280px;">
+                        <div class="fw-bold font-size-13 text-primary"><i class="fa-solid fa-file-arrow-down me-1"></i> ดาวน์โหลดไฟล์ตัวอย่างเพื่อกรอกรายชื่อพนักงาน (รองรับภาษาไทย 100%)</div>
+                        <div class="font-size-11 text-secondary mt-1">คอลัมน์: คำนำหน้า, ชื่อ, นามสกุล, Username, รหัสผ่าน, เลขบัตร ปชช., แผนก, ตำแหน่ง, เบอร์โทร, อีเมล, สิทธิ์ (เว้นว่าง Username/รหัสผ่านได้ ระบบจะสร้างให้อัตโนมัติ)</div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-1.5">
+                        <button type="button" class="btn btn-sm btn-tone rounded-pill px-3 py-1.5 fw-semibold shadow-xs text-nowrap" onclick="downloadEmployeeImportTemplateXlsx()">
+                            <i class="fa-solid fa-file-excel me-1"></i> ไฟล์ตัวอย่าง Excel (.xlsx)
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1.5 fw-semibold text-nowrap" onclick="downloadEmployeeImportTemplate()">
+                            <i class="fa-solid fa-file-csv me-1"></i> ไฟล์ .csv
+                        </button>
+                    </div>
+                </div>
+
+                <label for="importEmpFileInput" class="file-container active my-2">
+                    <div class="file-upload">
+                        <i class="fa-solid fa-cloud-upload-alt fa-lg"></i><br><br>
+                        ลากไฟล์วางที่นี่หรือ <span>เลือกไฟล์จากเครื่อง</span><br>
+                    </div>
+                    <div class="file-type-info">รองรับไฟล์ .xlsx, .xls, .csv (รองรับภาษาไทยทั้ง UTF-8 และ Excel Windows-874) ขนาดสูงสุด 10 MB</div>
+                    <input type="file" id="importEmpFileInput"
+                        accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"
+                        class="d-none" onchange="handleEmpFileSelected(this)">
+                </label>
+
+                <div id="importFileStatus" class="mt-2 font-size-13 fw-medium text-tone text-center"
+                    style="display:none;"></div>
+
+                <!-- Live Preview Table Before Import -->
+                <div id="importEmpPreviewWrap" class="mt-3 d-none">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="font-size-12 fw-semibold text-secondary"><i class="fa-regular fa-table me-1"></i> ตัวอย่างข้อมูลและบัญชีเข้าใช้งานที่จะสร้าง</span>
+                        <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-2.5 font-size-11" id="importEmpPreviewBadge">0 คน</span>
+                    </div>
+                    <div class="table-responsive rounded-3 border" style="max-height: 200px; overflow-y: auto;">
+                        <table class="table table-sm table-hover align-middle mb-0 font-size-12">
+                            <thead class="table-light sticky-top">
+                                <tr>
+                                    <th>ชื่อ-นามสกุล</th>
+                                    <th>Username (เข้าสู่ระบบ)</th>
+                                    <th>รหัสผ่าน</th>
+                                    <th>แผนก / ตำแหน่ง</th>
+                                </tr>
+                            </thead>
+                            <tbody id="importEmpPreviewBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end align-items-center mt-4 pt-2 border-top">
+                    <button type="button" class="btn btn-cancel rounded-pill px-4"
+                        data-bs-dismiss="modal">ยกเลิก</button>
+                    <button type="button" class="btn btn-tone rounded-pill px-4 ms-2 fw-semibold shadow-sm" id="btnConfirmImportEmp"
+                        onclick="executeImportEmployees()" disabled>
+                        <i class="fa-solid fa-file-import me-1"></i> นำเข้าข้อมูลและสร้างบัญชี
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

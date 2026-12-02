@@ -1,0 +1,125 @@
+<div class="head-title">
+    <div class="left">
+        <h2 class="text-uppercase"><i class="fa-duotone fa-solid fa-users"></i> ผู้ใช้งานระบบ Users</h2>
+        <ul class="breadcrumb">
+            <li>
+                <a>ข้อมูลผู้ใช้งาน</a>
+            </li>
+            <li><i class="fa-regular fa-chevron-right"></i></li>
+            <li>
+                <a class="active" id="textBreadcrumbUser">รายงานผู้ใช้งานในระบบ</a>
+            </li>
+            <li style="display:none"><i class="fa-regular fa-chevron-right"></i></li>
+            <li>
+                <a style="display:none"></a>
+            </li>
+        </ul>
+    </div>
+    <div class="right">         
+
+    </div>
+</div>
+
+<ul class="box-info">
+    <li>
+        <i class="fa-duotone fa-solid fa-user-group-simple"></i>
+        <span class="text">
+            <p>ผู้ใช้งานระบบ <br><span style="font-size: 12px">(จำนวน)</span></p>
+            <h3 id="countingUserNo1">0</h3>                
+        </span>
+    </li>
+    <li>
+        <i class="fa-duotone fa-solid fa-user-gear"></i>
+        <span class="text">
+            <p>ใช้งานอยู่ <br><span style="font-size: 12px">(จำนวน)</span></p>
+            <h3 id="countingUserNo2">0</h3>                
+        </span>
+    </li>
+    <li>
+        <i class="fa-duotone fa-solid fa-screen-users"></i>
+        <span class="text">
+            <p>หน่วยงานทั้งหมด <br><span style="font-size: 12px">(จำนวน)</span></p>
+            <h3 id="countingUserNo3">0</h3>        
+        </span>
+    </li>
+    <li>
+        <i class="fa-duotone fa-solid fa-user-large-slash"></i>
+        <span class="text">
+            <p>ถูกระงับ <br><span style="font-size: 12px">(จำนวน)</span></p>
+            <h3 id="countingUserNo4">0</h3>               
+        </span>
+    </li>
+</ul>
+
+<div class="data-contianer">
+    <div class="datacontent">
+        <div class="head mb-0">
+            <h5><i class="fa-regular fa-user"></i> ผู้ใช้งานระบบ</h5>
+        </div>
+
+        <div class="container-fluid mt-3">
+            <div class="row">
+                <div class="col-sm-3">
+                    <div class="inputGroup">
+                        <input type="search" id="filterSearch_Users" required="" class="inputForm" autocomplete="off">
+                        <i class="fa-regular field-icon fa-magnifying-glass"></i>
+                        <label for="filterSearch_Users">ค้นหา</label>
+                    </div>
+                </div>
+                <div class="col-sm"></div>
+                <div class="col-sm-3">
+                    <div class="inputGroup">
+                        <select id="filterRight_Users" required="" class="inputForm" autocomplete="off">
+                            <option selected value="all">ทั้งหมด</option>
+                            <option value="5">ระดับต้น</option>
+                            <option value="4">ระดับกลาง</option>
+                            <option value="3">ระดับสูง</option>
+                            <option value="2">ระดับผู้เชี่ยวชาญ</option>
+                            <option value="1">แอดมินดูแลระบบ</option>
+                        </select>
+                        <label for="filterRight_Users">สิทธิ์การใช้งานระบบ</label>
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="inputGroup">
+                        <select id="filterStatus_Users" required="" class="inputForm" autocomplete="off">
+                            <option selected value="all">ทั้งหมด</option>
+                            <option value="TRUE">ปกติ</option>
+                            <option value="FALSE">ถูกระงับ</option>
+                        </select>
+                        <label for="filterStatus_Users">สถานะผู้ใช้งาน</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="mt-3">
+            <div class="table-responsive w-100">
+                <table 
+                    id="table_Users"
+                    data-toggle="table"
+                    data-classes="table table-custom align-middle"
+                    data-pagination="true"
+                    data-locale="th-TH">
+                    <thead class="table-secondery">
+                        <tr>
+                            <th scope="col" colspan="3" class="text-center"><i class="fa-duotone fa-user-tie"></i> ผู้ใช้งานระบบ</th>
+                            <th scope="col" rowspan="2" class="text-center">สิทธิ์ผู้ใช้งาน</th>
+                            <th scope="col" rowspan="2" class="text-center">หน่วยงาน<br>(ตำแหน่งหลัก)</th>
+                            <th scope="col" rowspan="2" class="text-center">สถานะ/หมดอายุ</th>
+                            <th scope="col" rowspan="2" class="text-center">ตัวเลือก</th>
+                        </tr>
+                        <tr>
+                            <th scope="col" class="text-center">ข้อมูล</th>
+                            <th scope="col" class="text-center">หมายเลขโทรศัพท์</th>
+                            <th scope="col" class="text-center">อีเมล</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

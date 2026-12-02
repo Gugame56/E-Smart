@@ -1,0 +1,1122 @@
+<div class="head-title">
+    <div class="left">
+        <h2 class="text-uppercase"><i class="fa-duotone fa-solid fa-file-pen"></i> การขออนุญาต request</h2>
+        <ul class="breadcrumb">
+            <li>
+                <a>หน้าแรก</a>
+            </li>
+            <li><i class="fa-regular fa-chevron-right"></i></li>
+            <li>
+                <a class="active">คำขอ</a>
+            </li>
+            <li style="display:none"><i class="fa-regular fa-chevron-right"></i></li>
+            <li>
+                <a style="display:none"></a>
+            </li>
+        </ul>
+    </div>
+    <div class="right">         
+
+    </div>
+</div>
+
+<div class="data-contianer">
+    <div class="datacontent overflow-x-hidden p-2">
+        <div class="position-relative line-loadcontainer d-none">
+            <div class="line-loader"></div>
+        </div>
+
+        <div class="container-fluid mt-3">
+            <div class="nav-tabs-wrapper nav-tabs-request">
+                <button class="scroll-button left" onclick="requestTabs.scrollTabs(-300)">
+                    <i class="fa-duotone fa-solid fa-chevron-left"></i>
+                </button>
+                <div class="nav-tabs-container">
+                    <ul class="nav nav-tabs pe-4">
+                        <li class="nav-item">
+                            <a class="nav-link profile-tap" role="button" onclick="changePageRequest(1)">ลางาน</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link profile-tap" role="button" onclick="changePageRequest(2)">ปฏิบัติงานนอกสถานที่</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link profile-tap" role="button" onclick="changePageRequest(3)">โอที</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link profile-tap" role="button" onclick="changePageRequest(4)">เปลี่ยนกะการทำงาน</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link profile-tap" role="button" onclick="changePageRequest(5)">เปลี่ยนเวลาทำงาน</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link profile-tap" role="button" onclick="changePageRequest(6)">ค่าใช้จ่าย & เบิกเงิน</a>
+                        </li>
+                    </ul>
+                </div>
+                <button class="scroll-button right" onclick="requestTabs.scrollTabs(300)">
+                    <i class="fa-duotone fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+
+
+        <div class="container-fluid mt-4 md-3 p-3" id="requestPage1" style="display: none;">  
+            <div class="d-flex align-items-center">  
+                <div class="row w-100 mx-2 g-3">                
+                    <div class="col-sm-2">
+                        <div class="inputGroup">
+                            <input type="search" id="filterSearch_leave" required="" class="inputForm" autocomplete="off">
+                            <i class="fa-regular field-icon fa-magnifying-glass"></i>
+                            <label for="filterSearch_leave">ค้นหาเอกสาร</label>
+                        </div>
+                    </div>
+                    <div class="col-sm"></div>               
+                    <div class="col-sm-2">
+                        <div class="inputGroup">
+                            <select id="filterYear_leave" required="" class="inputForm" autocomplete="off">
+                                <option value="all">ทั้งหมด</option>
+                                <option value="2569" selected>2569</option>
+                                <option value="2568">2568</option>
+                                <option value="2567">2567</option>
+                            </select>
+                            <i class="fa-regular field-icon fa-calendar-lines"></i>
+                            <label for="filterYear_leave">ปี</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <div class="inputGroup">
+                            <select id="filterStatus_leave" required="" class="inputForm" autocomplete="off">
+                                <option value="all" selected>ทั้งหมด</option>
+                                <option value="รออนุมัติ">รออนุมัติ</option>
+                                <option value="อนุมัติแล้ว">อนุมัติแล้ว</option>
+                                <option value="ไม่อนุมัติ">ไม่อนุมัติ</option>
+                            </select>
+                            <label for="filterStatus_leave">สถานะ</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-auto">
+                        <div class="dropdown">
+                            <button class="btn btn-lg btn-tone w-100 rounded-4 paddingbtn-dropdown" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fa-solid fa-plus"></i> สร้าง <i class="fa-solid fa-chevron-down ms-2"></i>
+                            </button>
+                            <ul class="dropdown-menu rounded-4 overflow-hidden" style="font-size: 16px;">
+                                <li onclick="changePageRequest(7)"><a class="dropdown-item" role="button"><i class="fa-regular fa-file-circle-plus"></i> ลางาน</a></li>
+                                <li onclick="changePageRequest(8)"><a class="dropdown-item" role="button"><i class="fa-regular fa-file-circle-plus"></i> ปฏิบัติงานนอกสถานที่</a></li>
+                                <li onclick="changePageRequest(9)"><a class="dropdown-item" role="button"><i class="fa-regular fa-file-circle-plus"></i> โอที</a></li>
+                                <li onclick="changePageRequest(10)"><a class="dropdown-item" role="button"><i class="fa-regular fa-file-circle-plus"></i> สลับกะการทำงาน</a></li>
+                                <li onclick="changePageRequest(11)"><a class="dropdown-item" role="button"><i class="fa-regular fa-file-circle-plus"></i> เปลี่ยนกะการทำงาน</a></li>
+                                <li onclick="changePageRequest(12)"><a class="dropdown-item" role="button"><i class="fa-regular fa-file-circle-plus"></i> เบิกจ่าย</a></li>
+                            </ul>
+                        </div>
+                    </div> 
+                </div>
+            </div>
+
+            <div class="container-fluid mt-2">
+                <span id="leaveRequestCountText" class="fw-normal text-secondary font-size-12">ไม่มีคำขอ</span>
+
+                <div class="table-responsive mt-2">
+                    <table class="table table-custom align-middle" id="table_LeaveRequest">
+                        <thead class="table-secondery">
+                            <tr>
+                                <th>เลขที่</th>
+                                <th>สถานะเอกสาร</th>
+                                <th>ประเภท</th>
+                                <th>วันที่ขอ</th>
+                                <th>ระยะเวลา</th>
+                                <th>เหตุผล</th>
+                                <th>ไฟล์แนบ (Drive)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="7" class="text-center py-4 text-secondary">
+                                    <div class="spinner-border spinner-border-sm text-primary me-2"></div> กำลังโหลดข้อมูลคำขอ...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="container-fluid mt-4 md-3 p-3" id="requestPage2" style="display: none;">  
+            <div class="d-flex align-items-center">  
+                <div class="row w-100 mx-2 g-3">                
+                    <div class="col-sm-2">
+                        <div class="inputGroup">
+                            <input type="search" id="filterSearch_WFH" required="" class="inputForm" autocomplete="off">
+                            <i class="fa-regular field-icon fa-magnifying-glass"></i>
+                            <label for="filterSearch_WFH">ค้นหาเอกสาร</label>
+                        </div>
+                    </div>
+                    <div class="col-sm"></div>               
+                    <div class="col-sm-2">
+                        <div class="inputGroup">
+                            <select id="filterYear_WFH" required="" class="inputForm" autocomplete="off">
+                                <option value="all">ทั้งหมด</option>
+                                <option value="2569" selected>2569</option>
+                                <option value="2568">2568</option>
+                                <option value="2567">2567</option>
+                            </select>
+                            <i class="fa-regular field-icon fa-calendar-lines"></i>
+                            <label for="filterYear_WFH">ปี</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <div class="inputGroup">
+                            <select id="filterStatus_WFH" required="" class="inputForm" autocomplete="off">
+                                <option value="all" selected>ทั้งหมด</option>
+                                <option value="รออนุมัติ">รออนุมัติ</option>
+                                <option value="อนุมัติแล้ว">อนุมัติแล้ว</option>
+                                <option value="ไม่อนุมัติ">ไม่อนุมัติ</option>
+                            </select>
+                            <label for="filterStatus_WFH">สถานะ</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-auto">
+                        <div class="dropdown">
+                            <button class="btn btn-lg btn-tone w-100 rounded-4 paddingbtn-dropdown" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fa-solid fa-plus"></i> สร้าง <i class="fa-solid fa-chevron-down ms-2"></i> 
+                            </button>
+                            <ul class="dropdown-menu rounded-4 overflow-hidden" style="font-size: 16px;">
+                                <li onclick="changePageRequest(7)"><a class="dropdown-item" role="button"><i class="fa-regular fa-file-circle-plus"></i> ลางาน</a></li>
+                                <li onclick="changePageRequest(8)"><a class="dropdown-item" role="button"><i class="fa-regular fa-file-circle-plus"></i> ปฏิบัติงานนอกสถานที่</a></li>
+                                <li onclick="changePageRequest(9)"><a class="dropdown-item" role="button"><i class="fa-regular fa-file-circle-plus"></i> โอที</a></li>
+                                <li onclick="changePageRequest(10)"><a class="dropdown-item" role="button"><i class="fa-regular fa-file-circle-plus"></i> สลับกะการทำงาน</a></li>
+                                <li onclick="changePageRequest(11)"><a class="dropdown-item" role="button"><i class="fa-regular fa-file-circle-plus"></i> เปลี่ยนกะการทำงาน</a></li>
+                                <li onclick="changePageRequest(12)"><a class="dropdown-item" role="button"><i class="fa-regular fa-file-circle-plus"></i> เบิกจ่าย</a></li>
+                            </ul>
+                        </div>
+                    </div> 
+                </div>
+            </div>
+
+            <div class="container-fluid mt-2">
+                <span id="wfhRequestCountText" class="fw-normal text-secondary font-size-12">ไม่มีคำขอ</span>
+
+                <div class="table-responsive mt-2">
+                    <table class="table table-custom align-middle" id="table_wfhRequest">
+                        <thead class="table-secondery">
+                            <tr>
+                                <th>เลขที่</th>
+                                <th>สถานะเอกสาร</th>
+                                <th>ประเภท</th>
+                                <th>วันที่ขอ</th>
+                                <th>ระยะเวลา</th>
+                                <th>เหตุผล</th>
+                                <th>ไฟล์แนบ (Drive)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="7" class="text-center py-4 text-secondary">
+                                    <div class="spinner-border spinner-border-sm text-primary me-2"></div> กำลังโหลดข้อมูลคำขอ...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="container-fluid mt-4 md-3 p-3" id="requestPage3" style="display: none;">    
+            <div class="d-flex align-items-center">  
+                <div class="row w-100 mx-2 g-3">                
+                    <div class="col-sm-2">
+                        <div class="inputGroup">
+                            <input type="search" id="filterSearch_OT" required="" class="inputForm" autocomplete="off">
+                            <i class="fa-regular field-icon fa-magnifying-glass"></i>
+                            <label for="filterSearch_OT">ค้นหาเอกสาร</label>
+                        </div>
+                    </div>
+                    <div class="col-sm"></div>               
+                    <div class="col-sm-2">
+                        <div class="inputGroup">
+                            <select id="filterYear_OT" required="" class="inputForm" autocomplete="off">
+                                <option value="all">ทั้งหมด</option>
+                                <option value="2569" selected>2569</option>
+                                <option value="2568">2568</option>
+                                <option value="2567">2567</option>
+                            </select>
+                            <i class="fa-regular field-icon fa-calendar-lines"></i>
+                            <label for="filterYear_OT">ปี</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <div class="inputGroup">
+                            <select id="filterStatus_OT" required="" class="inputForm" autocomplete="off">
+                                <option value="all" selected>ทั้งหมด</option>
+                                <option value="รออนุมัติ">รออนุมัติ</option>
+                                <option value="อนุมัติแล้ว">อนุมัติแล้ว</option>
+                                <option value="ไม่อนุมัติ">ไม่อนุมัติ</option>
+                            </select>
+                            <label for="filterStatus_OT">สถานะ</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-auto">
+                        <div class="dropdown">
+                            <button class="btn btn-lg btn-tone w-100 rounded-4 paddingbtn-dropdown" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fa-solid fa-plus"></i> สร้าง <i class="fa-solid fa-chevron-down ms-2"></i>
+                            </button>
+                            <ul class="dropdown-menu rounded-4 overflow-hidden" style="font-size: 16px;">
+                                <li onclick="changePageRequest(7)"><a class="dropdown-item" role="button"><i class="fa-regular fa-file-circle-plus"></i> ลางาน</a></li>
+                                <li onclick="changePageRequest(8)"><a class="dropdown-item" role="button"><i class="fa-regular fa-file-circle-plus"></i> ปฏิบัติงานนอกสถานที่</a></li>
+                                <li onclick="changePageRequest(9)"><a class="dropdown-item" role="button"><i class="fa-regular fa-file-circle-plus"></i> โอที</a></li>
+                                <li onclick="changePageRequest(10)"><a class="dropdown-item" role="button"><i class="fa-regular fa-file-circle-plus"></i> สลับกะการทำงาน</a></li>
+                                <li onclick="changePageRequest(11)"><a class="dropdown-item" role="button"><i class="fa-regular fa-file-circle-plus"></i> เปลี่ยนกะการทำงาน</a></li>
+                                <li onclick="changePageRequest(12)"><a class="dropdown-item" role="button"><i class="fa-regular fa-file-circle-plus"></i> เบิกจ่าย</a></li>
+                            </ul>
+                        </div>
+                    </div> 
+                </div>
+            </div>
+
+            <div class="container-fluid mt-2">
+                <span id="otRequestCountText" class="fw-normal text-secondary font-size-12">ไม่มีคำขอ</span>
+
+                <div class="table-responsive mt-2">
+                    <table class="table table-custom align-middle" id="table_otRequest">
+                        <thead class="table-secondery">
+                            <tr>
+                                <th>เลขที่</th>
+                                <th>สถานะเอกสาร</th>
+                                <th>วันที่</th>
+                                <th>เวลา</th>
+                                <th>เหตุผล</th>
+                                <th>ไฟล์แนบ (Drive)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="6" class="text-center py-4 text-secondary">
+                                    <div class="spinner-border spinner-border-sm text-primary me-2"></div> กำลังโหลดข้อมูลคำขอ...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="container-fluid mt-4 md-3 p-3" id="requestPage4" style="display: none;">    
+            <div class="d-flex align-items-center">  
+                <div class="row w-100 mx-2 g-3">                
+                    <div class="col-sm-2">
+                        <div class="inputGroup">
+                            <input type="search" id="filterSearch_Shift" required="" class="inputForm" autocomplete="off">
+                            <i class="fa-regular field-icon fa-magnifying-glass"></i>
+                            <label for="filterSearch_Shift">ค้นหาเอกสาร</label>
+                        </div>
+                    </div>
+                    <div class="col-sm"></div>               
+                    <div class="col-sm-2">
+                        <div class="inputGroup">
+                            <select id="filterYear_Shift" required="" class="inputForm" autocomplete="off">
+                                <option value="all">ทั้งหมด</option>
+                                <option value="2569" selected>2569</option>
+                                <option value="2568">2568</option>
+                                <option value="2567">2567</option>
+                            </select>
+                            <i class="fa-regular field-icon fa-calendar-lines"></i>
+                            <label for="filterYear_Shift">ปี</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <div class="inputGroup">
+                            <select id="filterStatus_Shift" required="" class="inputForm" autocomplete="off">
+                                <option value="all" selected>ทั้งหมด</option>
+                                <option value="รออนุมัติ">รออนุมัติ</option>
+                                <option value="อนุมัติแล้ว">อนุมัติแล้ว</option>
+                                <option value="ไม่อนุมัติ">ไม่อนุมัติ</option>
+                            </select>
+                            <label for="filterStatus_Shift">สถานะ</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-auto">
+                        <div class="dropdown">
+                            <button class="btn btn-lg btn-tone w-100 rounded-4 paddingbtn-dropdown" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fa-solid fa-plus"></i> สร้าง <i class="fa-solid fa-chevron-down ms-2"></i>
+                            </button>
+                            <ul class="dropdown-menu rounded-4 overflow-hidden" style="font-size: 16px;">
+                                <li onclick="changePageRequest(7)"><a class="dropdown-item" role="button"><i class="fa-regular fa-file-circle-plus"></i> ลางาน</a></li>
+                                <li onclick="changePageRequest(8)"><a class="dropdown-item" role="button"><i class="fa-regular fa-file-circle-plus"></i> ปฏิบัติงานนอกสถานที่</a></li>
+                                <li onclick="changePageRequest(9)"><a class="dropdown-item" role="button"><i class="fa-regular fa-file-circle-plus"></i> โอที</a></li>
+                                <li onclick="changePageRequest(10)"><a class="dropdown-item" role="button"><i class="fa-regular fa-file-circle-plus"></i> สลับกะการทำงาน</a></li>
+                                <li onclick="changePageRequest(11)"><a class="dropdown-item" role="button"><i class="fa-regular fa-file-circle-plus"></i> เปลี่ยนกะการทำงาน</a></li>
+                                <li onclick="changePageRequest(12)"><a class="dropdown-item" role="button"><i class="fa-regular fa-file-circle-plus"></i> เบิกจ่าย</a></li>
+                            </ul>
+                        </div>
+                    </div> 
+                </div>
+            </div>
+
+            <div class="container-fluid mt-2">
+                <span id="shiftRequestCountText" class="fw-normal text-secondary font-size-12">ไม่มีคำขอ</span>
+
+                <div class="table-responsive mt-2">
+                    <table class="table table-custom align-middle" id="table_shiftRequest">
+                        <thead class="table-secondery">
+                            <tr>
+                                <th>เลขที่</th>
+                                <th>สถานะเอกสาร</th>
+                                <th>ประเภท</th>
+                                <th>วันที่เปลี่ยนกะ</th>
+                                <th>กะที่ขอเปลี่ยน</th>
+                                <th>เหตุผล</th>
+                                <th>ไฟล์แนบ (Drive)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="7" class="text-center py-4 text-secondary">
+                                    <div class="spinner-border spinner-border-sm text-primary me-2"></div> กำลังโหลดข้อมูลคำขอ...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="container-fluid mt-4 md-3 p-3" id="requestPage5" style="display: none;">    
+            <div class="d-flex align-items-center">  
+                <div class="row w-100 mx-2 g-3">                
+                    <div class="col-sm-2">
+                        <div class="inputGroup">
+                            <input type="search" id="filterSearch_time" required="" class="inputForm" autocomplete="off">
+                            <i class="fa-regular field-icon fa-magnifying-glass"></i>
+                            <label for="filterSearch_time">ค้นหาเอกสาร</label>
+                        </div>
+                    </div>
+                    <div class="col-sm"></div>               
+                    <div class="col-sm-2">
+                        <div class="inputGroup">
+                            <select id="filterYear_time" required="" class="inputForm" autocomplete="off"></select>
+                            <i class="fa-regular field-icon fa-calendar-lines"></i>
+                            <label for="filterYear_time">ปี</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <div class="inputGroup">
+                            <select id="filterStatus_time" required="" class="inputForm" autocomplete="off">
+                                <option value="all" selected>ทั้งหมด</option>
+                            </select>
+                            <label for="filterStatus_time">สถานะ</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="container-fluid mt-2">
+                <span id="timeRequestCountText" class="fw-normal text-secondary font-size-12">ไม่มีคำขอ</span>
+
+                <div class="table-responsive mt-2">
+                    <table 
+                        id="table_ChangeTimeRequest"
+                        data-toggle="table"
+                        data-classes="table table-custom align-middle"
+                        data-pagination="true"
+                        data-locale="th-TH">
+                        <thead class="table-secondery">
+                            <tr>
+                                <th data-field="numberdoc" data-sortable="true">เลขที่</th>
+                                <th data-field="statusdoc" data-sortable="true">สถานะเอกสาร</th>
+                                <th data-field="datecreate" data-sortable="true">วันที่ขอ</th>
+                                <th data-field="oldtime" data-sortable="true">เวลาเดิม</th>
+                                <th data-field="timerequest" data-sortable="true">เวลาที่ขอเปลี่ยน</th>
+                                <th data-field="note" data-sortable="true">เหตุผล</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="6">
+                                    <div class="d-flex justify-content-center align-items-center flex-column">
+                                        <img style="width: 300px" src="https://raw.githubusercontent.com/JacketJK/image/main/uploads/file%20copy.png" alt="lock-image" class="lock-image">
+                                        <h3 class="text-secondary mt-3">ไม่มีข้อมูล</h3>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="container-fluid mt-4 md-3 p-3" id="requestPage6" style="display: none;">   
+            <div class="d-flex align-items-center">  
+                <div class="row w-100 mx-2 g-3">                
+                    <div class="col-sm-2">
+                        <div class="inputGroup">
+                            <input type="search" id="filterSearch_Pay" required="" class="inputForm" autocomplete="off">
+                            <i class="fa-regular field-icon fa-magnifying-glass"></i>
+                            <label for="filterSearch_Pay">ค้นหาค่าใช้จ่าย</label>
+                        </div>
+                    </div>
+                    <div class="col-sm"></div>    
+                    <div class="col-sm-2">
+                        <div class="inputGroup">
+                            <select id="filterCategory_Pay" required="" class="inputForm" autocomplete="off">
+                                <option value="all" selected>ทั้งหมด</option>
+                                <option value="ค่าเดินทาง">ค่าเดินทาง</option>
+                                <option value="ค่าอาหารและเครื่องดื่ม">ค่าอาหารและเครื่องดื่ม</option>
+                                <option value="ค่าที่พัก">ค่าที่พัก</option>
+                                <option value="ค่าอุปกรณ์สำนักงาน">ค่าอุปกรณ์สำนักงาน</option>
+                                <option value="ค่าใช้จ่ายอื่นๆ">ค่าใช้จ่ายอื่นๆ</option>
+                            </select>
+                            <label for="filterCategory_Pay">หมวดหมู่</label>
+                        </div>
+                    </div>  
+                    <div class="col-sm-2">
+                        <div class="inputGroup">
+                            <select id="filterStatus_Pay" required="" class="inputForm" autocomplete="off">
+                                <option value="all" selected>ทั้งหมด</option>
+                                <option value="อนุมัติ">อนุมัติ</option>
+                                <option value="รออนุมัติ">รออนุมัติ</option>
+                                <option value="ไม่อนุมัติ">ไม่อนุมัติ</option>
+                            </select>
+                            <label for="filterStatus_Pay">สถานะ</label>
+                        </div>
+                    </div>           
+                    <div class="col-sm-2">
+                        <div class="inputGroup">
+                            <select id="filterYear_Pay" required="" class="inputForm" autocomplete="off">
+                                <option value="all" selected>ทุกปี</option>
+                                <option value="2569">2569</option>
+                                <option value="2568">2568</option>
+                                <option value="2567">2567</option>
+                            </select>
+                            <i class="fa-regular field-icon fa-calendar-lines"></i>
+                            <label for="filterYear_Pay">ปี</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-auto">
+                        <div class="dropdown">
+                            <button class="btn btn-lg btn-tone w-100 rounded-4 paddingbtn-dropdown" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fa-solid fa-plus"></i> สร้าง <i class="fa-solid fa-chevron-down ms-2"></i>
+                            </button>
+                            <ul class="dropdown-menu rounded-4 overflow-hidden" style="font-size: 16px;">
+                                <li onclick="changePageRequest(7)"><a class="dropdown-item" role="button"><i class="fa-regular fa-file-circle-plus"></i> ลางาน</a></li>
+                                <li onclick="changePageRequest(8)"><a class="dropdown-item" role="button"><i class="fa-regular fa-file-circle-plus"></i> ปฏิบัติงานนอกสถานที่</a></li>
+                                <li onclick="changePageRequest(9)"><a class="dropdown-item" role="button"><i class="fa-regular fa-file-circle-plus"></i> โอที</a></li>
+                                <li onclick="changePageRequest(10)"><a class="dropdown-item" role="button"><i class="fa-regular fa-file-circle-plus"></i> สลับกะการทำงาน</a></li>
+                                <li onclick="changePageRequest(11)"><a class="dropdown-item" role="button"><i class="fa-regular fa-file-circle-plus"></i> เปลี่ยนกะการทำงาน</a></li>
+                                <li onclick="changePageRequest(12)"><a class="dropdown-item" role="button"><i class="fa-regular fa-file-circle-plus"></i> เบิกจ่าย</a></li>
+                            </ul>
+                        </div>
+                    </div> 
+                </div>
+            </div>
+
+            <div class="container-fluid mt-2">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <span id="expenseRequestCountText" class="fw-normal text-secondary font-size-12">ไม่มีคำขอ</span>
+                    <button type="button" class="btn btn-sm btn-outline-tone rounded-pill px-3 py-1 font-size-12" onclick="openExpenseCategoryManager()">
+                        <i class="fa-regular fa-sliders me-1"></i> ตั้งค่าหมวดหมู่
+                    </button>
+                </div>
+
+                <div class="table-responsive mt-2">
+                    <table class="table table-custom align-middle" id="table_ExpensesRequest">
+                        <thead class="table-secondery">
+                            <tr>
+                                <th>เลขที่</th>
+                                <th>สถานะ</th>
+                                <th>ผู้สร้าง</th>
+                                <th>หัวข้อ</th>
+                                <th>หมวดหมู่</th>
+                                <th>วันที่ใช้จ่าย</th>
+                                <th>รวมยอดค่าใช้จ่าย</th>
+                                <th>ไฟล์แนบ (Drive)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="8" class="text-center py-4 text-secondary">
+                                    <div class="spinner-border spinner-border-sm text-primary me-2"></div> กำลังโหลดข้อมูลคำขอ...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="container-fluid mt-4 md-3 p-3" id="requestPage7" style="display: none;">   
+            <div class="row d-flex justify-content-center align-items-center">
+                <div class="col-sm-6">
+                    <h5 class="fw-semibold">สร้างคำขอลางาน</h5>
+
+                    <div class="fw-medium mt-5 mb-2">เลือกประเภทการลา</div>
+                    <div class="inputGroup">
+                        <select id="LeaveInput1" required="" class="inputForm" autocomplete="off" placeholder="">
+                            <option value="ลาป่วย" selected>ลาป่วย (Sick Leave)</option>
+                            <option value="ลากิจ">ลากิจ (Personal Leave)</option>
+                            <option value="ลาพักร้อน">ลาพักร้อน (Vacation Leave)</option>
+                            <option value="ลาคลอด">ลาคลอด (Maternity Leave)</option>
+                            <option value="ลาเพื่อเกณฑ์ทหาร">ลาเพื่อเกณฑ์ทหาร (Military Leave)</option>
+                            <option value="ลาอุปสมบท">ลาอุปสมบท (Ordination Leave)</option>
+                            <option value="ลาไม่รับค่าจ้าง">ลาไม่รับค่าจ้าง (Unpaid Leave)</option>
+                        </select>
+                        <label for="LeaveInput1">ประเภทการลา *</label>
+                    </div>
+
+                    <div class="fw-medium mt-3 mb-2">ระยะเวลา</div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="LeaveInput2" id="LeaveInput2_1" value="option1" checked>
+                        <label class="form-check-label" for="LeaveInput2_1">ทั้งวัน</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="LeaveInput2" id="LeaveInput2_2" value="option2">
+                        <label class="form-check-label" for="LeaveInput2_2">ชั่วโมง</label>
+                    </div>
+
+                    <div class="mt-3 mb-2">
+                        <div class="row" id="leavedayContainer">
+                            <div class="col-sm-6">
+                                <div class="inputGroup">
+                                    <input type="text" id="LeaveInput3" required="" class="inputForm dateSelect" autocomplete="off">
+                                    <i class="fa-regular field-icon fa-calendar-lines"></i>
+                                    <label for="LeaveInput3">วันที่เริ่มต้น *</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="inputGroup">
+                                    <input type="text" id="LeaveInput4" required="" class="inputForm dateSelect" autocomplete="off">
+                                    <i class="fa-regular field-icon fa-calendar-lines"></i>
+                                    <label for="LeaveInput4">วันที่สิ้นสุด *</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row" id="leavetimeContainer" style="display: none;">
+                            <div class="col-sm-12 mb-3">
+                                <div class="inputGroup">
+                                    <input type="text" id="LeaveInput5" required="" class="inputForm dateSelect" autocomplete="off">
+                                    <i class="fa-regular field-icon fa-calendar-lines"></i>
+                                    <label for="LeaveInput5">วันที่ต้องการลา *</label>
+                                </div>
+                            </div>
+                            <div class="col-sm">
+                                <div class="inputGroup">
+                                    <input type="time" id="LeaveInput6" required="" class="inputForm timeSelect" autocomplete="off">
+                                    <i class="fa-regular field-icon fa-clock"></i>
+                                    <label for="LeaveInput6">เวลาเริ่ม *</label>
+                                </div>
+                            </div>
+                            <div class="col-auto d-flex align-items-center justify-content-center">
+                                <i class="fa-solid fa-dash"></i>
+                            </div>
+                            <div class="col-sm">
+                                <div class="inputGroup">
+                                    <input type="time" id="LeaveInput7" required="" class="inputForm timeSelect" autocomplete="off">
+                                    <i class="fa-regular field-icon fa-clock"></i>
+                                    <label for="LeaveInput7">สิ้นสุด *</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="inputGroup mt-3">
+                            <textarea id="LeaveInput8" required="" class="inputForm" autocomplete="off" placeholder="" rows="3"></textarea>
+                            <label for="LeaveInput8">เหตุผลการลา *</label>
+                        </div>
+                    </div>
+
+                    <div class="fw-medium mt-3 mb-2">ผู้รับผิดชอบ</div>
+                    <div class="inputGroup">
+                        <select id="LeaveInput9" required="" class="inputForm" autocomplete="off" placeholder="">
+                        </select>
+                        <label for="LeaveInput9">หัวหน้างาน *</label>
+                    </div>
+
+                    <div class="fw-medium mt-3 mb-2">ไฟล์แนบ</div>
+                    <div class="file-preview" id="filePreview5"></div>
+                    <label for="documentUpload5" class="file-container active" id="dropZoneDocumentUpload5">
+                        <div class="file-upload">
+                            <i class="fa-solid fa-cloud-upload-alt fa-lg"></i><br><br>
+                            ลากไฟล์วางที่นี่หรือ <span>เลือกไฟล์</span><br>
+                        </div>
+                        <div class="file-type-info">ประเภทไฟล์ image/*, application/pdf</div>
+                        <input type="file" class="d-none" accept="image/*,application/pdf" id="documentUpload5" multiple>
+                    </label>
+
+                    <div class="d-flex mt-3 justify-content-end align-items-center">
+                        <button class="btn btn-cancel rounded-3 px-4 py-2" onclick="changePageRequest(1)">ยกเลิก</button>
+                        <button class="btn btn-tone rounded-3 px-4 py-2 ms-3" id="saveLeaveBtn"><i class="fa-solid fa-plus me-2"></i> สร้าง</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container-fluid mt-4 md-3 p-3" id="requestPage8" style="display: none;">   
+            <div class="row d-flex justify-content-center align-items-center">
+                <div class="col-sm-6">
+                    <h5 class="fw-semibold">สร้างคำขอทำงานนอกสถานที่</h5>
+
+                    <div class="fw-medium mt-5 mb-2"></div>
+                    <div class="inputGroup">
+                        <select id="wfhInput1" required="" class="inputForm" autocomplete="off" placeholder="">
+                            <option value="" disabled selected></option>
+                            <option value="ทำงานที่บ้าน (WFH)">ทำงานที่บ้าน (WFH)</option>
+                            <option value="ติดต่องานนอกสถานที่">ติดต่องานนอกสถานที่</option>
+                            <option value="ปฏิบัติงานนอกพื้นที่สำนักงาน">ปฏิบัติงานนอกพื้นที่สำนักงาน</option>
+                        </select>
+                        <label for="wfhInput1">ประเภทคำขอ *</label>
+                    </div>
+
+                    <div class="fw-medium mt-3 mb-2">ระยะเวลา</div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="wfhInput2" id="wfhInput2_1" value="option1" checked>
+                        <label class="form-check-label" for="wfhInput2_1">ทั้งวัน</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="wfhInput2" id="wfhInput2_2" value="option2">
+                        <label class="form-check-label" for="wfhInput2_2">ชั่วโมง</label>
+                    </div>
+
+                    <div class="mt-3 mb-2">
+                        <div class="row" id="wfhdayContainer">
+                            <div class="col-sm-6">
+                                <div class="inputGroup">
+                                    <input type="text" id="wfhInput3" required="" class="inputForm dateSelect" autocomplete="off">
+                                    <i class="fa-regular field-icon fa-calendar-lines"></i>
+                                    <label for="wfhInput3">วันที่เริ่มต้น *</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="inputGroup">
+                                    <input type="text" id="wfhInput4" required="" class="inputForm dateSelect" autocomplete="off">
+                                    <i class="fa-regular field-icon fa-calendar-lines"></i>
+                                    <label for="wfhInput4">วันที่สิ้นสุด *</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-12 fw-medium mt-2 mb-2">จำนวนการลา 1 วัน</div>
+                        </div>
+
+                        <div class="row" id="wfhtimeContainer" style="display: none;">
+                            <div class="col-sm-12 mb-3">
+                                <div class="inputGroup">
+                                    <input type="text" id="wfhInput5" required="" class="inputForm dateSelect" autocomplete="off">
+                                    <i class="fa-regular field-icon fa-calendar-lines"></i>
+                                    <label for="wfhInput5">วันที่ต้องการลา *</label>
+                                </div>
+                            </div>
+                            <div class="col-sm">
+                                <div class="inputGroup">
+                                    <input type="time" id="wfhInput6" required="" class="inputForm timeSelect" autocomplete="off">
+                                    <i class="fa-regular field-icon fa-clock"></i>
+                                    <label for="wfhInput6">เวลาเริ่ม *</label>
+                                </div>
+                            </div>
+                            <div class="col-auto d-flex align-items-center justify-content-center">
+                                <i class="fa-solid fa-dash"></i>
+                            </div>
+                            <div class="col-sm">
+                                <div class="inputGroup">
+                                    <input type="time" id="wfhInput7" required="" class="inputForm timeSelect" autocomplete="off">
+                                    <i class="fa-regular field-icon fa-clock"></i>
+                                    <label for="wfhInput7">สิ้นสุด *</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-12 fw-medium mt-2 mb-2">จำนวนการลา 4 ขั่วโมง</div>
+                        </div>
+
+                        <div class="inputGroup mt-3">
+                            <textarea id="wfhInput8" required="" class="inputForm" autocomplete="off" placeholder="" rows="3"></textarea>
+                            <label for="wfhInput8">รายละเอียดเพิ่มเติม *</label>
+                        </div>
+                    </div>
+
+                    <div class="fw-medium mt-3 mb-2">ผู้รับผิดชอบ</div>
+                    <div class="inputGroup">
+                        <select id="wfhInput9" required="" class="inputForm" autocomplete="off" placeholder="">
+                        </select>
+                        <label for="wfhInput9">หัวหน้างาน *</label>
+                    </div>
+
+                    <div class="fw-medium mt-3 mb-2">ไฟล์แนบ</div>
+                    <div class="file-preview" id="filePreview6"></div>
+                    <label for="documentUpload6" class="file-container active" id="dropZoneDocumentUpload6">
+                        <div class="file-upload">
+                            <i class="fa-solid fa-cloud-upload-alt fa-lg"></i><br><br>
+                            ลากไฟล์วางที่นี่หรือ <span>เลือกไฟล์</span><br>
+                        </div>
+                        <div class="file-type-info">ประเภทไฟล์ image/*, application/pdf</div>
+                        <input type="file" class="d-none" accept="image/*,application/pdf" id="documentUpload6" multiple>
+                    </label>
+
+                    <div class="d-flex mt-3 justify-content-end align-items-center">
+                        <button class="btn btn-cancel rounded-3 px-4 py-2" onclick="changePageRequest(2)">ยกเลิก</button>
+                        <button class="btn btn-tone rounded-3 px-4 py-2 ms-3" id="savewfhBtn"><i class="fa-solid fa-plus me-2"></i> สร้าง</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container-fluid mt-4 md-3 p-3" id="requestPage9" style="display: none;">   
+            <div class="row d-flex justify-content-center align-items-center">
+                <div class="col-sm-6">
+                    <h5 class="fw-semibold">สร้างคำขอทำงานล่วงเวลา</h5>
+
+                    <div class="fw-medium mt-5 mb-2">เลือกวันที่ต้องการทำโอที</div>  
+                    <div class="row">
+                        <div class="col-sm-12 mb-3">
+                            <div class="inputGroup">
+                                <input type="text" id="otInput1" required="" class="inputForm dateSelect" autocomplete="off">
+                                <i class="fa-regular field-icon fa-calendar-lines"></i>
+                                <label for="otInput1">วันที่ต้องการทำโอที *</label>
+                            </div>
+                        </div>
+                        <div class="col-sm">
+                            <div class="inputGroup">
+                                <input type="time" id="otInput2" required="" class="inputForm timeSelect" autocomplete="off">
+                                <i class="fa-regular field-icon fa-clock"></i>
+                                <label for="otInput2">เวลาเริ่ม *</label>
+                            </div>
+                        </div>
+                        <div class="col-auto d-flex align-items-center justify-content-center">
+                            <i class="fa-solid fa-dash"></i>
+                        </div>
+                        <div class="col-sm">
+                            <div class="inputGroup">
+                                <input type="time" id="otInput3" required="" class="inputForm timeSelect" autocomplete="off">
+                                <i class="fa-regular field-icon fa-clock"></i>
+                                <label for="otInput3">สิ้นสุด *</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-12 fw-medium mt-2 mb-2" id="showTimeOtText"></div>
+                    </div>
+
+                    <div class="inputGroup">
+                        <textarea id="otInput4" required="" class="inputForm" autocomplete="off" placeholder="" rows="3"></textarea>
+                        <label for="otInput4">รายละเอียดเพิ่มเติม *</label>
+                    </div>
+                    
+                    <div class="fw-medium mt-3 mb-2">ผู้รับผิดชอบ</div>
+                    <div class="inputGroup">
+                        <select id="otInput5" required="" class="inputForm" autocomplete="off" placeholder="">
+                        </select>
+                        <label for="otInput5">หัวหน้างาน *</label>
+                    </div>
+
+                    <div class="fw-medium mt-3 mb-2">ไฟล์แนบ</div>
+                    <div class="file-preview" id="filePreview9"></div>
+                    <label for="documentUpload9" class="file-container active" id="dropZoneDocumentUpload9">
+                        <div class="file-upload">
+                            <i class="fa-solid fa-cloud-upload-alt fa-lg"></i><br><br>
+                            ลากไฟล์วางที่นี่หรือ <span>เลือกไฟล์</span><br>
+                        </div>
+                        <div class="file-type-info">ประเภทไฟล์ image/*, application/pdf</div>
+                        <input type="file" class="d-none" accept="image/*,application/pdf" id="documentUpload9" multiple>
+                    </label>
+
+                    <div class="d-flex mt-3 justify-content-end align-items-center">
+                        <button class="btn btn-cancel rounded-3 px-4 py-2" onclick="changePageRequest(3)">ยกเลิก</button>
+                        <button class="btn btn-tone rounded-3 px-4 py-2 ms-3" id="saveotBtn"><i class="fa-solid fa-plus me-2"></i> สร้าง</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="container-fluid mt-4 md-3 p-3" id="requestPage10" style="display: none;">   
+            <div class="row d-flex justify-content-center align-items-center">
+                <div class="col-sm-6">
+                    <h5 class="fw-semibold">สร้างคำขอสลับกะการทำงาน</h5>
+
+                    <div class="fw-medium mt-5 mb-2">พนักงานที่สลับกะด้วย</div> 
+                    <div class="inputGroup">
+                        <select id="swiftInput1" required="" class="inputForm" autocomplete="off"></select>
+                        <label for="swiftInput1">พนักงานที่สลับกะด้วย *</label>
+                    </div>
+
+                    <div class="fw-medium mt-3 mb-2">รายละเอียด</div> 
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="inputGroup">
+                                <input type="text" id="swiftInput2" required="" class="inputForm dateSelect" autocomplete="off">
+                                <i class="fa-regular field-icon fa-calendar-lines"></i>
+                                <label for="swiftInput2">วันที่สลับกะ *</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-sm">
+                            <div class="container-fluid rounded-4 border border-2 py-2 px-3">
+                                <span class="fw-medium font-size-14">จากเดิม</span>
+                                <div class="row g-1">
+                                    <div class="col-sm-auto">
+                                        <div class="overflow-hidden rounded-circle" style="width: 24px; height: 24px;">
+                                            <img class="user-profile" src="https://cdn.jsdelivr.net/gh/JacketJK/image/nonuser.png">
+                                        </div>
+                                    </div>
+                                    <div class="col-sm">
+                                        <span class="text-secondary font-size-14 text-nowrap text-fullname"></span>
+                                    </div>
+                                </div>
+                                <div class="row g-1 mb-3">
+                                    <div class="col-sm-auto">
+                                        <span class="badge badge-secondary rounded-pill px-2 py-1">SHIFT1</span>
+                                    </div>
+                                    <div class="col-sm">
+                                        <span class="fw-medium font-size-14 text-nowrap">เวลาทำงาน 08:00 - 17:00</span>
+                                    </div>
+                                </div>
+
+                                <div class="row g-1">
+                                    <div class="col-sm-auto">
+                                        <div class="overflow-hidden rounded-circle" style="width: 24px; height: 24px;">
+                                            <img class="object-fit-cover w-100 h-100" src="https://cdn.jsdelivr.net/gh/JacketJK/image/nonuser.png">
+                                        </div>
+                                    </div>
+                                    <div class="col-sm">
+                                        <span class="text-secondary font-size-14 text-nowrap">-</span>
+                                    </div>
+                                </div>
+                                <div class="row g-1">
+                                    <div class="col-sm-auto">
+                                        <span class="badge badge-secondary rounded-pill px-2 py-1">-</span>
+                                    </div>
+                                    <div class="col-sm">
+                                        <span class="fw-medium font-size-14 text-nowrap">-</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-auto d-flex align-items-center justify-content-center">
+                            <i class="fa-solid fa-arrow-right fa-lg"></i>
+                        </div>
+                        <div class="col-sm">
+                            <div class="container-fluid rounded-4 py-2 px-3" style="border: 2px solid var(--tonebg);">
+                                <span class="fw-medium font-size-14">สลับเป็น</span>
+                                <div class="row g-1">
+                                    <div class="col-sm-auto">
+                                        <div class="overflow-hidden rounded-circle" style="width: 24px; height: 24px;">
+                                            <img class="user-profile" src="https://cdn.jsdelivr.net/gh/JacketJK/image/nonuser.png">
+                                        </div>
+                                    </div>
+                                    <div class="col-sm">
+                                        <span class="text-secondary font-size-14 text-nowrap text-fullname"></span>
+                                    </div>
+                                </div>
+                                <div class="row g-1 mb-3">
+                                    <div class="col-sm-auto">
+                                        <span class="badge badge-secondary rounded-pill px-2 py-1">-</span>
+                                    </div>
+                                    <div class="col-sm">
+                                        <span class="fw-medium font-size-14 text-nowrap">-</span>
+                                    </div>
+                                </div>
+
+                                <div class="row g-1">
+                                    <div class="col-sm-auto">
+                                        <div class="overflow-hidden rounded-circle" style="width: 24px; height: 24px;">
+                                            <img class="object-fit-cover w-100 h-100" src="https://cdn.jsdelivr.net/gh/JacketJK/image/nonuser.png">
+                                        </div>
+                                    </div>
+                                    <div class="col-sm">
+                                        <span class="text-secondary font-size-14 text-nowrap">-</span>
+                                    </div>
+                                </div>
+                                <div class="row g-1">
+                                    <div class="col-sm-auto">
+                                        <span class="badge badge-secondary rounded-pill px-2 py-1">-</span>
+                                    </div>
+                                    <div class="col-sm">
+                                        <span class="fw-medium font-size-14 text-nowrap">-</span>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="inputGroup mt-3">
+                        <textarea id="swiftInput3" required="" class="inputForm" autocomplete="off" placeholder="" rows="3"></textarea>
+                        <label for="swiftInput3">รายละเอียดเพิ่มเติม *</label>
+                    </div>
+
+                    <div class="fw-medium mt-3 mb-2">ผู้รับผิดชอบ</div>
+                    <div class="inputGroup">
+                        <select id="swiftInput4" required="" class="inputForm" autocomplete="off" placeholder="">
+                        </select>
+                        <label for="swiftInput4">หัวหน้างาน *</label>
+                    </div>
+
+                    <hr class="opacity-10 mt-4 mb-4">
+
+                    <div class="d-flex mt-3 justify-content-end align-items-center">
+                        <button class="btn btn-cancel rounded-3 px-4 py-2" onclick="changePageRequest(4)">ยกเลิก</button>
+                        <button class="btn btn-tone rounded-3 px-4 py-2 ms-3" id="saveswiftBtn"><i class="fa-solid fa-plus me-2"></i> สร้าง</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container-fluid mt-4 md-3 p-3" id="requestPage11" style="display: none;">   
+            <div class="row d-flex justify-content-center align-items-center">
+                <div class="col-sm-6">
+                    <h5 class="fw-semibold">สร้างคำขอเปลี่ยนกะการทำงาน</h5>
+
+                    <div class="row mt-5">
+                        <div class="col-sm-6">
+                            <div class="inputGroup">
+                                <input type="text" id="changeInput1" required="" class="inputForm dateSelect" autocomplete="off">
+                                <i class="fa-regular field-icon fa-calendar-lines"></i>
+                                <label for="changeInput1">วันที่เริ่มต้น *</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="inputGroup">
+                                <input type="text" id="changeInput2" required="" class="inputForm dateSelect" autocomplete="off">
+                                <i class="fa-regular field-icon fa-calendar-lines"></i>
+                                <label for="changeInput2">วันที่สิ้นสุด *</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="fw-medium mt-3 mb-2">กะปัจจุบัน</div> 
+                    <div class="inputGroup">
+                        <select id="changeInput3" required="" class="inputForm" autocomplete="off">
+                            <option value="" disabled selected></option>
+                            <option value="กะปกติ (08:30 - 17:30)">กะปกติ (08:30 - 17:30 น.)</option>
+                            <option value="SHIFT1 (08:00 - 17:00)">กะปกติ SHIFT1 (08:00 - 17:00 น.)</option>
+                            <option value="กะเช้า (06:00 - 15:00)">กะเช้า (06:00 - 15:00 น.)</option>
+                            <option value="กะเช้า (07:00 - 16:00)">กะเช้า (07:00 - 16:00 น.)</option>
+                            <option value="กะบ่าย (14:00 - 23:00)">กะบ่าย (14:00 - 23:00 น.)</option>
+                            <option value="กะบ่าย (15:00 - 00:00)">กะบ่าย (15:00 - 00:00 น.)</option>
+                            <option value="กะดึก (22:00 - 07:00)">กะดึก (22:00 - 07:00 น.)</option>
+                            <option value="กะดึก (23:00 - 08:00)">กะดึก (23:00 - 08:00 น.)</option>
+                        </select>
+                        <label for="changeInput3">กะการทำงานอยู่ *</label>
+                    </div>
+
+                    <div class="fw-medium mt-3 mb-2">กะที่ขอเปลี่ยน</div>
+                    <div class="inputGroup">
+                        <select id="changeInput4" required="" class="inputForm" autocomplete="off">
+                            <option value="" disabled selected></option>
+                            <option value="กะปกติ (08:30 - 17:30)">กะปกติ (08:30 - 17:30 น.)</option>
+                            <option value="SHIFT1 (08:00 - 17:00)">กะปกติ SHIFT1 (08:00 - 17:00 น.)</option>
+                            <option value="กะเช้า (06:00 - 15:00)">กะเช้า (06:00 - 15:00 น.)</option>
+                            <option value="กะเช้า (07:00 - 16:00)">กะเช้า (07:00 - 16:00 น.)</option>
+                            <option value="กะบ่าย (14:00 - 23:00)">กะบ่าย (14:00 - 23:00 น.)</option>
+                            <option value="กะบ่าย (15:00 - 00:00)">กะบ่าย (15:00 - 00:00 น.)</option>
+                            <option value="กะดึก (22:00 - 07:00)">กะดึก (22:00 - 07:00 น.)</option>
+                            <option value="กะดึก (23:00 - 08:00)">กะดึก (23:00 - 08:00 น.)</option>
+                        </select>
+                        <label for="changeInput4">กะการทำงาน *</label>
+                    </div>
+                    <div class="inputGroup mt-3">
+                        <textarea id="changeInput5" required="" class="inputForm" autocomplete="off" placeholder="" rows="3"></textarea>
+                        <label for="changeInput5">รายละเอียดเพิ่มเติม *</label>
+                    </div>
+
+                    <div class="fw-medium mt-3 mb-2">ผู้รับผิดชอบ</div>
+                    <div class="inputGroup">
+                        <select id="changeInput6" required="" class="inputForm" autocomplete="off" placeholder="">
+                        </select>
+                        <label for="changeInput6">หัวหน้างาน *</label>
+                    </div>
+
+                    <hr class="opacity-10 mt-4 mb-4">
+
+                    <div class="d-flex mt-3 justify-content-end align-items-center">
+                        <button class="btn btn-cancel rounded-3 px-4 py-2" onclick="changePageRequest(4)">ยกเลิก</button>
+                        <button class="btn btn-tone rounded-3 px-4 py-2 ms-3" id="savechangeBtn"><i class="fa-solid fa-plus me-2"></i> สร้าง</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container-fluid mt-4 md-3 p-3" id="requestPage12" style="display: none;">   
+            <div class="row d-flex justify-content-center align-items-center">
+                <div class="col-sm-6">
+                    <h5 class="fw-semibold">สร้างค่าใช้จ่าย</h5>
+
+                    <div class="fw-medium mt-5 mb-2">ข้อมูล</div> 
+                    <div class="inputGroup">
+                        <input type="text" id="payInput1" required="" class="inputForm" autocomplete="off">
+                        <label for="payInput1">หัวข้อ *</label>
+                    </div>
+                    <div class="inputGroup mt-3">
+                        <textarea id="payInput2" required="" class="inputForm" autocomplete="off" rows="3"></textarea>
+                        <label for="payInput2">รายละเอียด *</label>
+                    </div>
+                    <div class="inputGroup mt-3">
+                        <input type="text" id="payInput3" required="" class="inputForm dateSelect" autocomplete="off">
+                        <i class="fa-regular field-icon fa-calendar-lines"></i>
+                        <label for="payInput3">วันที่ใช้จ่าย *</label>
+                    </div>
+                    
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 mb-2">
+                        <div class="fw-medium">รายการ</div> 
+                        <div class="d-flex align-items-center gap-2">
+                            <button type="button" class="btn btn-outline-tone px-3 py-2 rounded-4 font-size-14" id="btnManageExpenseCategories" onclick="openExpenseCategoryManager()">
+                                <i class="fa-regular fa-sliders me-1"></i> ตั้งค่าหมวดหมู่
+                            </button>
+                            <button type="button" class="btn btn-tone btn-lg px-4 rounded-4" id="addExpenseItemBtn"><i class="fa-solid fa-plus me-1"></i> เพิ่มรายการ</button>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 mb-3 d-flex flex-column gap-3" id="expenseItemsContainer">
+                        <div class="p-3 list-pay rounded-4 expense-item-row" data-item-index="1">
+                            <div class="expense-item-header d-flex justify-content-between align-items-center mb-2">
+                                <span class="expense-item-label font-size-12 fw-medium text-secondary">รายการที่ 1</span>
+                                <button type="button" class="btn btn-sm expense-remove-item-btn d-none" title="ลบรายการ">
+                                    <i class="fa-regular fa-trash-can me-1"></i> ลบ
+                                </button>
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-sm-6">
+                                    <div class="inputGroup">
+                                        <select id="payInput4" required="" class="inputForm expense-item-category" autocomplete="off">
+                                            <option value="" disabled selected></option>
+                                            <option value="ค่าเดินทาง">ค่าเดินทาง</option>
+                                            <option value="ค่าอาหารและเครื่องดื่ม">ค่าอาหารและเครื่องดื่ม</option>
+                                            <option value="ค่าที่พัก">ค่าที่พัก</option>
+                                            <option value="ค่าอุปกรณ์สำนักงาน">ค่าอุปกรณ์สำนักงาน</option>
+                                            <option value="ค่าใช้จ่ายอื่นๆ">ค่าใช้จ่ายอื่นๆ</option>
+                                        </select>
+                                        <label for="payInput4">หมวดหมู่ *</label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="inputGroup">
+                                        <input type="text" id="payInput5" required="" class="inputForm expense-item-amount pe-5" inputmode="decimal" autocomplete="off" placeholder="">
+                                        <i class="fa-sharp-duotone field-icon fa-regular fa-baht-sign"></i>
+                                        <label for="payInput5">ยอดค่าใช้จ่าย *</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="expense-total-bar d-flex justify-content-between align-items-center mt-2 mb-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="text-secondary fw-normal">รวมยอดค่าใช้จ่าย :</span>
+                            <span id="expenseItemCountBadge" class="badge rounded-pill expense-count-pill">1 รายการ</span>
+                        </div>
+                        <span id="expenseTotalAmount" class="ms-2 fw-semibold fs-5 text-tone">0.00 ฿</span>
+                    </div> 
+
+                    <div class="fw-medium mt-3 mb-2">ไฟล์แนบ</div>
+                    <div class="file-preview" id="filePreview7"></div>
+                    <label for="documentUpload7" class="file-container active" id="dropZoneDocumentUpload7">
+                        <div class="file-upload">
+                            <i class="fa-solid fa-cloud-upload-alt fa-lg"></i><br><br>
+                            ลากไฟล์วางที่นี่หรือ <span>เลือกไฟล์</span><br>
+                        </div>
+                        <div class="file-type-info">ประเภทไฟล์ image/*, application/pdf</div>
+                        <input type="file" class="d-none" accept="image/*,application/pdf" id="documentUpload7" multiple>
+                    </label>
+
+                    <div class="d-flex mt-3 justify-content-end align-items-center">
+                        <button type="button" class="btn btn-cancel rounded-3 px-4 py-2" onclick="changePageRequest(6)">ยกเลิก</button>
+                        <button type="button" class="btn btn-tone rounded-3 px-4 py-2 ms-3" id="saveExpenseBtn"><i class="fa-solid fa-plus me-2"></i> สร้าง</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

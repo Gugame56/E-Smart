@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <base target="_top">
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+        <title>E-Smart Office ระบบสำนักงานอิเล็กทรอนิกส์</title>
+        <link rel="icon" href="https://raw.githubusercontent.com/JacketJK/image/main/uploads/icon-192.png">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="E-Smart Office ระบบสำนักงานอิเล็กทรอนิกส์">
+        <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/JacketJK/image/main/uploads/icon-192.png">
+
+        <script>
+            window.SAFE_HTTPS_PROTOCOL = 'https:/' + '/';
+            window.NONUSER_PROFILE_IMG = window.SAFE_HTTPS_PROTOCOL + 'cdn.jsdelivr.net/gh/JacketJK/image/nonuser.png';
+            window.EMPTY_DATA_IMG = window.SAFE_HTTPS_PROTOCOL + 'raw.githubusercontent.com/JacketJK/image/main/uploads/file%20copy.png';
+        </script>
+
+        <?!= HtmlService.createHtmlOutputFromFile('Html/Styles.css').getContent() ?>
+    </head>
+    <body>
+        <section id="loginPage_Main" style="display: none;">
+            <?!= HtmlService.createHtmlOutputFromFile('Pages/001-LoginPage').getContent() ?>
+        </section>
+
+        <section id="homePage_Main" class="overflow-hidden" style="display: none;">
+            <section id="sidebar">
+                <a class="brand" role="button" onclick="changePage(2)">
+                    <div class="logo-container" style="width: 70px;">
+                        <h1>
+                            <div class="position-absolute" style="width: 62px; height: 62px; border-radius: 50%; overflow: hidden;top: 2px;margin-top: 0px;margin-left: 10px;">
+                                <div class="container__logo">
+                                    <img src="https://raw.githubusercontent.com/JacketJK/image/main/uploads/Logo_inside_sm.png" width="62" alt="logo" class="rotate-counterclockwise">
+                                    <img src="https://raw.githubusercontent.com/JacketJK/image/main/uploads/Logo_trialgle_sm.png" width="62" alt="logo" class="rotate-clockwise">
+                                </div>
+                            </div>
+                        </h1>
+                    </div>
+                    <!-- <img src="" id="logoSystem"> -->
+                    <span class="text text-uppercase" id="nameEngSystem"></span>
+                    <span class="text-smail text-nowrap" id="nameSystem"></span>
+                </a>
+                <?!= HtmlService.createHtmlOutputFromFile('Html/Sidebar').getContent() ?>
+            </section>
+
+            <section id="content">
+                <nav>
+                    <i class='fa-solid fa-xmark fa-lg' role="button" id="onsideManu"></i>
+
+                    <button type="button" class="nav-manual-btn ms-2 ms-md-3 flex-shrink-0" id="btnOpenSystemManual" onclick="openSystemManualModal()" title="เปิดคู่มือการใช้งานระบบ E-Smart Office">
+                        <i class="fa-solid fa-book-open-reader"></i>
+                        <span class="d-none d-md-inline">คู่มือการใช้งาน</span>
+                    </button>
+
+                    <form action="#" class="nav-global-search-form me-auto ms-2 position-relative" onsubmit="event.preventDefault();" style="max-width: 440px; width: 100%;">
+                        <div class="nav-search-box position-relative w-100">
+                            <div class="d-flex align-items-center rounded-pill px-3 py-1 bg-white bg-opacity-75 border shadow-sm global-search-bar" style="height: 38px; backdrop-filter: blur(8px); transition: all 0.2s ease;">
+                                <i class="fa-solid fa-magnifying-glass text-muted me-2 font-size-13"></i>
+                                <input type="search" id="globalMenuSearchInput" class="form-control border-0 bg-transparent p-0 font-size-13 shadow-none text-dark" placeholder="ค้นหาเมนูหรือฟังก์ชันการทำงาน..." autocomplete="off">
+                                <button type="button" id="clearMenuSearchBtn" class="btn btn-sm btn-link text-muted p-0 ms-2 d-none" onclick="clearGlobalMenuSearch()" title="ล้างการค้นหา">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                                <kbd class="bg-light border text-muted ms-2 px-2 py-0 rounded font-size-11 d-none d-lg-inline-block" style="line-height: 1.6; font-family: monospace;">/</kbd>
+                            </div>
+
+                            <!-- Dropdown Results Container -->
+                            <div id="globalMenuSearchResults" class="dropdown-menu shadow-lg border-0 rounded-4 w-100 mt-2 p-2 overflow-y-auto" style="display: none; max-height: 420px; position: absolute; top: 100%; left: 0; z-index: 1080;">
+                                <div class="d-flex justify-content-between align-items-center px-2 py-1 mb-1 border-bottom">
+                                    <span class="small text-muted font-size-11 fw-semibold text-uppercase" id="globalMenuSearchHeader">เมนูแนะนำ / ใช้งานบ่อย</span>
+                                    <span class="badge text-bg-light border font-size-11" id="globalMenuSearchCount">0 เมนู</span>
+                                </div>
+                                <div id="globalMenuSearchList" class="d-flex flex-column gap-1"></div>
+                            </div>
+                        </div>
+                    </form>
+                 
+                    <div class="dropdown">
+                        <a class="notification" href="#" role="button" id="notificationDropdown" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                            <i class="fa-solid fa-bell"></i>
+                            <span class="num d-none" id="countingNotify"></span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end noti-popover-menu z-index-100 border-0" aria-labelledby="notificationDropdown">
+                            <div class="noti-popover-header">
+                                <div class="d-flex align-items-center justify-content-between gap-2">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="noti-header-icon"><i class="fa-solid fa-bell"></i></span>
+                                        <h6 class="mb-0 fw-bold noti-header-title">การแจ้งเตือน</h6>
+                                        <span class="badge rounded-pill noti-unread-pill d-none" id="countingNotification"></span>
+                                    </div>
+                                    <button type="button" class="btn noti-mark-all-btn" id="markAllReadBtn" title="ทำเครื่องหมายว่าอ่านทั้งหมด">
+                                        <i class="fa-solid fa-check-double"></i>
+                                        <span>อ่านทั้งหมด</span>
+                                    </button>
+                                </div>
+                                <div class="noti-filter-tabs mt-2" role="tablist">
+                                    <button type="button" class="noti-filter-tab active" data-noti-filter="all" onclick="setNotificationFilter('all', event)">ทั้งหมด</button>
+                                    <button type="button" class="noti-filter-tab" data-noti-filter="unread" onclick="setNotificationFilter('unread', event)">ยังไม่อ่าน</button>
+                                </div>
+                            </div>
+                            <div class="dropdown-content noti-list-scroll overflow-y-auto" id="notificationDiv"></div>
+                            <div class="noti-popover-footer">
+                                <button type="button" class="btn btn-tone noti-view-all-btn w-100" id="showAllNotify">
+                                    <i class="fa-regular fa-list-check"></i>
+                                    <span>ดูคำขอทั้งหมด</span>
+                                    <i class="fa-solid fa-arrow-right-long ms-auto opacity-75"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <a class="profile dropdown">
+                        <div class="d-flex align-items-center bar-user pe-2 dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <div class="overflow-hidden rounded-circle border border-2 border-light shadow" style="width: 40px; height: 40px;">
+                                <img class="user-profile" src="https://cdn.jsdelivr.net/gh/JacketJK/image/nonuser.png" id="user-profile-Url">
+                            </div>
+                            <div class="d-flex flex-column me-2 username-box">
+                                <span class="text-name ms-2" id="user-profile-Fullname" style="font-size: 14px;">######## ######</span>
+                                <span class="text-name ms-2" id="user-profile-Postion" style="font-size: 10px;">#######</span>
+                            </div>
+                        </div>
+                        <div class="dropdown-menu rounded-4" aria-labelledby="user-profile-Url" style="width: 340px; max-height: 600px;">
+                            <div class="d-flex align-items-center justify-content-between px-3 mt-2">
+                                <h6 class="mb-0 fs-6">โปรไฟล์ผู้ใช้งาน</h6>
+                            </div>
+                            <div class="dropdown-content">
+                                <div class="d-flex align-items-center py-3 mx-3 border-bottom">
+                                    <img src="https://cdn.jsdelivr.net/gh/JacketJK/image/nonuser.png" class="rounded-circle profile-user shadow-sm object-fit-cover" style="object-position: top;" alt="" id="userProfile">
+                                    <div class="ms-3">
+                                        <h6 class="mb-2 text-nowrap" id="userText1">######## ######</h6>
+                                        <span class="mb-1 d-block text-nowrap" style="color: var(--dark);">
+                                            <i class="fa-light fa-phone-office"></i>&nbsp;<span id="userText2">###-###-####</span>
+                                        </span>
+                                        <span class="mb-1 d-block text-nowrap" style="color: var(--dark);">
+                                            <i class="fa-light fa-envelope"></i>&nbsp;<span id="userText3">######@#####.com</span>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="message-body">
+                                    <div class="py-2 px-3 d-flex align-items-center dropdown-item" onclick="changePage(3);changePageProflie(1)">
+                                        <span class="me-3 bg-secondary bg-opacity-25 rounded-4">
+                                            <i class="fa-duotone fa-solid  fa-square-user fa-2xl"></i>
+                                        </span>
+                                        <div class="w-75 d-inline-block v-middle">
+                                            <h6 class="mb-0 fw-semibold lh-base limited-text">โปรไฟล์ของฉัน</h6>
+                                            <span class="d-block text-body-secondary limited-text">ตั้งค่าบัญชีผู้ใช้</span>
+                                        </div>
+                                    </div>
+                                    <div class="py-2 px-3 d-flex align-items-center dropdown-item" data-bs-toggle="offcanvas" data-bs-target="#offcanvasSystem" aria-controls="offcanvasSystem">
+                                        <span class="me-3 bg-secondary bg-opacity-25 rounded-4">
+                                            <i class="fa-duotone fa-solid fa-gear fa-2xl"></i>
+                                        </span>
+                                        <div class="w-75 d-inline-block v-middle">
+                                            <h6 class="mb-0 fw-semibold lh-base limited-text">การตั้งค่า</h6>
+                                            <span class="d-block text-body-secondary limited-text">ตั้งค่าระบบ</span>
+                                        </div>
+                                    </div>
+                                    <div class="py-2 px-3 d-flex align-items-center dropdown-item">
+                                        <span class="me-3 bg-secondary bg-opacity-25 rounded-4">
+                                            <i class="fa-duotone fa-solid fa-sun-cloud fa-2xl" id="modeSystem"></i>
+                                        </span>
+                                        <?!= HtmlService.createHtmlOutputFromFile('DarkMode').getContent() ?>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="py-2 px-4">
+                                <button class="btn btn-outline-danger rounded-pill w-100" data-bs-target="#logoutModal" data-bs-toggle="modal"><i class="fa-solid fa-power-off"></i> ออกจากระบบ</button>
+                            </div>
+                        </div>
+                    </a>
+                </nav>
+
+                <main id="page2">
+                    <?!= HtmlService.createHtmlOutputFromFile('Pages/002-HomePage').getContent() ?>
+                </main>
+
+                <main id="page3" style="display: none;">
+                    <?!= HtmlService.createHtmlOutputFromFile('Pages/003-ProfilePage').getContent() ?>
+                </main>
+
+                <main id="page4" style="display: none;">
+                    <?!= HtmlService.createHtmlOutputFromFile('Pages/004-RequestPage').getContent() ?>
+                </main>
+
+                <main id="page5" style="display: none;">
+                    <?!= HtmlService.createHtmlOutputFromFile('Pages/005-DashboradPage').getContent() ?>
+                </main>
+
+                <main id="page6" style="display: none;">
+                    <?!= HtmlService.createHtmlOutputFromFile('Pages/006-EmployeePage').getContent() ?>
+                </main>
+
+                <main id="page7" style="display: none;">
+                    <?!= HtmlService.createHtmlOutputFromFile('Pages/007-ApprovePage').getContent() ?>
+                </main>
+
+                <main id="page8" style="display: none;">
+                    <?!= HtmlService.createHtmlOutputFromFile('Pages/008-SalaryPage').getContent() ?>
+                </main>
+
+                <main id="page9" style="display: none;">
+                    <?!= HtmlService.createHtmlOutputFromFile('Pages/009-ReportPage').getContent() ?>
+                </main>
+
+                <main id="page10" style="display: none;">
+                    <?!= HtmlService.createHtmlOutputFromFile('Pages/010-NoticePage').getContent() ?>
+                </main>
+
+                <main id="page11" style="display: none;">
+                    <?!= HtmlService.createHtmlOutputFromFile('Pages/011-EvaluatePage').getContent() ?>
+                </main>
+
+                <main id="page12" style="display: none;">
+                    <?!= HtmlService.createHtmlOutputFromFile('Pages/012-WelfarePage').getContent() ?>
+                </main>
+
+                <main id="page13" style="display: none;">
+                    <?!= HtmlService.createHtmlOutputFromFile('Pages/013-ProjectPage').getContent() ?>
+                </main>
+
+                <main id="page14" style="display: none;">
+                    <?!= HtmlService.createHtmlOutputFromFile('Pages/014-WorkloadPage').getContent() ?>
+                </main>
+
+                <main id="page15" style="display: none;">
+                    <?!= HtmlService.createHtmlOutputFromFile('Pages/015-ReserveroomPage').getContent() ?>
+                </main>
+
+                <main id="page16" style="display: none;">
+                    <?!= HtmlService.createHtmlOutputFromFile('Pages/016-ReservecarPage').getContent() ?>
+                </main>
+
+                <main id="page17" style="display: none;">
+                    <?!= HtmlService.createHtmlOutputFromFile('Pages/017-LetterPage').getContent() ?>
+                </main>
+
+                <main id="page18" style="display: none;">
+                    <?!= HtmlService.createHtmlOutputFromFile('Pages/018-FormdocPage').getContent() ?>
+                </main>
+
+                <main id="page19" style="display: none;">
+                    <?!= HtmlService.createHtmlOutputFromFile('Pages/019-SettingPage').getContent() ?>
+                </main>
+
+                <main id="page20" style="display: none;">
+                    <?!= HtmlService.createHtmlOutputFromFile('Pages/020-ActivityPage').getContent() ?>
+                </main>
+
+                <main id="page21" style="display: none;">
+                    <?!= HtmlService.createHtmlOutputFromFile('Pages/021-SupsettingPage').getContent() ?>
+                </main>
+
+                <main id="page22" style="display: none;">
+                    <?!= HtmlService.createHtmlOutputFromFile('Pages/022-UsersPage').getContent() ?>
+                </main>
+
+                <main id="page23" style="display: none;">
+                    <?!= HtmlService.createHtmlOutputFromFile('Pages/023-AddUsersPage').getContent() ?>
+                </main>
+
+                <main id="page24" style="display: none;">
+                    <?!= HtmlService.createHtmlOutputFromFile('Pages/024-ContractPage').getContent() ?>
+                </main>
+    
+            </section>
+
+            <!-- Mobile Sidebar Backdrop Overlay -->
+            <div id="sidebarMobileOverlay" class="sidebar-mobile-overlay" onclick="toggleMobileSidebar(false)"></div>
+
+            <!-- iOS Dynamic Island Backdrop -->
+            <div id="dynamicIslandBackdrop" class="dynamic-island-backdrop" onclick="toggleDynamicIsland(false)"></div>
+
+            <!-- iOS Dynamic Island Floating Capsule Navigation -->
+            <nav id="iosDynamicIsland" class="ios-dynamic-island" aria-label="Dynamic Island Navigation">
+                <!-- Compact Pill Bar (4 customizable slots around center orb) -->
+                <div class="island-compact-bar" id="islandCompactBar">
+                    <button type="button" class="island-tab-btn active" data-key="home" data-page="2" onclick="handleIslandAction('home')" title="หน้าแรก">
+                        <div class="island-icon-wrap">
+                            <i class="fa-solid fa-house"></i>
+                        </div>
+                        <span class="island-label">หน้าแรก</span>
+                    </button>
+
+                    <button type="button" class="island-tab-btn" data-key="request" data-page="4" onclick="handleIslandAction('request')" title="คำขอ">
+                        <div class="island-icon-wrap">
+                            <i class="fa-solid fa-file-pen"></i>
+                        </div>
+                        <span class="island-label">คำขอ</span>
+                    </button>
+
+                    <!-- Center Glowing Island Hub Action -->
+                    <button type="button" class="island-hub-trigger" onclick="toggleDynamicIsland()" title="เปิดเมนูระบบ Dynamic Island">
+                        <div class="island-hub-orb">
+                            <i class="fa-solid fa-grid-2"></i>
+                        </div>
+                    </button>
+
+                    <button type="button" class="island-tab-btn" data-key="notifications" onclick="handleIslandAction('notifications')" title="การแจ้งเตือน">
+                        <div class="island-icon-wrap position-relative">
+                            <i class="fa-solid fa-bell"></i>
+                            <span class="island-noti-badge d-none" id="islandNotiBadgeDot"></span>
+                        </div>
+                        <span class="island-label">แจ้งเตือน</span>
+                    </button>
+
+                    <button type="button" class="island-tab-btn" data-key="menu" onclick="handleIslandAction('menu')" title="เมนูทั้งหมด">
+                        <div class="island-icon-wrap">
+                            <i class="fa-solid fa-compass"></i>
+                        </div>
+                        <span class="island-label">เมนู</span>
+                    </button>
+                </div>
+
+                <!-- Expanded Dynamic Island Sheet -->
+                <div class="island-expanded-content">
+                    <!-- Island Header & Drag Notch -->
+                    <div class="island-header">
+                        <div class="island-drag-handle" onclick="toggleDynamicIsland(false)"></div>
+                        <div class="d-flex justify-content-between align-items-center w-100 mt-2 px-1">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="island-status-dot"></span>
+                                <span class="island-system-time font-size-12 fw-medium" id="islandClockText">--:-- น.</span>
+                                <span class="badge rounded-pill bg-white bg-opacity-10 text-white font-size-10 px-2 py-0 border border-white border-opacity-10">E-SMART</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-1">
+                                <button type="button" class="btn btn-sm text-white font-size-11 px-2 py-1 rounded-pill bg-white bg-opacity-10 border-0" onclick="openCustomizeIslandModal()" title="ตั้งค่าเมนูลัด">
+                                    <i class="fa-solid fa-sliders me-1"></i> ตั้งค่าเมนู
+                                </button>
+                                <button type="button" class="island-close-btn" onclick="toggleDynamicIsland(false)" title="ปิด">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Attendance Widget inside Island -->
+                    <div class="island-quick-widget mt-2">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center gap-2 overflow-hidden">
+                                <div class="island-avatar-box">
+                                    <img src="https://cdn.jsdelivr.net/gh/JacketJK/image/nonuser.png" class="island-user-img" id="islandUserAvatar" alt="User">
+                                </div>
+                                <div class="d-flex flex-column text-truncate">
+                                    <span class="island-user-name font-size-13 fw-semibold text-white text-truncate" id="islandUserName">ผู้ใช้งานระบบ</span>
+                                    <span class="font-size-11 text-white text-opacity-50 text-truncate" id="islandUserPosition">พนักงาน</span>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-sm island-action-btn" onclick="handleIslandQuickCheckIn()" title="ลงเวลาทำงาน">
+                                <i class="fa-solid fa-qrcode me-1"></i> ลงเวลา QR
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Customizable App Icon Grid -->
+                    <div class="island-grid-scrollable mt-3">
+                        <div class="island-app-grid" id="islandAppGrid">
+                            <!-- Populated dynamically from user config -->
+                        </div>
+                    </div>
+
+                    <!-- Island Quick Settings Footer -->
+                    <div class="island-footer mt-3 pt-2 border-top border-white border-opacity-10 d-flex justify-content-between align-items-center">
+                        <button type="button" class="btn btn-sm text-white text-opacity-75 font-size-12 px-2 py-1 rounded-pill bg-white bg-opacity-10" onclick="handleIslandAction('profile')">
+                            <i class="fa-solid fa-user-gear me-1"></i> โปรไฟล์
+                        </button>
+                        <button type="button" class="btn btn-sm text-white text-opacity-75 font-size-12 px-2 py-1 rounded-pill bg-white bg-opacity-10" onclick="openCustomizeIslandModal()">
+                            <i class="fa-solid fa-wand-magic-sparkles me-1"></i> ปรับแต่งแถบ
+                        </button>
+                        <button type="button" class="btn btn-sm text-danger font-size-12 px-2 py-1 rounded-pill bg-danger bg-opacity-10" data-bs-toggle="modal" data-bs-target="#logoutModal" onclick="toggleDynamicIsland(false)">
+                            <i class="fa-solid fa-power-off me-1"></i> ออกจากระบบ
+                        </button>
+                    </div>
+                </div>
+            </nav>
+        </section>
+
+        <?!= HtmlService.createHtmlOutputFromFile('Modals').getContent() ?>
+        <?!= HtmlService.createHtmlOutputFromFile('Script/ChangePage.js').getContent() ?>
+        <?!= HtmlService.createHtmlOutputFromFile('Html/JavaScript.js').getContent() ?>
+        <?!= HtmlService.createHtmlOutputFromFile('Script/SaveData.js').getContent() ?>
+        <?!= HtmlService.createHtmlOutputFromFile('Script/TableData.js').getContent() ?>
+        <?!= HtmlService.createHtmlOutputFromFile('Script/Evaluate.js').getContent() ?>
+        <?!= HtmlService.createHtmlOutputFromFile('Script/Letter.js').getContent() ?>
+        <?!= HtmlService.createHtmlOutputFromFile('Script/Contract.js').getContent() ?>
+        <?!= HtmlService.createHtmlOutputFromFile('Script/Home.js').getContent() ?>
+        <?!= HtmlService.createHtmlOutputFromFile('Script/AllSystems.js').getContent() ?>
+
+    </body>
+</html>

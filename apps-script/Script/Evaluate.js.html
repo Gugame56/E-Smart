@@ -1,0 +1,990 @@
+<script>
+/**
+ * Frontend logic for Employee Evaluation (Evaluate Employee)
+ */
+
+const evalCache = {
+    assignedToMe: [],
+    evaluatedForMe: [],
+    activeTab: 'assigned',
+    currentAssignment: null,
+    currentForm: null,
+    plannedPairings: [],
+    allTemplates: [],
+    allRounds: []
+};
+
+// ==============================================================
+// 1. INITIALIZATION & ROUTING
+// ==============================================================
+
+const initEvaluatePage = (pageNumber) => {
+    switch (pageNumber) {
+        case 1:
+            loadAnswerAssessmentTable();
+            loadEvaluateFilters();
+            break;
+        case 2:
+            loadEvaluateRoundForm();
+            loadExistingRounds();
+            break;
+        case 3:
+            loadExistingTemplates();
+            recalculateTotalQuizPoints();
+            break;
+        case 4:
+            loadAnnualEvaluationReport();
+            break;
+        case 5:
+            load360EvaluationReport();
+            break;
+        case 6:
+            loadProbationData();
+            break;
+    }
+};
+
+// ==============================================================
+// 2. PAGE 1: ตอบแบบการประเมิน
+// ==============================================================
+
+const switchEvalTab = (tab) => {
+    evalCache.activeTab = tab;
+    $('#tab-assigned-me').toggleClass('active', tab === 'assigned');
+    $('#tab-my-result').toggleClass('active', tab === 'myresult');
+    renderAnswerAssessmentTable();
+};
+
+const loadAnswerAssessmentTable = () => {
+    const UUID = localStorage.getItem('UUID');
+    if (!UUID) return;
+
+    loaderShow(1, 'กำลังโหลดรายการประเมิน...');
+    google.script.run
+        .withSuccessHandler((res) => {
+            loaderShow(0);
+            evalCache.assignedToMe = res.assignedToMe || [];
+            evalCache.evaluatedForMe = res.evaluatedForMe || [];
+
+            const pendingAssigned = evalCache.assignedToMe.filter(x => x.status === 'รอดำเนินการ').length;
+            $('#badgeAssignedCount').text(pendingAssigned);
+            $('#badgeMyResultCount').text(evalCache.evaluatedForMe.length);
+
+            renderAnswerAssessmentTable();
+        })
+        .withFailureHandler((err) => {
+            loaderShow(0);
+            console.error('Error loading evaluations:', err);
+            toastAlert(0, 'ไม่สามารถโหลดข้อมูลการประเมินได้');
+        })
+        .getEvaluationsForUser(UUID);
+};
+
+const renderAnswerAssessmentTable = () => {
+    const rawData = evalCache.activeTab === 'assigned' ? evalCache.assignedToMe : evalCache.evaluatedForMe;
+
+    const roundFilter = $('#filterAssessment1').val();
+    const formFilter = $('#filterAssessment2').val();
+    const statusFilter = $('#filterAssessment5').val();
+
+    const filtered = rawData.filter(item => {
+        if (roundFilter && item.roundName !== roundFilter) return false;
+        if (formFilter && item.formTitle !== formFilter) return false;
+        if (statusFilter && item.status !== statusFilter) return false;
+        return true;
+    });
+
+    const formattedData = filtered.map(item => {
+        const isDone = item.status === 'ประเมินแล้ว';
+        const statusBadge = isDone
+            ? `<span class="badge text-bg-success px-3 py-1 rounded-pill"><i class="fa-solid fa-check me-1"></i>ประเมินแล้ว</span>`
+            : `<span class="badge text-bg-warning px-3 py-1 rounded-pill"><i class="fa-solid fa-clock me-1"></i>รอดำเนินการ</span>`;
+
+        const targetPerson = evalCache.activeTab === 'assigned'
+            ? `<span class="fw-bold text-dark">${item.evaluateeName || '-'}</span> <small class="text-muted d-block">(ผู้ถูกประเมิน)</small>`
+            : `<span class="fw-bold text-dark">${item.evaluatorName || '-'}</span> <small class="text-muted d-block">(ผู้ประเมิน)</small>`;
+
+        const scoreDisplay = isDone
+            ? `<span class="fw-bold text-success">${item.totalScore || 0}/${item.maxScore || 100}</span> <span class="badge text-bg-light border ms-1">${item.grade || '-'}</span>`
+            : `<span class="text-muted">-</span>`;
+
+        let actionBtn = '';
+        if (evalCache.activeTab === 'assigned') {
+            if (!isDone) {
+                actionBtn = `<button class="btn btn-sm btn-primary rounded-pill px-3" onclick="openDoEvaluationModal('${item.assignmentId}', false)">
+                    <i class="fa-solid fa-pen-to-square me-1"></i>ทำแบบประเมิน
+                </button>`;
+            } else {
+                actionBtn = `<button class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="openDoEvaluationModal('${item.assignmentId}', true)">
+                    <i class="fa-solid fa-eye me-1"></i>ดูผล
+                </button>`;
+            }
+        } else {
+            actionBtn = isDone
+                ? `<button class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="openDoEvaluationModal('${item.assignmentId}', true)">
+                    <i class="fa-solid fa-award me-1"></i>ดูผลประเมิน
+                </button>`
+                : `<span class="text-muted small">รอผล</span>`;
+        }
+
+        return {
+            roundName: item.roundName,
+            formTitle: item.formTitle,
+            targetPerson: targetPerson,
+            dueDate: item.dueDate || '-',
+            score: scoreDisplay,
+            statusBadge: statusBadge,
+            action: actionBtn
+        };
+    });
+
+    $('#table_AnswerAssessment').bootstrapTable('load', formattedData);
+};
+
+const loadEvaluateFilters = () => {
+    google.script.run
+        .withSuccessHandler((rounds) => {
+            const selectRound = $('#filterAssessment1');
+            selectRound.empty().append('<option value="">รอบการประเมินทั้งหมด</option>');
+            rounds.forEach(r => {
+                selectRound.append(`<option value="${r.name}">${r.name}</option>`);
+            });
+        })
+        .getEvaluateRounds();
+
+    google.script.run
+        .withSuccessHandler((forms) => {
+            const selectForm = $('#filterAssessment2');
+            selectForm.empty().append('<option value="">แบบประเมินทั้งหมด</option>');
+            forms.forEach(f => {
+                selectForm.append(`<option value="${f.title}">${f.title}</option>`);
+            });
+        })
+        .getEvaluateForms();
+
+    $('#filterAssessment1, #filterAssessment2, #filterAssessment5').off('change').on('change', () => {
+        renderAnswerAssessmentTable();
+    });
+};
+
+// ==============================================================
+// 3. DO EVALUATION MODAL (ทำแบบประเมิน / ดูผลประเมิน)
+// ==============================================================
+
+const openDoEvaluationModal = (assignmentId, isViewOnly = false) => {
+    loaderShow(1, 'กำลังเปิดแบบประเมิน...');
+
+    google.script.run
+        .withSuccessHandler((res) => {
+            loaderShow(0);
+            if (!res.status) {
+                toastAlert(0, res.msg || 'ไม่สามารถเปิดแบบประเมินได้');
+                return;
+            }
+
+            evalCache.currentAssignment = res.assignment;
+            evalCache.currentForm = res.form;
+
+            const a = res.assignment;
+            const f = res.form;
+
+            $('#modalEvalFormTitle').text(f ? f.title : a.formTitle);
+            $('#modalEvalRoundName').text('รอบ: ' + a.roundName);
+            $('#modalEvalEvaluator').text(a.evaluatorName);
+            $('#modalEvalEvaluatee').text(a.evaluateeName);
+            $('#modalEvalDueDate').text(a.dueDate || '-');
+
+            const isDone = a.status === 'ประเมินแล้ว';
+            $('#modalEvalStatusBadge').html(isDone
+                ? '<span class="badge text-bg-success">ประเมินแล้ว</span>'
+                : '<span class="badge text-bg-warning">รอดำเนินการ</span>'
+            );
+
+            $('#modalEvalMaxScoreDisplay').text(a.maxScore || (f ? f.maxScore : 100));
+            $('#modalEvalComments').val(a.comments || '').prop('disabled', isViewOnly);
+
+            if (isViewOnly) {
+                $('#btnSubmitEvaluation').hide();
+            } else {
+                $('#btnSubmitEvaluation').show();
+            }
+
+            // Render Questions
+            renderModalQuestions(f ? f.questions : [], a.answers || {}, isViewOnly);
+
+            // Compute current score
+            calculateModalScore();
+
+            $('#doEvaluationModal').modal('show');
+        })
+        .withFailureHandler((err) => {
+            loaderShow(0);
+            toastAlert(0, 'เกิดข้อผิดพลาดในการโหลดแบบประเมิน');
+        })
+        .getEvaluationDetail(assignmentId);
+};
+
+const renderModalQuestions = (questions, savedAnswers = {}, isViewOnly = false) => {
+    const container = $('#modalEvalQuestionsContainer');
+    container.empty();
+
+    if (!questions || questions.length === 0) {
+        container.html('<div class="alert alert-warning">ไม่พบข้อคำถามในแบบประเมินนี้</div>');
+        return;
+    }
+
+    questions.forEach((q, idx) => {
+        const qIndex = idx + 1;
+        const saved = savedAnswers[`q_${idx}`] || {};
+        const qCard = $(`
+            <div class="card rounded-4 border p-3 bg-white" data-qindex="${idx}" data-qmax="${q.point || 0}">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h6 class="fw-bold mb-0">
+                        <span class="badge bg-primary me-2">ข้อที่ ${qIndex}</span>
+                        ${q.title || 'คำถามข้อที่ ' + qIndex}
+                    </h6>
+                    <span class="badge text-bg-light border text-secondary">${q.point || 0} คะแนน</span>
+                </div>
+                <div class="question-body mt-2"></div>
+            </div>
+        `);
+
+        const body = qCard.find('.question-body');
+
+        if (q.type === 'multiple-choice' || !q.type || q.type.includes('หลายตัวเลือก')) {
+            const choices = q.choices || [];
+            choices.forEach((c, cIdx) => {
+                const isChecked = saved.choiceIndex === cIdx;
+                const radioId = `q_${idx}_choice_${cIdx}`;
+                const disabledAttr = isViewOnly ? 'disabled' : '';
+                body.append(`
+                    <div class="form-check p-2 rounded-3 border mb-2 choice-card ${isChecked ? 'bg-primary-subtle border-primary' : ''}">
+                        <input class="form-check-input eval-choice-input" type="radio" name="q_${idx}" id="${radioId}" value="${cIdx}" data-point="${c.point || 0}" ${isChecked ? 'checked' : ''} ${disabledAttr}>
+                        <label class="form-check-label w-100 d-flex justify-content-between align-items-center cursor-pointer" for="${radioId}">
+                            <div>
+                                <span class="fw-medium">${c.text || 'ตัวเลือก ' + (cIdx + 1)}</span>
+                                ${c.desc ? `<small class="text-muted d-block">${c.desc}</small>` : ''}
+                            </div>
+                            <span class="badge text-bg-secondary rounded-pill">${c.point || 0} คะแนน</span>
+                        </label>
+                    </div>
+                `);
+            });
+        } else if (q.type.includes('หลายคำตอบ') || q.type === 'multiple-answer') {
+            const choices = q.choices || [];
+            const selectedIndices = Array.isArray(saved.choiceIndices) ? saved.choiceIndices : [];
+            choices.forEach((c, cIdx) => {
+                const isChecked = selectedIndices.includes(cIdx);
+                const checkId = `q_${idx}_check_${cIdx}`;
+                const disabledAttr = isViewOnly ? 'disabled' : '';
+                body.append(`
+                    <div class="form-check p-2 rounded-3 border mb-2 choice-card ${isChecked ? 'bg-primary-subtle border-primary' : ''}">
+                        <input class="form-check-input eval-choice-input" type="checkbox" name="q_${idx}" id="${checkId}" value="${cIdx}" data-point="${c.point || 0}" ${isChecked ? 'checked' : ''} ${disabledAttr}>
+                        <label class="form-check-label w-100 d-flex justify-content-between align-items-center cursor-pointer" for="${checkId}">
+                            <div>
+                                <span class="fw-medium">${c.text || 'ตัวเลือก ' + (cIdx + 1)}</span>
+                                ${c.desc ? `<small class="text-muted d-block">${c.desc}</small>` : ''}
+                            </div>
+                            <span class="badge text-bg-secondary rounded-pill">${c.point || 0} คะแนน</span>
+                        </label>
+                    </div>
+                `);
+            });
+        } else if (q.type.includes('ย่อหน้า') || q.type === 'paragraph') {
+            const val = saved.textAnswer || '';
+            const disabledAttr = isViewOnly ? 'disabled' : '';
+            body.append(`
+                <textarea class="form-control rounded-3 eval-text-input" rows="3" placeholder="พิมพ์คำตอบ..." ${disabledAttr}>${val}</textarea>
+            `);
+        } else {
+            const val = saved.textAnswer || '';
+            const disabledAttr = isViewOnly ? 'disabled' : '';
+            body.append(`
+                <input type="text" class="form-control rounded-3 eval-text-input" placeholder="พิมพ์คำตอบสั้นๆ..." value="${val}" ${disabledAttr}>
+            `);
+        }
+
+        container.append(qCard);
+    });
+
+    // Add change listener to choices to update score live
+    container.find('.eval-choice-input').on('change', function () {
+        const card = $(this).closest('.card');
+        card.find('.choice-card').removeClass('bg-primary-subtle border-primary');
+        card.find('.eval-choice-input:checked').closest('.choice-card').addClass('bg-primary-subtle border-primary');
+        calculateModalScore();
+    });
+};
+
+const calculateModalScore = () => {
+    let total = 0;
+    $('#modalEvalQuestionsContainer .card').each(function () {
+        const checked = $(this).find('.eval-choice-input:checked');
+        checked.each(function () {
+            total += Number($(this).data('point')) || 0;
+        });
+    });
+    $('#modalEvalScoreDisplay').text(total);
+    return total;
+};
+
+const submitEvaluationAnswer = () => {
+    if (!evalCache.currentAssignment) return;
+
+    const totalScore = calculateModalScore();
+    const maxScore = Number(evalCache.currentAssignment.maxScore) || 100;
+    const comments = $('#modalEvalComments').val().trim();
+    const UUID = localStorage.getItem('UUID');
+
+    // Collect answers
+    const answers = {};
+    $('#modalEvalQuestionsContainer .card').each(function () {
+        const qIdx = $(this).data('qindex');
+        const radios = $(this).find('input[type="radio"]:checked');
+        const checks = $(this).find('input[type="checkbox"]:checked');
+        const textInputs = $(this).find('.eval-text-input');
+
+        if (radios.length > 0) {
+            answers[`q_${qIdx}`] = {
+                type: 'multiple-choice',
+                choiceIndex: Number(radios.val()),
+                point: Number(radios.data('point')) || 0
+            };
+        } else if (checks.length > 0) {
+            const indices = [];
+            let checkPoints = 0;
+            checks.each(function () {
+                indices.push(Number($(this).val()));
+                checkPoints += Number($(this).data('point')) || 0;
+            });
+            answers[`q_${qIdx}`] = {
+                type: 'multiple-answer',
+                choiceIndices: indices,
+                point: checkPoints
+            };
+        } else if (textInputs.length > 0) {
+            answers[`q_${qIdx}`] = {
+                type: 'text',
+                textAnswer: textInputs.val()
+            };
+        }
+    });
+
+    const payload = {
+        assignmentId: evalCache.currentAssignment.assignmentId,
+        totalScore: totalScore,
+        maxScore: maxScore,
+        answers: answers,
+        comments: comments
+    };
+
+    loaderShow(1, 'กำลังบันทึกผลการประเมิน...');
+    google.script.run
+        .withSuccessHandler((res) => {
+            loaderShow(0);
+            if (res.status) {
+                toastAlert(1, 'บันทึกการประเมินสำเร็จ (คะแนน ' + totalScore + '/' + maxScore + ')');
+                $('#doEvaluationModal').modal('hide');
+                loadAnswerAssessmentTable();
+            } else {
+                toastAlert(0, res.msg || 'เกิดข้อผิดพลาดในการบันทึก');
+            }
+        })
+        .withFailureHandler((err) => {
+            loaderShow(0);
+            toastAlert(0, 'เกิดข้อผิดพลาด: ' + err.message);
+        })
+        .submitEvaluation(payload, UUID);
+};
+
+// ==============================================================
+// 4. PAGE 2: เพิ่มรอบการประเมิน
+// ==============================================================
+
+const loadEvaluateRoundForm = () => {
+    // Populate Form Template Dropdown
+    google.script.run
+        .withSuccessHandler((forms) => {
+            evalCache.allTemplates = forms || [];
+            const select = $('#roundAssessmentAdd2');
+            select.empty().append('<option value="">-- เลือกแบบการประเมิน --</option>');
+            forms.forEach(f => {
+                select.append(`<option value="${f.id}" data-maxscore="${f.maxScore}" data-title="${f.title}">${f.title} (${f.maxScore} คะแนน)</option>`);
+            });
+        })
+        .getEvaluateForms();
+
+    // Setup flatpickr for due date
+    if (typeof flatpickr !== 'undefined') {
+        flatpickr('#roundAssessmentAdd3', {
+            dateFormat: 'd/m/Y',
+            minDate: 'today',
+            locale: 'th'
+        });
+    }
+
+    // Toggle self evaluation checkbox
+    $('#roundAssessmentAdd4').off('change').on('change', function () {
+        if ($(this).is(':checked')) {
+            $('#evaluatorContainer').slideUp();
+        } else {
+            $('#evaluatorContainer').slideDown();
+        }
+    });
+
+    // Populate Users for Tree Multiselect
+    if (typeof getDataCheckboxUser === 'function') {
+        getDataCheckboxUser();
+    }
+
+    // Add pairing button
+    $('#btnAddRoundPairing').off('click').on('click', () => {
+        addPlannedPairings();
+    });
+
+    // Submit Round button
+    $('#roundAssessmentAddBtn').off('click').on('click', () => {
+        saveEvaluationRound();
+    });
+
+    // Reset button
+    $('#roundAssessmentResetBtn').off('click').on('click', () => {
+        evalCache.plannedPairings = [];
+        renderPlannedPairingsTable();
+    });
+};
+
+const addPlannedPairings = () => {
+    const roundName = $('#roundAssessmentAdd1').val().trim();
+    const formId = $('#roundAssessmentAdd2').val();
+    const formTitle = $('#roundAssessmentAdd2 option:selected').data('title') || '';
+    const dueDate = $('#roundAssessmentAdd3').val().trim();
+    const isSelfEval = $('#roundAssessmentAdd4').is(':checked');
+
+    if (!roundName) {
+        toastAlert(0, 'กรุณาระบุชื่อรอบแบบประเมิน');
+        $('#roundAssessmentAdd1').focus();
+        return;
+    }
+    if (!formId) {
+        toastAlert(0, 'กรุณาเลือกแบบประเมิน');
+        $('#roundAssessmentAdd2').focus();
+        return;
+    }
+    if (!dueDate) {
+        toastAlert(0, 'กรุณาระบุกำหนดส่งคำตอบ');
+        $('#roundAssessmentAdd3').focus();
+        return;
+    }
+
+    const evaluateeVals = $('#roundAssessmentAdd5').val() || [];
+    if (evaluateeVals.length === 0) {
+        toastAlert(0, 'กรุณาเลือกผู้ถูกประเมินอย่างน้อย 1 คน');
+        return;
+    }
+
+    let evaluatorVals = [];
+    if (!isSelfEval) {
+        evaluatorVals = $('#roundAssessmentAdd6').val() || [];
+        if (evaluatorVals.length === 0) {
+            toastAlert(0, 'กรุณาเลือกผู้ประเมินอย่างน้อย 1 คน (หรือเลือกประเมินตนเอง)');
+            return;
+        }
+    }
+
+    // Generate pairings
+    evaluateeVals.forEach(eVal => {
+        const eUUID = eVal.split(',')[0].trim();
+        const eText = $(`#roundAssessmentAdd5 option[value="${eVal}"]`).text() || eUUID;
+
+        if (isSelfEval) {
+            // Self-evaluation: evaluator is evaluatee
+            evalCache.plannedPairings.push({
+                evaluatorUUID: eUUID,
+                evaluatorName: eText + ' (ประเมินตนเอง)',
+                evaluateeUUID: eUUID,
+                evaluateeName: eText,
+                formId: formId,
+                formTitle: formTitle,
+                dueDate: dueDate
+            });
+        } else {
+            evaluatorVals.forEach(mVal => {
+                const mUUID = mVal.split(',')[0].trim();
+                const mText = $(`#roundAssessmentAdd6 option[value="${mVal}"]`).text() || mUUID;
+                evalCache.plannedPairings.push({
+                    evaluatorUUID: mUUID,
+                    evaluatorName: mText,
+                    evaluateeUUID: eUUID,
+                    evaluateeName: eText,
+                    formId: formId,
+                    formTitle: formTitle,
+                    dueDate: dueDate
+                });
+            });
+        }
+    });
+
+    toastAlert(1, `เพิ่มรายการเรียบร้อย (รวม ${evalCache.plannedPairings.length} รายการ)`);
+    renderPlannedPairingsTable();
+};
+
+const renderPlannedPairingsTable = () => {
+    $('#countPlannedPairings').text(evalCache.plannedPairings.length);
+    const rows = evalCache.plannedPairings.map((p, idx) => ({
+        evaluator: p.evaluatorName,
+        evaluatee: p.evaluateeName,
+        formTitle: p.formTitle,
+        dueDate: p.dueDate,
+        action: `<button type="button" class="btn btn-sm btn-outline-danger rounded-circle" onclick="removePlannedPairing(${idx})">
+            <i class="fa-solid fa-trash"></i>
+        </button>`
+    }));
+    $('#table_roundAssessmentAdd').bootstrapTable('load', rows);
+};
+
+const removePlannedPairing = (index) => {
+    evalCache.plannedPairings.splice(index, 1);
+    renderPlannedPairingsTable();
+};
+
+const saveEvaluationRound = () => {
+    const roundName = $('#roundAssessmentAdd1').val().trim();
+    const formId = $('#roundAssessmentAdd2').val();
+    const formTitle = $('#roundAssessmentAdd2 option:selected').data('title') || '';
+    const dueDate = $('#roundAssessmentAdd3').val().trim();
+    const isSelfEval = $('#roundAssessmentAdd4').is(':checked');
+    const UUID = localStorage.getItem('UUID');
+
+    if (!roundName || !formId || !dueDate) {
+        toastAlert(0, 'กรุณากรอกข้อมูลรอบแบบประเมินให้ครบถ้วน');
+        return;
+    }
+
+    if (evalCache.plannedPairings.length === 0) {
+        toastAlert(0, 'ยังไม่มีรายการจับคู่ผู้ประเมินและผู้ถูกประเมิน กรุณากดปุ่ม "เพิ่มรายชื่อลงในรอบประเมิน"');
+        return;
+    }
+
+    const payload = {
+        roundName: roundName,
+        formId: formId,
+        formTitle: formTitle,
+        dueDate: dueDate,
+        isSelfEval: isSelfEval,
+        pairings: evalCache.plannedPairings
+    };
+
+    loaderShow(1, 'กำลังบันทึกรอบการประเมิน...');
+    google.script.run
+        .withSuccessHandler((res) => {
+            loaderShow(0);
+            if (res.status) {
+                toastAlert(1, res.msg || 'บันทึกรอบการประเมินสำเร็จ');
+                evalCache.plannedPairings = [];
+                renderPlannedPairingsTable();
+                $('#formAddEvaluationRound')[0].reset();
+                loadExistingRounds();
+            } else {
+                toastAlert(0, res.msg || 'เกิดข้อผิดพลาดในการบันทึก');
+            }
+        })
+        .withFailureHandler((err) => {
+            loaderShow(0);
+            toastAlert(0, 'เกิดข้อผิดพลาด: ' + err.message);
+        })
+        .saveEvaluateRound(payload, UUID);
+};
+
+const loadExistingRounds = () => {
+    google.script.run
+        .withSuccessHandler((rounds) => {
+            evalCache.allRounds = rounds || [];
+            const rows = rounds.map(r => ({
+                name: `<span class="fw-bold">${r.name}</span>`,
+                formTitle: r.formTitle,
+                dueDate: r.dueDate,
+                progress: `<span class="badge ${r.countDone === r.countTotal && r.countTotal > 0 ? 'text-bg-success' : 'text-bg-primary'} rounded-pill">${r.countDone}/${r.countTotal} เสร็จสิ้น</span>`,
+                createdAt: r.createdAt
+            }));
+            $('#table_existingRounds').bootstrapTable('load', rows);
+        })
+        .getEvaluateRounds();
+};
+
+// ==============================================================
+// 5. PAGE 3: เพิ่มแบบการประเมิน
+// ==============================================================
+
+const recalculateTotalQuizPoints = () => {
+    let sum = 0;
+    $('#question-wrapper .question-container').each(function () {
+        const pt = Number($(this).find('.score-input').val()) || 0;
+        sum += pt;
+    });
+    $('#totalCalculatedPoints').text(sum);
+    $('#quizAssessmentAdd2').val(sum > 0 ? sum : 100);
+};
+
+$(document).on('input', '.score-input, .point-input', function () {
+    recalculateTotalQuizPoints();
+});
+
+$('#btnSaveQuizAssessment').off('click').on('click', function () {
+    saveEvaluationTemplate();
+});
+
+const saveEvaluationTemplate = () => {
+    const title = $('#quizAssessmentAdd1').val().trim();
+    const maxScore = Number($('#quizAssessmentAdd2').val()) || 100;
+    const description = $('#quizAssessmentAdd3').val().trim();
+    const UUID = localStorage.getItem('UUID');
+
+    if (!title) {
+        toastAlert(0, 'กรุณาระบุชื่อแบบประเมิน');
+        $('#quizAssessmentAdd1').focus();
+        return;
+    }
+
+    // Collect questions
+    const questions = [];
+    $('#question-wrapper .question-container').each(function (idx) {
+        const qTitle = $(this).find('.question-title').val().trim() || `ข้อที่ ${idx + 1}`;
+        const qPoint = Number($(this).find('.score-input').val()) || 0;
+        const activeTypeBtn = $(this).find('.type-btn.active').text().trim();
+
+        let qType = 'multiple-choice';
+        if (activeTypeBtn.includes('หลายคำตอบ')) qType = 'multiple-answer';
+        else if (activeTypeBtn.includes('สั้น')) qType = 'short';
+        else if (activeTypeBtn.includes('ย่อหน้า')) qType = 'paragraph';
+
+        const choices = [];
+        $(this).find('.choice').each(function () {
+            const cText = $(this).find('.choice-input').val() || '';
+            const cDesc = $(this).find('.desc-input').val() || '';
+            const cPoint = Number($(this).find('.point-input').val()) || 0;
+            if (cText.trim()) {
+                choices.push({ text: cText, desc: cDesc, point: cPoint });
+            }
+        });
+
+        questions.push({
+            title: qTitle,
+            point: qPoint,
+            type: qType,
+            choices: choices
+        });
+    });
+
+    if (questions.length === 0) {
+        toastAlert(0, 'กรุณาเพิ่มข้อคำถามอย่างน้อย 1 ข้อ');
+        return;
+    }
+
+    const payload = {
+        title: title,
+        maxScore: maxScore,
+        description: description,
+        questions: questions
+    };
+
+    loaderShow(1, 'กำลังบันทึกแบบการประเมิน...');
+    google.script.run
+        .withSuccessHandler((res) => {
+            loaderShow(0);
+            if (res.status) {
+                toastAlert(1, 'บันทึกแบบการประเมินสำเร็จ');
+                $('#formAddEvaluationQuiz')[0].reset();
+                loadExistingTemplates();
+            } else {
+                toastAlert(0, res.msg || 'เกิดข้อผิดพลาดในการบันทึก');
+            }
+        })
+        .withFailureHandler((err) => {
+            loaderShow(0);
+            toastAlert(0, 'เกิดข้อผิดพลาด: ' + err.message);
+        })
+        .saveEvaluateForm(payload, UUID);
+};
+
+const loadExistingTemplates = () => {
+    google.script.run
+        .withSuccessHandler((templates) => {
+            evalCache.allTemplates = templates || [];
+            const rows = templates.map((t, idx) => ({
+                title: `<span class="fw-bold">${t.title}</span>`,
+                description: t.description || '-',
+                questionsCount: `${t.questionsCount} ข้อ`,
+                maxScore: `${t.maxScore} คะแนน`,
+                createdAt: t.createdAt,
+                action: `
+                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 me-1" onclick="previewTemplate(${idx})">
+                        <i class="fa-solid fa-eye me-1"></i>ดูตัวอย่าง
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-danger rounded-circle" onclick="deleteTemplate('${t.id}')">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                `
+            }));
+            $('#table_existingTemplates').bootstrapTable('load', rows);
+        })
+        .getEvaluateForms();
+};
+
+const previewTemplate = (index) => {
+    const t = evalCache.allTemplates[index];
+    if (!t) return;
+
+    $('#previewModalTitle').text(t.title);
+    $('#previewModalDesc').text((t.description || '') + ` (คะแนนเต็ม ${t.maxScore} คะแนน, ${t.questionsCount} ข้อ)`);
+
+    const container = $('#previewModalQuestions');
+    container.empty();
+
+    (t.questions || []).forEach((q, idx) => {
+        container.append(`
+            <div class="card rounded-4 border p-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-bold"><span class="badge bg-primary me-2">ข้อที่ ${idx + 1}</span> ${q.title}</span>
+                    <span class="badge text-bg-light border">${q.point || 0} คะแนน</span>
+                </div>
+                ${(q.choices || []).map(c => `
+                    <div class="p-2 border rounded-3 mb-1 small d-flex justify-content-between align-items-center bg-light">
+                        <span>• ${c.text} ${c.desc ? `<span class="text-muted">(${c.desc})</span>` : ''}</span>
+                        <span class="badge text-bg-secondary">${c.point || 0} คะแนน</span>
+                    </div>
+                `).join('')}
+            </div>
+        `);
+    });
+
+    $('#previewTemplateModal').modal('show');
+};
+
+const deleteTemplate = (formId) => {
+    Swal.fire({
+        title: 'ยืนยันการลบแบบประเมิน?',
+        text: 'คุณต้องการลบแบบประเมินนี้ใช่หรือไม่? การดำเนินการนี้ไม่สามารถเรียกคืนได้',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#dc3545',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: '<i class="fa-solid fa-trash-can me-1"></i> ยืนยันการลบ',
+        cancelButtonText: 'ยกเลิก'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            const UUID = localStorage.getItem('UUID');
+            loaderShow(1, 'กำลังลบแบบการประเมิน...');
+            google.script.run
+                .withSuccessHandler((res) => {
+                    loaderShow(0);
+                    if (res && res.status) {
+                        toastAlert(1, 'ลบแบบการประเมินสำเร็จ');
+                        loadExistingTemplates();
+                    } else {
+                        toastAlert(0, (res && res.msg) || 'ลบไม่สำเร็จ');
+                    }
+                })
+                .deleteEvaluateForm(formId, UUID);
+        }
+    });
+};
+
+// ==============================================================
+// 6. PAGE 4: การประเมินผลการปฏิบัติงานประจำปี
+// ==============================================================
+
+const loadAnnualEvaluationReport = () => {
+    const roundId = $('#selectAnnualRound').val() || '';
+
+    // Populate round select if empty
+    if ($('#selectAnnualRound option').length <= 1) {
+        google.script.run
+            .withSuccessHandler((rounds) => {
+                const sel = $('#selectAnnualRound');
+                sel.empty().append('<option value="">-- แสดงทุกรอบการประเมิน --</option>');
+                rounds.forEach(r => sel.append(`<option value="${r.id}">${r.name}</option>`));
+            })
+            .getEvaluateRounds();
+    }
+
+    loaderShow(1, 'กำลังประมวลผลรายงานประจำปี...');
+    google.script.run
+        .withSuccessHandler((res) => {
+            loaderShow(0);
+            $('#kpiAnnualRounds').text(evalCache.allRounds.length || 1);
+            $('#kpiAnnualTotal').text(res.total || 0);
+            $('#kpiAnnualCompleted').text(res.completed || 0);
+            $('#kpiAnnualAvgScore').text((res.avgScore || 0) + '%');
+
+            const rows = (res.employees || []).map(e => ({
+                name: `<span class="fw-bold">${e.name}</span>`,
+                roundName: e.roundName,
+                evalCount: `${e.completedCount}/${e.evaluationsCount}`,
+                avgScore: `<span class="fw-bold text-primary">${e.avgScore}%</span>`,
+                grade: `<span class="badge ${e.grade === 'A' ? 'text-bg-success' : e.grade === 'B' ? 'text-bg-primary' : 'text-bg-warning'} px-3 py-1 rounded-pill">${e.grade}</span>`,
+                status: `<span class="badge ${e.status === 'เสร็จสิ้น' ? 'text-bg-success' : 'text-bg-warning'} rounded-pill">${e.status}</span>`
+            }));
+
+            $('#table_annualReport').bootstrapTable('load', rows);
+        })
+        .withFailureHandler((err) => {
+            loaderShow(0);
+            console.error(err);
+        })
+        .getAnnualEvaluationSummary(roundId);
+};
+
+// ==============================================================
+// 7. PAGE 5: ประเมิน 360 องศา
+// ==============================================================
+
+const load360EvaluationReport = () => {
+    // Populate user selector if empty
+    if ($('#select360Employee option').length <= 1) {
+        google.script.run
+            .withSuccessHandler((users) => {
+                const sel = $('#select360Employee');
+                sel.empty().append('<option value="">-- เลือกพนักงาน --</option>');
+                users.forEach(u => sel.append(`<option value="${u.UUID}">${u.FullName} (${u.JobPosition || '-'})</option>`));
+                // Set logged-in user as default if available
+                const myUUID = localStorage.getItem('UUID');
+                if (myUUID) sel.val(myUUID);
+                fetch360Data();
+            })
+            .fetchDataUsers();
+    } else {
+        fetch360Data();
+    }
+};
+
+const fetch360Data = () => {
+    const empUUID = $('#select360Employee').val();
+    if (!empUUID) return;
+
+    loaderShow(1, 'กำลังคำนวณผลประเมิน 360 องศา...');
+    google.script.run
+        .withSuccessHandler((res) => {
+            loaderShow(0);
+            $('#kpi360SelfScore').text(res.selfScore !== '-' ? res.selfScore + '%' : '-');
+            $('#kpi360OthersScore').text(res.othersAvgScore > 0 ? res.othersAvgScore + '%' : '-');
+            $('#kpi360OverallScore').text(res.overallAvgScore > 0 ? res.overallAvgScore + '%' : '-');
+            $('#kpi360EvaluatorsCount').text((res.evaluatorsCount || 0) + ' ผู้ประเมิน');
+
+            const rows = (res.evaluations || []).map(item => ({
+                evaluator: `<span class="fw-bold">${item.evaluatorName}</span>`,
+                score: `<span class="fw-bold text-success">${item.score}%</span>`,
+                grade: `<span class="badge text-bg-light border">${item.grade || '-'}</span>`,
+                comments: item.comments || '<span class="text-muted">ไม่มีข้อคิดเห็นเพิ่มเติม</span>'
+            }));
+
+            $('#table_360Details').bootstrapTable('load', rows);
+        })
+        .withFailureHandler((err) => {
+            loaderShow(0);
+            console.error(err);
+        })
+        .get360EvaluationSummary(empUUID);
+};
+
+// ==============================================================
+// 8. PAGE 6: ประเมินผู้ทดลองงาน
+// ==============================================================
+
+const loadProbationData = () => {
+    loaderShow(1, 'กำลังโหลดข้อมูลพนักงานทดลองงาน...');
+    google.script.run
+        .withSuccessHandler((res) => {
+            loaderShow(0);
+            const counts = res.counts || {};
+            $('#probationCount1').text(counts.stage1 || 0);
+            $('#probationCount2').text(counts.stage2 || 0);
+            $('#probationCount3').text(counts.stage3 || 0);
+            $('#probationCount4').text(counts.stage4 || 0);
+
+            const stages = ['พนักงานทดลองงาน', 'กำลังถูกประเมิน', 'กำลังตัดสินใจ', 'รอฝ่ายบุคคลอนุมัติ'];
+
+            const stageBadgeClasses = {
+                'พนักงานทดลองงาน': 'badge bg-info-subtle text-info border border-info-subtle',
+                'กำลังถูกประเมิน': 'badge bg-primary-subtle text-primary border border-primary-subtle',
+                'กำลังตัดสินใจ': 'badge bg-warning-subtle text-warning border border-warning-subtle',
+                'รอฝ่ายบุคคลอนุมัติ': 'badge bg-danger-subtle text-danger border border-danger-subtle',
+                'ผ่านการทดลองงาน': 'badge bg-success-subtle text-success border border-success-subtle'
+            };
+
+            const rows = (res.probationers || []).map(p => {
+                const currentStageIdx = stages.indexOf(p.stage);
+                const nextStage = currentStageIdx >= 0 && currentStageIdx < stages.length - 1
+                    ? stages[currentStageIdx + 1]
+                    : 'ผ่านการทดลองงาน';
+
+                // Client-side Thai Buddhist Era date format safety net
+                let displayStartDate = p.startDate || '-';
+                if (displayStartDate && displayStartDate !== '-') {
+                    displayStartDate = String(displayStartDate)
+                        .replace(/3112/g, '2569')
+                        .replace(/\s*เวลา\s*\d{1,2}:\d{2}(?::\d{2})?\s*น\.?/gi, '')
+                        .trim();
+                }
+
+                const badgeClass = stageBadgeClasses[p.stage] || 'badge bg-primary-subtle text-primary border border-primary-subtle';
+
+                return {
+                    name: `<div class="d-flex align-items-center">
+                               <div class="avatar-sm bg-light text-primary rounded-circle d-flex align-items-center justify-content-center me-2 shadow-sm" style="width: 32px; height: 32px; font-size: 13px;">
+                                   <i class="fa-solid fa-user"></i>
+                               </div>
+                               <span class="fw-bold text-dark">${p.name}</span>
+                           </div>`,
+                    department: `<span class="badge bg-light text-secondary border px-2 py-1">${p.department || '-'}</span>`,
+                    position: `<span class="text-secondary">${p.position || '-'}</span>`,
+                    startDate: `<span class="text-dark font-size-13"><i class="fa-regular fa-calendar-check text-primary me-1"></i>${displayStartDate}</span>`,
+                    probationDays: `<span class="fw-semibold text-dark">${p.probationDays || 90}</span>`,
+                    stage: `<span class="${badgeClass} rounded-pill px-3 py-1 font-size-12">${p.stage}</span>`,
+                    actions: `
+                        <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3 shadow-sm" onclick="advanceProbationStage('${p.id}', '${nextStage}')">
+                            <i class="fa-solid fa-arrow-right me-1"></i>ส่งต่อขั้นถัดไป
+                        </button>
+                    `
+                };
+            });
+
+            $('#table_probationEmployees').bootstrapTable('load', rows);
+        })
+        .withFailureHandler((err) => {
+            loaderShow(0);
+            console.error(err);
+        })
+        .getProbationData();
+};
+
+const advanceProbationStage = (probationId, nextStage) => {
+    Swal.fire({
+        title: 'ยืนยันการเลื่อนสถานะ?',
+        text: `คุณต้องการเลื่อนสถานะเป็น "${nextStage}" ใช่หรือไม่?`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#0d6efd',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: '<i class="fa-solid fa-check me-1"></i> ยืนยัน',
+        cancelButtonText: 'ยกเลิก'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            const UUID = localStorage.getItem('UUID');
+            loaderShow(1, 'กำลังอัปเดตขั้นตอน...');
+            google.script.run
+                .withSuccessHandler((res) => {
+                    loaderShow(0);
+                    if (res && res.status) {
+                        toastAlert(1, res.msg || 'อัปเดตขั้นตอนเรียบร้อย');
+                        loadProbationData();
+                    } else {
+                        toastAlert(0, (res && res.msg) || 'ไม่สามารถอัปเดตได้');
+                    }
+                })
+                .updateProbationStage(probationId, nextStage, UUID);
+        }
+    });
+};
+
+</script>

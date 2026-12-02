@@ -1,0 +1,1035 @@
+<script>
+// changePageProflie(1); 
+
+const ensureProfileSheetRowFallback_ = (UUID, sheetName) => {
+    if (!UUID || !sheetName) return;
+    try {
+        google.script.run.ensureProfileSheetUuidRow(UUID, sheetName);
+    } catch (e) {
+        console.warn('ensureProfileSheetRowFallback_ error:', e);
+    }
+};
+
+const getDataProfileTable = async () => {
+    const saveButton = document.getElementById("saveHistoryBtn");
+    const cancelButton = document.getElementById("cancelHistoryBtn");
+    const UUID = localStorage.getItem('UUID');
+
+    const loadDropdown = (type, selectElements) => {
+        return new Promise((resolve) => {
+            getDropdownSelect(type, (data) => {
+                selectElements.forEach(id => {
+                    const select = document.getElementById(id);
+                    select.innerHTML = "";
+
+                    const defaultOption = createOption('', '', true, false);
+                    select.appendChild(defaultOption);
+
+                    data.forEach(row => {
+                        const option = createOption(row[1], row[1]);
+                        select.appendChild(option.cloneNode(true));
+                    });
+                });
+                resolve(); 
+            });
+        });
+    };
+
+    await Promise.all([
+        loadDropdown('Nation', ['myHistory_Profile1', 'myHistory_Profile2', 'myHistory_Profile_Edit1', 'myHistory_Profile_Edit2']),
+        loadDropdown('Religion', ['myHistory_Profile3', 'myHistory_Profile_Edit3']),
+        loadDropdown('BloodGroup', ['myHistory_Profile4', 'myHistory_Profile_Edit4']),
+        loadDropdown('Enlist', ['myHistory_Profile5', 'myHistory_Profile_Edit5']),
+        loadDropdown('Marital', ['myHistory_Profile6', 'myHistory_Profile_Edit6']),
+    ]);
+
+    google.script.run
+        .withSuccessHandler(function(formData) {
+            if (formData && formData.general) {
+                document.getElementById("myHistory_General1").value = formData.general.prefix || "";
+                document.getElementById("myHistory_General2").value = formData.general.firstName || "";
+                document.getElementById("myHistory_General3").value = formData.general.lastName || "";
+                document.getElementById("myHistory_General4").value = formData.general.firstNameEN || "";
+                document.getElementById("myHistory_General5").value = formData.general.lastNameEN || "";
+                document.getElementById("myHistory_General6").value = formData.general.nickname || "";
+                document.getElementById("myHistory_General7").value = formData.general.nicknameEN || "";
+                document.getElementById("myHistory_General8").value = formData.general.birthdate || "";
+                if (formData.general.nationalityType) {
+                    const natEl = document.querySelector(`input[name='myHistory_General9'][value='${formData.general.nationalityType}']`);
+                    if (natEl) natEl.checked = true;
+                }
+                if (formData.general.gender) {
+                    const genEl = document.querySelector(`input[name='myHistory_General10'][value='${formData.general.gender}']`);
+                    if (genEl) genEl.checked = true;
+                }
+                document.getElementById("myHistory_General11").value = formData.general.citizenID || "";
+                document.getElementById("myHistory_General12").value = formData.general.taxID || "";
+                document.getElementById("myHistory_General13").value = formData.general.passport || "";
+                document.getElementById("myHistory_General14").value = formData.general.workPermit || "";
+                document.getElementById("myHistory_General15").value = formData.general.workPermitExpiry || "";
+                document.getElementById("myHistory_General16").value = formData.general.workPermitIssue || "";
+
+                if (formData.profile) {
+                    document.getElementById("myHistory_Profile1").value = formData.profile.ethnicity || "";
+                    document.getElementById("myHistory_Profile2").value = formData.profile.nationality || "";
+                    document.getElementById("myHistory_Profile3").value = formData.profile.religion || "";
+                    document.getElementById("myHistory_Profile4").value = formData.profile.bloodGroup || "";
+                    document.getElementById("myHistory_Profile5").value = formData.profile.militaryStatus || "";
+                    document.getElementById("myHistory_Profile6").value = formData.profile.maritalStatus || "";
+                    document.getElementById("myHistory_Profile7").value = formData.profile.weight || "";
+                    document.getElementById("myHistory_Profile8").value = formData.profile.height || "";
+                    document.getElementById("myHistory_Profile9").value = formData.profile.notes || "";
+                }
+
+                loaderShow(0);
+            } else {
+                if (!formData) ensureProfileSheetRowFallback_(UUID, 'FormResponses');
+                loaderShow(0);
+            }
+        })
+        .withFailureHandler(() => {
+            ensureProfileSheetRowFallback_(UUID, 'FormResponses');
+            loaderShow(0);
+        })
+        .getFormDataFromSheet(UUID, 'FormResponses');
+
+
+    const submitForm = () => {
+        loaderShow(1, "กำลังบันทึกข้อมูล..."); 
+        const generalData = {
+            prefix: document.getElementById("myHistory_General1").value,
+            firstName: document.getElementById("myHistory_General2").value,
+            lastName: document.getElementById("myHistory_General3").value,
+            firstNameEN: document.getElementById("myHistory_General4").value,
+            lastNameEN: document.getElementById("myHistory_General5").value,
+            nickname: document.getElementById("myHistory_General6").value,
+            nicknameEN: document.getElementById("myHistory_General7").value,
+            birthdate: document.getElementById("myHistory_General8").value,
+            nationalityType: document.querySelector("input[name='myHistory_General9']:checked")?.value || "TH",
+            gender: document.querySelector("input[name='myHistory_General10']:checked")?.value || "M",
+            citizenID: document.getElementById("myHistory_General11").value || "",
+            taxID: document.getElementById("myHistory_General12")?.value || "",
+            passport: document.getElementById("myHistory_General13")?.value || "",
+            workPermit: document.getElementById("myHistory_General14")?.value || "",
+            workPermitExpiry: document.getElementById("myHistory_General15")?.value || "",
+            workPermitIssue: document.getElementById("myHistory_General16")?.value || "",
+        };
+
+        const profileData = {
+            ethnicity: document.getElementById("myHistory_Profile1").value,
+            nationality: document.getElementById("myHistory_Profile2").value,
+            religion: document.getElementById("myHistory_Profile3").value,
+            bloodGroup: document.getElementById("myHistory_Profile4").value,
+            militaryStatus: document.getElementById("myHistory_Profile5").value,
+            maritalStatus: document.getElementById("myHistory_Profile6").value,
+            weight: document.getElementById("myHistory_Profile7").value,
+            height: document.getElementById("myHistory_Profile8").value,
+            notes: document.getElementById("myHistory_Profile9").value,
+        };
+
+        const formData = {
+            general: generalData,
+            profile: profileData,
+        };
+
+        google.script.run
+            .withSuccessHandler((res) => {
+                loaderShow(0);
+                toastAlert(1, (res && res.msg) || "บันทึกข้อมูลส่วนตัวสำเร็จ!");
+                if (generalData.firstName && generalData.lastName) {
+                    const fullName = `${generalData.prefix || ''}${generalData.firstName} ${generalData.lastName}`.trim();
+                    localStorage.setItem('FullName', fullName);
+                    $('#user-profile-Fullname-Position, #nameUserTop, .text-fullname').text(fullName);
+                }
+            })
+            .withFailureHandler((error) => {
+                loaderShow(0);
+                toastAlert(0, "เกิดข้อผิดพลาด: " + error);
+            })
+            .saveFormDataToSheet(UUID, formData);
+    };
+
+    if (saveButton) {
+        saveButton.disabled = false;
+        saveButton.onclick = submitForm;
+    }
+    if (cancelButton) {
+        cancelButton.onclick = () => getDataProfileTable();
+    }
+};
+
+const getDataInformationTable = async () => {
+    const saveButton = document.getElementById("saveinformationBtn");
+    const cancelButton = document.getElementById("cancelinformationBtn");
+    const UUID = localStorage.getItem('UUID');
+
+    const loadDropdown = (type, selectElements) => {
+        return new Promise((resolve) => {
+            getDropdownSelect(type, (data) => {
+                selectElements.forEach(id => {
+                    const select = document.getElementById(id);
+                    select.innerHTML = "";
+                    const defaultOption = createOption('', '', true, false);
+                    select.appendChild(defaultOption);
+
+                    data.forEach(row => {
+                        const option = createOption(row[1], row[1]);
+                        select.appendChild(option.cloneNode(true));
+                    });
+                });
+                resolve(); 
+            });
+        });
+    };
+
+    if (typeof window.populateOrgInfoDropdowns === 'function') {
+        window.populateOrgInfoDropdowns({ deptId: 'information2', posId: 'information3', mgrId: 'information4' });
+    }
+
+    const loadSystemShiftsDropdown = () => new Promise(resolve => {
+        if (typeof window.syncAllWorkShiftDropdowns === 'function') {
+            window.syncAllWorkShiftDropdowns();
+        }
+        google.script.run
+            .withSuccessHandler(res => {
+                if (res && res.status && Array.isArray(res.shifts) && typeof window.renderWorkShiftsTable === 'function') {
+                    window.renderWorkShiftsTable(res.shifts);
+                } else if (typeof window.syncAllWorkShiftDropdowns === 'function') {
+                    window.syncAllWorkShiftDropdowns();
+                }
+                resolve();
+            })
+            .withFailureHandler(() => resolve())
+            .getWorkShiftsConfig();
+    });
+
+    const loadSystemHolidaysDropdown = () => new Promise(resolve => {
+        if (typeof window.syncAllHolidayCalendarDropdowns === 'function') {
+            window.syncAllHolidayCalendarDropdowns();
+        }
+        google.script.run
+            .withSuccessHandler(data => {
+                if (typeof window.syncAllHolidayCalendarDropdowns === 'function') {
+                    window.syncAllHolidayCalendarDropdowns(Array.isArray(data) ? data : []);
+                }
+                resolve();
+            })
+            .withFailureHandler(() => resolve())
+            .getDataHoliday();
+    });
+
+    await Promise.all([
+        loadSystemShiftsDropdown(),
+        loadSystemHolidaysDropdown(),
+        loadDropdown('EmploymentStatus', ['information7', 'informationEdit7']),
+        loadDropdown('EmploymentType', ['information8', 'informationEdit8']),
+        loadDropdown('WorkPlace', ['information12', 'informationEdit12']),
+    ]);
+
+    google.script.run
+        .withSuccessHandler(function(formData) {
+            if (formData) {
+                const setInfoField = (id, val) => {
+                    if (typeof window.setSelectValueSafe === 'function') {
+                        window.setSelectValueSafe(id, val);
+                    } else {
+                        const el = document.getElementById(id);
+                        if (el) el.value = val || '';
+                    }
+                };
+                if (typeof window.populateOrgInfoDropdowns === 'function') {
+                    window.populateOrgInfoDropdowns(
+                        { deptId: 'information2', posId: 'information3', mgrId: 'information4' },
+                        {
+                            department: formData.information?.department || '',
+                            position: formData.information?.position || '',
+                            manager: formData.information?.manager || ''
+                        }
+                    );
+                }
+                setInfoField("information2", formData.information?.department || '');
+                setInfoField("information3", formData.information?.position || '');
+                setInfoField("information4", formData.information?.manager || '');
+
+                const mappedShift = (typeof window.mapLegacyShiftToDbLabel === 'function')
+                    ? window.mapLegacyShiftToDbLabel(formData.employment?.workShift || '')
+                    : (formData.employment?.workShift || '');
+                setInfoField("information5", mappedShift);
+                setInfoField("information6", formData.employment?.holidayCalendar || '');
+                setInfoField("information7", formData.employment?.employmentStatus || '');
+                setInfoField("information8", formData.employment?.employmentType || '');
+
+                document.getElementById("information9").value = formData.dateEmployment?.startDate || '';
+                document.getElementById("information10").value = formData.dateEmployment?.dateSystem || '';
+                document.getElementById("information11").value = formData.dateEmployment?.datePlacement || '';
+
+                setInfoField("information12", formData.placeWork?.placeWork || '');
+                const recRadio = document.querySelector(`input[name='information13'][value='${formData.placeWork?.recordTime || ''}']`);
+                if (recRadio) recRadio.checked = true;
+                
+                loaderShow(0);
+            } else {
+                ensureProfileSheetRowFallback_(UUID, 'InformationResponses');
+                loaderShow(0);
+            }
+        })
+        .withFailureHandler(() => {
+            ensureProfileSheetRowFallback_(UUID, 'InformationResponses');
+            loaderShow(0);
+        })
+        .getFormDataFromSheet(UUID, 'InformationResponses');
+
+    if (typeof loadEmploymentHistoryTable === 'function') {
+        loadEmploymentHistoryTable(UUID, 'table_Information_tbody');
+    }
+
+    const submitForm = () => {
+        loaderShow(1, "กำลังบันทึกข้อมูล..."); 
+        const informationData = {
+            employeeID: document.getElementById("information1")?.value || "",
+            department: document.getElementById("information2")?.value || "",
+            position: document.getElementById("information3")?.value || "",
+            manager: document.getElementById("information4")?.value || "",
+        };
+
+        const employmentData = {
+            workShift: document.getElementById("information5")?.value || "",
+            holidayCalendar: document.getElementById("information6")?.value || "",
+            employmentStatus: document.getElementById("information7")?.value || "",
+            employmentType: document.getElementById("information8")?.value || "",
+        };
+
+        const dateEmploymentData = {
+            startDate: document.getElementById("information9")?.value || "",
+            dateSystem: document.getElementById("information10")?.value || "",
+            datePlacement: document.getElementById("information11")?.value || "",
+        };
+
+        const placeWorkData = {
+            placeWork: document.getElementById("information12")?.value || "",
+            recordTime: document.querySelector("input[name='information13']:checked")?.value || "1",
+        };
+
+        const formData = {
+            information: informationData,
+            employment: employmentData,
+            dateEmployment: dateEmploymentData,
+            placeWork: placeWorkData,
+        };
+
+        const opId = localStorage.getItem('UUID') || UUID;
+        google.script.run
+            .withSuccessHandler((res) => {
+                loaderShow(0);
+                toastAlert(1, (res && res.msg) || "บันทึกข้อมูลการทำงานสำเร็จ!");
+                if (typeof loadEmploymentHistoryTable === 'function') {
+                    loadEmploymentHistoryTable(UUID, 'table_Information_tbody');
+                }
+            })
+            .withFailureHandler((error) => {
+                loaderShow(0);
+                toastAlert(0, "เกิดข้อผิดพลาด: " + error);
+            })
+            .saveFormInformationToSheet(UUID, formData, opId);
+    };
+    
+    if (saveButton) {
+        saveButton.disabled = false;
+        saveButton.onclick = submitForm;
+    }
+    if (cancelButton) {
+        cancelButton.onclick = () => getDataInformationTable();
+    }
+};
+
+window.renderEmploymentHistory = (data, tbodyId) => {
+    const tbody = document.getElementById(tbodyId);
+    if (!tbody) return;
+
+    const escapeHtml = (str) => String(str || '').replace(/[&<>\x22\x27]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]);
+
+    if (!Array.isArray(data) || data.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" class="text-center py-4 text-muted">
+                    <i class="fa-regular fa-folder-open me-2"></i>ไม่มีประวัติการแก้ไขข้อมูลการจ้างงานในระบบ
+                </td>
+            </tr>
+        `;
+        if (typeof enhanceAllTablesWithScrollControls === 'function') {
+            setTimeout(enhanceAllTablesWithScrollControls, 100);
+        }
+        return;
+    }
+
+    let html = '';
+    data.forEach(item => {
+        const op = item.operator || {};
+        const opName = escapeHtml(op.fullName || 'ผู้ดูแลระบบ');
+        const opRole = op.role ? `(${escapeHtml(op.role)})` : '';
+        const opEmail = escapeHtml(op.email || '-');
+        const fallbackNonUser = ('https:/' + '/cdn.jsdelivr.net/gh/JacketJK/image/nonuser.png');
+        const opImg = op.profile || fallbackNonUser;
+        const timestamp = escapeHtml(item.timestamp || '-');
+        const category = escapeHtml(item.category || 'กะการทำงาน');
+        const before = escapeHtml(item.before || '-');
+        const after = escapeHtml(item.after || '-');
+        const effectiveDate = escapeHtml(item.effectiveDate || '-');
+
+        html += `
+            <tr>
+                <td class="text-nowrap">${timestamp}</td>
+                <td>
+                    <div class="d-flex align-items-center">
+                        <img src="${opImg}" alt="User Image" class="rounded-circle me-2 object-fit-cover shadow-sm" style="width: 38px; height: 38px;" onerror="this.onerror=null; this.src='${fallbackNonUser}';">
+                        <div>
+                            <span class="fw-medium">${opName} <small class="text-muted">${opRole}</small></span><br>
+                            <small class="text-muted">${opEmail}</small>
+                        </div>
+                    </div>
+                </td>
+                <td><span class="badge bg-light text-dark border px-2 py-1">${category}</span></td>
+                <td class="text-muted">${before}</td>
+                <td class="text-primary fw-medium">${after}</td>
+                <td class="text-nowrap">${effectiveDate}</td>
+            </tr>
+        `;
+    });
+
+    tbody.innerHTML = html;
+
+    if (typeof enhanceAllTablesWithScrollControls === 'function') {
+        setTimeout(enhanceAllTablesWithScrollControls, 100);
+    }
+};
+
+window.loadEmploymentHistoryTable = (UUID, tbodyId) => {
+    const tbody = document.getElementById(tbodyId);
+    if (tbody) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" class="text-center py-4 text-muted">
+                    <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>กำลังโหลดข้อมูลประวัติการจ้างงาน...
+                </td>
+            </tr>
+        `;
+    }
+
+    if (!UUID) {
+        if (tbody) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="text-center py-4 text-muted">
+                        <i class="fa-regular fa-folder-open me-2"></i>ไม่มีข้อมูลประวัติการจ้างงานในระบบ
+                    </td>
+                </tr>
+            `;
+        }
+        return;
+    }
+
+    google.script.run
+        .withSuccessHandler((data) => {
+            if (typeof window.renderEmploymentHistory === 'function') {
+                window.renderEmploymentHistory(data, tbodyId);
+            }
+        })
+        .withFailureHandler((err) => {
+            console.warn('Error loading employment history:', err);
+            if (tbody) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-danger">
+                            <i class="fa-solid fa-triangle-exclamation me-2"></i>ไม่สามารถโหลดข้อมูลประวัติได้
+                        </td>
+                    </tr>
+                `;
+            }
+        })
+        .getEmploymentHistory(UUID);
+};
+
+const getDataSalaryTable = async () => {
+    const saveButton = document.getElementById("saveSalaryBtn");
+    const cancelButton = document.getElementById("cancelSalaryBtn");
+    const UUID = localStorage.getItem('UUID');
+
+    const loadDropdown = (type, selectElements) => {
+        return new Promise((resolve) => {
+            getDropdownSelect(type, (data) => {
+                selectElements.forEach(id => {
+                    const select = document.getElementById(id);
+                    select.innerHTML = "";
+                    const defaultOption = createOption('', '', true, false);
+                    select.appendChild(defaultOption);
+
+                    data.forEach(row => {
+                        const option = createOption(row[1], row[1]);
+                        select.appendChild(option.cloneNode(true));
+                    });
+                });
+                resolve(); 
+            });
+        });
+    };
+
+    await Promise.all([
+        loadDropdown('PaymentType', ['salaryManement1']),
+        loadDropdown('Bank', ['salaryManement2']),
+    ]);
+
+    google.script.run
+        .withSuccessHandler(function(formData) {
+            if (formData) {
+                const sal = formData.salary || {};
+                if (sal.paymentMethod) {
+                    const pmRadio = document.querySelector(`input[name='salary_manement'][value='${sal.paymentMethod}']`);
+                    if (pmRadio) pmRadio.checked = true;
+                }
+                document.getElementById("salaryManement1").value = sal.paymentType || "";
+                document.getElementById("salaryManement2").value = sal.bank || "";
+                document.getElementById("salaryManement3").value = sal.accountNumber || "";
+                
+                loaderShow(0);
+            } else {
+                ensureProfileSheetRowFallback_(UUID, 'SalaryResponses');
+                loaderShow(0);
+            }
+        })
+        .withFailureHandler(() => {
+            ensureProfileSheetRowFallback_(UUID, 'SalaryResponses');
+            loaderShow(0);
+        })
+        .getFormDataFromSheet(UUID, 'SalaryResponses');
+
+    const submitForm = () => {
+        loaderShow(1, "กำลังบันทึกข้อมูล..."); 
+
+        const salaryData = {
+            paymentMethod: document.querySelector("input[name='salary_manement']:checked")?.value || "1",
+            paymentType: document.getElementById("salaryManement1")?.value || "",
+            bank: document.getElementById("salaryManement2")?.value || "",
+            accountNumber: document.getElementById("salaryManement3")?.value || "",
+            salaryAmount: document.getElementById("salaryManement4")?.value || "",
+            effectiveDate: document.getElementById("salaryManement5")?.value || "",
+            reasonAdjustment: document.getElementById("salaryManement6")?.value || "",
+        };
+
+        const formData = {
+            salary: salaryData,
+        };
+
+        google.script.run
+            .withSuccessHandler((res) => {
+                loaderShow(0);
+                toastAlert(1, (res && res.msg) || "บันทึกข้อมูลเงินเดือนสำเร็จ!");
+            })
+            .withFailureHandler((error) => {
+                loaderShow(0);
+                toastAlert(0, "เกิดข้อผิดพลาด: " + error);
+            })
+            .saveFormSalaryToSheet(UUID, formData);
+    };
+
+    if (saveButton) {
+        saveButton.disabled = false;
+        saveButton.onclick = submitForm;
+    }
+    if (cancelButton) {
+        cancelButton.onclick = () => getDataSalaryTable();
+    }
+};
+
+const getDataSocialTable = async () => {
+    const saveButton = document.getElementById("saveSocialBtn");
+    const cancelButton = document.getElementById("cancelSocialBtn");
+    const UUID = localStorage.getItem('UUID');
+
+    google.script.run
+        .withSuccessHandler(function(formData) {
+            if (formData) {
+                const soc = formData.socialsecurity || {};
+                document.getElementById("socialsecurity1").checked = soc.socialsecuritydeduction === 1;
+                document.getElementById("socialsecurity2").value = soc.socialsecuritynumber || "";
+                
+                loaderShow(0);
+            } else {
+                ensureProfileSheetRowFallback_(UUID, 'SocialSecurityResponses');
+                loaderShow(0);
+            }
+        })
+        .withFailureHandler(() => {
+            ensureProfileSheetRowFallback_(UUID, 'SocialSecurityResponses');
+            loaderShow(0);
+        })
+        .getFormDataFromSheet(UUID, 'SocialSecurityResponses');
+
+    const submitForm = () => {
+        loaderShow(1, "กำลังบันทึกข้อมูล..."); 
+
+        const socialsecurityData = {
+            socialsecuritydeduction: document.getElementById("socialsecurity1")?.checked ? 1 : 0,
+            socialsecuritynumber: document.getElementById("socialsecurity2")?.value || "",
+        };
+
+        const formData = {
+            socialsecurity: socialsecurityData,
+        };
+
+        google.script.run
+            .withSuccessHandler((res) => {
+                loaderShow(0);
+                toastAlert(1, (res && res.msg) || "บันทึกข้อมูลประกันสังคมสำเร็จ!");
+            })
+            .withFailureHandler((error) => {
+                loaderShow(0);
+                toastAlert(0, "เกิดข้อผิดพลาด: " + error);
+            })
+            .saveFormSocialSecurityToSheet(UUID, formData);
+    };
+
+    if (saveButton) {
+        saveButton.disabled = false;
+        saveButton.onclick = submitForm;
+    }
+    if (cancelButton) {
+        cancelButton.onclick = () => getDataSocialTable();
+    }
+};
+
+const getDataAddressTable = async () => {
+    const saveButton = document.getElementById("saveAddressBtn");
+    const cancelButton = document.getElementById("cancelAddressBtn");
+    const UUID = localStorage.getItem('UUID');
+
+    const loadDropdown = (type, selectElements) => {
+        return new Promise((resolve) => {
+            getDropdownSelect(type, (data) => {
+                selectElements.forEach(id => {
+                    const select = document.getElementById(id);
+                    select.innerHTML = "";
+                    const defaultOption = createOption('', '', true, false);
+                    select.appendChild(defaultOption);
+
+                    data.forEach(row => {
+                        const option = createOption(row[1], row[1]);
+                        select.appendChild(option.cloneNode(true));
+                    });
+                });
+                resolve(); 
+            });
+        });
+    };
+
+    await Promise.all([
+        loadDropdown('Relationships', ['address25', 'addFamilyInput3']),
+        loadDropdown('Occupation', ['addFamilyInput5']),
+        loadDropdown('Educational ', ['addStudyInput2']),
+    ]);
+
+    google.script.run
+        .withSuccessHandler(function(formData) {
+            if (formData) {
+                document.getElementById("address3").value = formData.contactInformation?.lineid || "";
+                document.getElementById("address4").value = formData.contactInformation?.telegramid || "";
+
+                // เติมข้อมูลในส่วน accordingidcardData
+                document.getElementById("address5").value = formData.accordingidcard?.housenumber || "";
+                document.getElementById("address6").value = formData.accordingidcard?.group || "";
+                document.getElementById("address7").value = formData.accordingidcard?.alley || "";
+                document.getElementById("address8").value = formData.accordingidcard?.road || "";
+                document.getElementById("address9").value = formData.accordingidcard?.canton || "";
+                document.getElementById("address10").value = formData.accordingidcard?.district || "";
+                document.getElementById("address11").value = formData.accordingidcard?.province || "";
+                document.getElementById("address12").value = formData.accordingidcard?.zipcode || "";
+
+                // เติมข้อมูลในส่วน currentaddressData
+                document.getElementById("address13").checked = formData.currentaddress?.sameaddress === 1;
+                document.getElementById("address14").value = formData.currentaddress?.housenumber || "";
+                document.getElementById("address15").value = formData.currentaddress?.group || "";
+                document.getElementById("address16").value = formData.currentaddress?.alley || "";
+                document.getElementById("address17").value = formData.currentaddress?.road || "";
+                document.getElementById("address18").value = formData.currentaddress?.canton || "";
+                document.getElementById("address19").value = formData.currentaddress?.district || "";
+                document.getElementById("address20").value = formData.currentaddress?.province || "";
+                document.getElementById("address21").value = formData.currentaddress?.zipcode || "";
+                document.getElementById("address22").value = formData.currentaddress?.coordinates || "";
+
+                // เติมข้อมูลในส่วน emergencycontactData
+                document.getElementById("address23").value = formData.emergencycontact?.firstname || "";
+                document.getElementById("address24").value = formData.emergencycontact?.surname || "";
+                document.getElementById("address25").value = formData.emergencycontact?.relationships || "";
+                document.getElementById("address26").value = formData.emergencycontact?.numberphone || "";
+
+                loaderShow(0);
+            } else {
+                ensureProfileSheetRowFallback_(UUID, 'AddressResponses');
+                loaderShow(0);
+            }
+        })
+        .withFailureHandler(() => {
+            ensureProfileSheetRowFallback_(UUID, 'AddressResponses');
+            loaderShow(0);
+        })
+        .getFormDataFromSheet(UUID, 'AddressResponses');
+
+    const submitForm = () => {
+        loaderShow(1, "กำลังตรวจสอบข้อมูล"); 
+
+        const contactInformationData = {
+            email: document.getElementById("address1").value,
+            numberphone: document.getElementById("address2").value,
+            lineid: document.getElementById("address3").value,
+            telegramid: document.getElementById("address4").value,
+        };
+
+        const accordingidcardData = {
+            housenumber: document.getElementById("address5").value,
+            group: document.getElementById("address6").value,
+            alley: document.getElementById("address7").value,
+            road: document.getElementById("address8").value,
+            canton: document.getElementById("address9").value,
+            district: document.getElementById("address10").value,
+            province: document.getElementById("address11").value,   
+            zipcode: document.getElementById("address12").value,
+        };
+        const currentaddressData = {
+            sameaddress : document.getElementById("address13").checked ? 1 : 0,
+            housenumber: document.getElementById("address14").value,
+            group: document.getElementById("address15").value,
+            alley: document.getElementById("address16").value,
+            road: document.getElementById("address17").value,
+            canton: document.getElementById("address18").value,
+            district: document.getElementById("address19").value,
+            province: document.getElementById("address20").value,
+            zipcode: document.getElementById("address21").value,
+            coordinates: document.getElementById("address22").value,
+        };
+        const emergencycontactData = {
+            firstname: document.getElementById("address23").value,
+            surname: document.getElementById("address24").value,
+            relationships: document.getElementById("address25").value,
+            numberphone: document.getElementById("address26").value,
+        };
+
+        const formData = {
+            contactInformation: contactInformationData,
+            accordingidcard: accordingidcardData,
+            currentaddress: currentaddressData,
+            emergencycontact: emergencycontactData,
+        };
+
+        loaderShow(1, "กำลังบันทึกข้อมูล...");
+        google.script.run
+            .withSuccessHandler((res) => {
+                loaderShow(0);
+                toastAlert(1, (res && res.msg) || "บันทึกข้อมูลการติดต่อและที่อยู่สำเร็จ!");
+            })
+            .withFailureHandler((error) => {
+                loaderShow(0);
+                toastAlert(0, "เกิดข้อผิดพลาด: " + error);
+            })
+            .saveFormAddressToSheet(UUID, formData);
+    };
+
+    if (saveButton) {
+        saveButton.disabled = false;
+        saveButton.onclick = submitForm;
+    }
+    if (cancelButton) {
+        cancelButton.onclick = () => getDataAddressTable();
+    }
+};
+
+const addFamilyFunction = () => {
+    const firstname = document.getElementById('addFamilyInput1').value.trim();
+    const surname = document.getElementById('addFamilyInput2').value.trim();
+    const relationships = document.getElementById('addFamilyInput3').value.trim();
+    const birthday = document.getElementById('addFamilyInput4').value.trim();
+    const occupation = document.getElementById('addFamilyInput5').value.trim();
+    const numberphone = document.getElementById('addFamilyInput6').value.trim();
+    const UUID = localStorage.getItem('UUID');
+
+    if (!firstname) {
+        toastAlert(3, 'โปรดกรอกชื่อของครอบครัวของท่าน');
+        return;
+    }
+
+    if (!surname) {
+        toastAlert(3, 'โปรดกรอกนามสกุลของครอบครัวของท่าน');
+        return;
+    }
+
+    if (!relationships) {
+        toastAlert(3, 'โปรดระบุความสัมพันธ์ครอบครัวของท่าน');
+        return;
+    }
+
+    const formData = {
+        firstname,
+        surname,
+        relationships,
+        birthday,
+        occupation,
+        numberphone,
+    };
+
+    loaderShow(1, 'กำลังบันทึกข้อมูล');
+
+    google.script.run
+        .withSuccessHandler(async (response) => {
+            if (response == true) {
+                toastAlert(1, 'บันทึกข้อมูลสำเร็จ');
+
+                document.querySelectorAll('#addFamilyModal input,#addFamilyModal select').forEach(input => input.value = '');
+                $('#addFamilyModal').modal('hide');
+
+                try {
+                    await fetchDataFromSheet('FamilyResponses').then(populateTableFamily);
+                } catch (error) {
+                    console.error('Error updating table:', error);
+                }
+            } else {
+                toastAlert(0, 'บันทึกข้อมูลไม่สำเร็จ');
+            }
+        })
+        .withFailureHandler((error) => {
+            toastAlert(0, 'เกิดข้อผิดพลาดในการบันทึกข้อมูล');
+            console.error('Error adding family data:', error);
+        })
+        .addFamilyFunction(UUID, formData);
+};
+
+const addExperienceFunction = () => {
+    const company = document.getElementById('addExperienceInput1').value.trim();
+    const position = document.getElementById('addExperienceInput2').value.trim();
+    const salary = document.getElementById('addExperienceInput3').value.trim();
+    const startdate = document.getElementById('addExperienceInput4').value.trim();
+    const enddate = document.getElementById('addExperienceInput5').value.trim();
+    const responsibility = document.getElementById('addExperienceInput6').value.trim();
+    const UUID = localStorage.getItem('UUID');
+
+    if (!company) {
+        toastAlert(3, 'โปรดกรอกชื่อบริษัทของท่าน');
+        return;
+    }
+
+    if (!position) {
+        toastAlert(3, 'โปรดกรอกตำแหน่งล่าสุดของท่าน');
+        return;
+    }
+
+    if (!startdate) {
+        toastAlert(3, 'โปรดระบุวันที่เริ่มทำงาน');
+        return;
+    }
+
+    if (!enddate) {
+        toastAlert(3, 'โปรดระบุวันที่สิ้นสุดการทำงาน');
+        return;
+    }
+
+    const formData = {
+        company,
+        position,
+        salary,
+        startdate,
+        enddate,
+        responsibility,
+    };
+
+    loaderShow(1, 'กำลังบันทึกข้อมูล');
+
+    google.script.run
+        .withSuccessHandler(async (response) => {
+            if (response == true) {
+                toastAlert(1, 'บันทึกข้อมูลสำเร็จ');
+
+                document.querySelectorAll('#addExperienceModal input,#addExperienceModal select').forEach(input => input.value = '');
+                $('#addExperienceModal').modal('hide');
+
+                try {
+                    await fetchDataFromSheet('ExperienceResponses').then(populateTableExperience);
+                } catch (error) {
+                    console.error('Error updating table:', error);
+                }
+            } else {
+                toastAlert(0, 'บันทึกข้อมูลไม่สำเร็จ');
+            }
+        })
+        .withFailureHandler((error) => {
+            toastAlert(0, 'เกิดข้อผิดพลาดในการบันทึกข้อมูล');
+            console.error('Error adding Experience data:', error);
+        })
+        .addExperienceFunction(UUID, formData);
+};
+
+const addStudyFunction = () => {
+    const institution = document.getElementById('addStudyInput1').value.trim();
+    const qualification = document.getElementById('addStudyInput2').value.trim();
+    const graduatedfrom = document.querySelector("input[name='addStudyInput3']:checked").value;
+    const group = document.getElementById('addStudyInput4').value.trim();
+    const major = document.getElementById('addStudyInput5').value.trim();
+    const startstudying = document.getElementById('addStudyInput6').value.trim();
+    const endstudying = document.getElementById('addStudyInput7').value.trim();
+    const gpa = document.getElementById('addStudyInput8').value.trim();
+    const UUID = localStorage.getItem('UUID');
+
+    if (!institution) {
+        toastAlert(3, 'โปรดกรอกชื่อของสถาบันของท่าน');
+        return;
+    }
+
+    if (!qualification) {
+        toastAlert(3, 'โปรดเลือกวุฒิการศึกษาของท่าน');
+        return;
+    }
+
+    if (!group) {
+        toastAlert(3, 'โปรดระบุคณะของท่าน');
+        return;
+    }
+
+    if (!major) {
+        toastAlert(3, 'โปรดระบุวิชาเอกของท่าน');
+        return;
+    }
+
+    if (!startstudying) {
+        toastAlert(3, 'โปรดระบุปีการศึกษาที่เริ่มการศึกษา');
+        return;
+    }
+
+    if (!endstudying) {
+        toastAlert(3, 'โปรดระบุปีการศึกษาที่จบการศึกษา');
+        return;
+    }
+
+    if (!gpa) {
+        toastAlert(3, 'โปรดระบุเกรดเฉลี่ยของท่าน');
+        return;
+    }
+
+    const formData = {
+        institution,
+        qualification,
+        graduatedfrom,
+        group,
+        major,
+        startstudying,
+        endstudying,
+        gpa,
+    };
+
+    loaderShow(1, 'กำลังบันทึกข้อมูล');
+
+    google.script.run
+        .withSuccessHandler(async (response) => {
+            if (response == true) {
+                toastAlert(1, 'บันทึกข้อมูลสำเร็จ');
+
+                document.querySelectorAll('#addStudyModal input, #addStudyModal select').forEach(input => {
+                    if (input.type === 'radio') {
+                        input.checked = false; 
+                    } else {
+                        input.value = ''; 
+                    }
+                });
+                $('#addStudyModal').modal('hide');
+
+                try {
+                    await fetchDataFromSheet('StudyResponses').then(populateTableStudy);
+                } catch (error) {
+                    console.error('Error updating table:', error);
+                }
+            } else {
+                toastAlert(0, 'บันทึกข้อมูลไม่สำเร็จ');
+            }
+        })
+        .withFailureHandler((error) => {
+            toastAlert(0, 'เกิดข้อผิดพลาดในการบันทึกข้อมูล');
+            console.error('Error adding family data:', error);
+        })
+        .addStudyFunction(UUID, formData);
+};
+
+// Form Download Document
+
+const saveAddDocumentData = (form, event) => {
+    event.preventDefault();
+    const formData = new FormData(form);
+    const files = fileZones.dropZoneDocumentUpload9;
+    const filePreview = document.getElementById("filePreview9");
+
+    if (!formData.get('addDocumentForm1') || !formData.get('addDocumentForm2')) {
+        toastAlert(0, 'กรุณากรอกข้อมูลในฟิลด์ที่จำเป็น');
+        return;
+    }
+
+    if (files.length === 0) {
+        toastAlert(0, 'กรุณาอัปโหลดไฟล์อย่างน้อย 1 ไฟล์');
+        return;
+    }
+
+    const data = {
+        addDocumentForm1: formData.get('addDocumentForm1'),
+        addDocumentForm2: formData.get('addDocumentForm2'),
+        creater: localStorage.getItem('UUID'),
+        files: []
+    };
+
+    for (let file of files) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            data.files.push({
+                fileName: file.name,
+                mimeType: file.type,
+                bytes: e.target.result.split(",")[1]
+            });
+        };
+        reader.readAsDataURL(file); 
+    }
+
+    loaderShow(1, 'กำลังบันทึกข้อมูล');
+
+    setTimeout(() => {
+        google.script.run.withSuccessHandler((response) => {
+            if (response.status) {
+                form.reset();
+                filePreview.innerHTML = "";
+                toastAlert(1, 'บันทึกข้อมูลสำเร็จ');
+                files = [];
+            } else {
+                toastAlert(0, 'บันทึกข้อมูลไม่สำเร็จ ' + response.msg);
+            }
+        }).saveAddDocumentData(data);
+    }, 1000);
+};
+
+const getDataWordload = async () => {
+    const loadDropdown = (type, selectElements) => {
+        return new Promise((resolve) => {
+            getDropdownSelect(type, (data) => {
+                selectElements.forEach(id => {
+                    const select = document.getElementById(id);
+                    select.innerHTML = "";
+
+                    const defaultOption = createOption('', '', true, false);
+                    select.appendChild(defaultOption);
+
+                    data.forEach(row => {
+                        const option = createOption(row[1], row[1]);
+                        select.appendChild(option.cloneNode(true));
+                    });
+                });
+                resolve(); 
+            });
+        });
+    };
+
+    await Promise.all([
+        loadDropdown('TypeWorkload', ['addWorkloadForm1', 'filterWorkloadFilter3']),
+    ]);
+
+};
+</script>

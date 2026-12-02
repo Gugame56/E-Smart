@@ -1,0 +1,571 @@
+<script>
+/**
+ * Frontend logic for Employment Contract System
+ */
+
+const contractCache = {
+    allUsers: [],
+    allContracts: [],
+    myContracts: [],
+    currentContract: null
+};
+
+// ==============================================================
+// 1. INITIALIZATION & ROUTING
+// ==============================================================
+
+const initContractPage = (pageNumber) => {
+    switch (pageNumber) {
+        case 1:
+            setupContractForm();
+            loadContractEmployeeList();
+            updateContractPreview();
+            break;
+        case 2:
+            loadContractHistory();
+            loadContractStats();
+            break;
+        case 3:
+            loadMyContracts();
+            break;
+    }
+};
+
+const setupContractForm = () => {
+    if (typeof flatpickr !== 'undefined') {
+        flatpickr('#contractDate', {
+            dateFormat: 'd/m/Y',
+            defaultDate: 'today',
+            locale: 'th'
+        });
+        flatpickr('#contractStartDate', {
+            dateFormat: 'd/m/Y',
+            defaultDate: 'today',
+            locale: 'th'
+        });
+        flatpickr('#contractEndDate', {
+            dateFormat: 'd/m/Y',
+            locale: 'th'
+        });
+    }
+
+    const d = new Date();
+    const day = String(d.getDate()).padStart(2, '0');
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const year = d.getFullYear() + 543;
+    if (!$('#contractDate').val()) {
+        $('#contractDate').val(`${day}/${month}/${year}`);
+    }
+    if (!$('#contractStartDate').val()) {
+        $('#contractStartDate').val(`${day}/${month}/${year}`);
+    }
+};
+
+const toggleContractMode = () => {
+    const isExisting = $('#contractModeExisting').is(':checked');
+    if (isExisting) {
+        $('#boxSelectEmployee').slideDown();
+        onSelectContractEmployee();
+    } else {
+        $('#boxSelectEmployee').slideUp();
+        $('#contractEmployeeName').val('').prop('readonly', false);
+        $('#contractCitizenID').val('');
+        $('#contractPosition').val('');
+        $('#contractDepartment').val('');
+        $('#contractAddress').val('');
+        updateContractPreview();
+    }
+};
+
+const loadContractEmployeeList = () => {
+    google.script.run
+        .withSuccessHandler((users) => {
+            contractCache.allUsers = users || [];
+            const select = $('#contractSelectUser');
+            select.empty().append('<option value="">-- เลือกพนักงานในระบบ --</option>');
+            users.forEach(u => {
+                select.append(`<option value="${u.UUID}">${u.FullName} (${u.JobPosition || '-'}) - ${u.Bureau || u.WorkGroup || ''}</option>`);
+            });
+        })
+        .fetchDataUsers();
+};
+
+const onSelectContractEmployee = () => {
+    const uuid = $('#contractSelectUser').val();
+    if (!uuid) return;
+
+    const u = contractCache.allUsers.find(x => x.UUID === uuid);
+    if (u) {
+        $('#contractEmployeeName').val(u.FullName);
+        $('#contractPosition').val(u.JobPosition || '');
+        $('#contractDepartment').val(u.Bureau || u.WorkGroup || '');
+        $('#contractCitizenID').val(u.Unique || '');
+        if (u.Address) $('#contractAddress').val(u.Address);
+        updateContractPreview();
+    }
+};
+
+// ==============================================================
+// 2. LIVE PREVIEW GENERATOR
+// ==============================================================
+
+const formatContractDateThaiBE = (rawVal) => {
+    if (!rawVal) return '';
+    const str = String(rawVal).trim();
+    const thaiMonths = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+    const dmy = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+    if (dmy) {
+        const d = parseInt(dmy[1], 10);
+        const m = parseInt(dmy[2], 10);
+        let y = parseInt(dmy[3], 10);
+        if (y < 2400) y += 543;
+        else if (y > 2900) y -= 543;
+        return `${d} ${thaiMonths[m - 1] || m} ${y}`;
+    }
+    return str;
+};
+
+const updateContractPreview = () => {
+    const empName = $('#contractEmployeeName').val().trim() || 'นายสมชาย ตัวอย่าง';
+    const citizenID = $('#contractCitizenID').val().trim() || '1-xxxx-xxxxx-xx-x';
+    const position = $('#contractPosition').val().trim() || 'เจ้าหน้าที่บริหารงานทั่วไป';
+    const dept = $('#contractDepartment').val().trim() || 'ฝ่ายพัฒนาระบบ';
+    const type = $('#contractType').val();
+    const nowBE = new Date().getFullYear() + 543;
+    const rawStart = $('#contractStartDate').val().trim();
+    const start = rawStart ? formatContractDateThaiBE(rawStart) : `1 ธันวาคม ${nowBE}`;
+    const salary = Number($('#contractSalary').val()) || 0;
+    const workTime = $('#contractWorkTime').val().trim() || 'จันทร์ - ศุกร์ 08:30 - 16:30 น.';
+    const rawDateStr = $('#contractDate').val().trim();
+    const dateStr = rawDateStr ? formatContractDateThaiBE(rawDateStr) : formatContractDateThaiBE(`${new Date().getDate()}/${new Date().getMonth() + 1}/${nowBE}`);
+    const contractNo = $('#contractNo').val().trim() || `CNTR-${nowBE}/ร่าง`;
+
+    const agency = typeof title !== 'undefined' && title ? title : 'สำนักงานอิเล็กทรอนิกส์ E-Smart Office';
+
+    $('#previewEmpName').text(empName);
+    $('#previewEmpCitizenID').text(citizenID);
+    $('#previewPosition').text(position);
+    $('#previewDepartment').text(dept);
+    $('#previewType').text(type);
+    $('#previewStart').text(start);
+    $('#previewSalary').text(salary.toLocaleString('th-TH', { minimumFractionDigits: 2 }) + ' บาท/เดือน');
+    $('#previewWorkTime').text(workTime);
+    $('#previewContractDate').text(dateStr);
+    $('#previewContractNo').text(contractNo);
+    $('#previewContractAgency').text(agency);
+};
+
+// ==============================================================
+// 3. SUBMIT / SAVE CONTRACT
+// ==============================================================
+
+const submitContractSave = () => {
+    const empName = $('#contractEmployeeName').val().trim();
+    const position = $('#contractPosition').val().trim();
+    const dept = $('#contractDepartment').val().trim();
+    const startDate = $('#contractStartDate').val().trim();
+    const salary = $('#contractSalary').val();
+
+    if (!empName) {
+        toastAlert(0, 'กรุณาระบุชื่อ-นามสกุล ลูกจ้าง');
+        $('#contractEmployeeName').focus();
+        return;
+    }
+    if (!position || !dept) {
+        toastAlert(0, 'กรุณาระบุตำแหน่งและฝ่ายงาน');
+        return;
+    }
+    if (!startDate) {
+        toastAlert(0, 'กรุณาระบุวันเริ่มต้นสัญญา');
+        $('#contractStartDate').focus();
+        return;
+    }
+
+    const UUID = localStorage.getItem('UUID');
+    const selectedEmpUUID = $('#contractModeExisting').is(':checked') ? $('#contractSelectUser').val() : '';
+
+    const payload = {
+        contractNo: $('#contractNo').val().trim(),
+        employeeUUID: selectedEmpUUID,
+        employeeName: empName,
+        citizenID: $('#contractCitizenID').val().trim(),
+        address: $('#contractAddress').val().trim(),
+        position: position,
+        department: dept,
+        contractType: $('#contractType').val(),
+        startDate: startDate,
+        endDate: $('#contractEndDate').val().trim() || 'ไม่มีกำหนด',
+        salary: salary,
+        probationDays: $('#contractProbationDays').val() || 0,
+        workTime: $('#contractWorkTime').val().trim(),
+        payDay: $('#contractPayDay').val().trim(),
+        status: 'มีผลบังคับใช้',
+        notes: $('#contractNotes').val().trim()
+    };
+
+    loaderShow(1, 'กำลังบันทึกสัญญาจ้าง...');
+    google.script.run
+        .withSuccessHandler((res) => {
+            loaderShow(0);
+            if (res.status) {
+                toastAlert(1, `${res.msg} (เลขที่: ${res.contractNo})`);
+                $('#formContractAdd')[0].reset();
+                setupContractForm();
+                changePageContract(2);
+            } else {
+                toastAlert(0, res.msg || 'เกิดข้อผิดพลาดในการบันทึกสัญญา');
+            }
+        })
+        .withFailureHandler((err) => {
+            loaderShow(0);
+            toastAlert(0, 'เกิดข้อผิดพลาด: ' + err.message);
+        })
+        .saveContract(payload, UUID);
+};
+
+// ==============================================================
+// 4. CONTRACT HISTORY & MANAGEMENT
+// ==============================================================
+
+const loadContractHistory = () => {
+    const UUID = localStorage.getItem('UUID');
+    loaderShow(1, 'กำลังโหลดทะเบียนสัญญาจ้าง...');
+    google.script.run
+        .withSuccessHandler((res) => {
+            loaderShow(0);
+            contractCache.allContracts = res.allContracts || [];
+            renderContractsTable();
+        })
+        .withFailureHandler((err) => {
+            loaderShow(0);
+            toastAlert(0, 'ไม่สามารถโหลดทะเบียนสัญญาได้');
+        })
+        .getContracts(UUID);
+};
+
+const renderContractsTable = () => {
+    const search = $('#filterContractSearch').val().toLowerCase().trim();
+    const statusFilter = $('#filterContractStatus').val();
+
+    const filtered = contractCache.allContracts.filter(item => {
+        if (statusFilter && item.status !== statusFilter) return false;
+        if (search) {
+            const matchNo = (item.contractNo || '').toLowerCase().includes(search);
+            const matchName = (item.employeeName || '').toLowerCase().includes(search);
+            const matchType = (item.contractType || '').toLowerCase().includes(search);
+            if (!matchNo && !matchName && !matchType) return false;
+        }
+        return true;
+    });
+
+    const rows = filtered.map(item => {
+        let badge = '';
+        if (item.status === 'มีผลบังคับใช้') {
+            badge = '<span class="badge text-bg-success rounded-pill px-3 py-1"><i class="fa-solid fa-check me-1"></i>มีผลบังคับใช้</span>';
+        } else if (item.status === 'สิ้นสุดสัญญา') {
+            badge = '<span class="badge text-bg-danger rounded-pill px-3 py-1">สิ้นสุดสัญญา</span>';
+        } else {
+            badge = '<span class="badge text-bg-warning rounded-pill px-3 py-1">รอลงนาม</span>';
+        }
+
+        const period = `${item.startDate || '-'} ถึง ${item.endDate || 'ไม่มีกำหนด'}`;
+        const salaryFormatted = (Number(item.salary) || 0).toLocaleString('th-TH') + ' บาท';
+
+        const actions = `
+            <button type="button" class="btn btn-sm btn-tone rounded-3 px-3 py-1 font-size-12 me-1" onclick="openContractDetailModal('${item.contractId}')">
+                <i class="fa-solid fa-file-contract me-1"></i> ดูสัญญา / พิมพ์
+            </button>
+            <button type="button" class="btn btn-sm btn-delete rounded-3 px-2 py-1 font-size-12" title="สิ้นสุดสัญญา" onclick="terminateContract('${item.contractId}')">
+                <i class="fa-solid fa-ban me-1"></i> สิ้นสุด
+            </button>
+        `;
+
+        return {
+            contractNo: `<span class="fw-bold font-monospace text-dark">${item.contractNo}</span>`,
+            employeeName: `<span class="fw-bold">${item.employeeName}</span>`,
+            positionDept: `${item.position || '-'} <small class="text-muted d-block">${item.department || '-'}</small>`,
+            contractType: item.contractType,
+            period: `<small class="text-secondary">${period}</small>`,
+            salary: `<span class="fw-bold text-success">${salaryFormatted}</span>`,
+            statusBadge: badge,
+            actions: actions
+        };
+    });
+
+    $('#table_allContracts').bootstrapTable('load', rows);
+};
+
+$('#filterContractSearch').on('input', renderContractsTable);
+
+const loadContractStats = () => {
+    google.script.run
+        .withSuccessHandler((res) => {
+            $('#kpiContractTotal').text(res.total || 0);
+            $('#kpiContractActive').text(res.active || 0);
+            $('#kpiContractPendingSign').text(res.pendingSign || 0);
+            $('#kpiContractExpired').text(res.expired || 0);
+        })
+        .getContractStatistics();
+};
+
+const terminateContract = (contractId) => {
+    Swal.fire({
+        title: 'ยืนยันการสิ้นสุดสัญญาจ้าง?',
+        text: 'คุณต้องการเปลี่ยนสถานะสัญญาจ้างนี้เป็น "สิ้นสุดสัญญา" ใช่หรือไม่?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#dc3545',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: '<i class="fa-solid fa-ban me-1"></i> ยืนยันสิ้นสุดสัญญา',
+        cancelButtonText: 'ยกเลิก'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            const UUID = localStorage.getItem('UUID');
+            loaderShow(1, 'กำลังอัปเดตสถานะสัญญา...');
+            google.script.run
+                .withSuccessHandler((res) => {
+                    loaderShow(0);
+                    if (res && res.status) {
+                        toastAlert(1, res.msg);
+                        loadContractHistory();
+                        loadContractStats();
+                    } else {
+                        toastAlert(0, (res && res.msg) || 'อัปเดตสถานะไม่สำเร็จ');
+                    }
+                })
+                .updateContractStatus(contractId, 'สิ้นสุดสัญญา', UUID);
+        }
+    });
+};
+
+// ==============================================================
+// 5. MY CONTRACTS
+// ==============================================================
+
+const loadMyContracts = () => {
+    const UUID = localStorage.getItem('UUID');
+    if (!UUID) return;
+
+    loaderShow(1, 'กำลังโหลดสัญญาของคุณ...');
+    google.script.run
+        .withSuccessHandler((res) => {
+            loaderShow(0);
+            contractCache.myContracts = res.myContracts || [];
+            renderMyContractsTable();
+        })
+        .withFailureHandler((err) => {
+            loaderShow(0);
+            toastAlert(0, 'ไม่สามารถโหลดสัญญาได้');
+        })
+        .getContracts(UUID);
+};
+
+const renderMyContractsTable = () => {
+    const rows = contractCache.myContracts.map(item => {
+        let signStatus = item.employeeSigned
+            ? '<span class="badge text-bg-success rounded-pill"><i class="fa-solid fa-check me-1"></i>ลงนามแล้ว</span>'
+            : '<span class="badge text-bg-warning rounded-pill"><i class="fa-solid fa-pen-nib me-1"></i>รอลูกจ้างลงนาม</span>';
+
+        const period = `${item.startDate || '-'} ถึง ${item.endDate || 'ไม่มีกำหนด'}`;
+        const salaryFormatted = (Number(item.salary) || 0).toLocaleString('th-TH') + ' บาท';
+
+        const actions = `
+            <button type="button" class="btn btn-sm btn-tone rounded-3 px-3 py-1 font-size-12" onclick="openContractDetailModal('${item.contractId}')">
+                <i class="fa-solid fa-eye me-1"></i> เปิดดูสัญญา
+            </button>
+        `;
+
+        return {
+            contractNo: `<span class="fw-bold font-monospace">${item.contractNo}</span>`,
+            contractType: item.contractType,
+            period: period,
+            salary: salaryFormatted,
+            signStatus: signStatus,
+            statusBadge: `<span class="badge text-bg-primary rounded-pill">${item.status}</span>`,
+            actions: actions
+        };
+    });
+
+    $('#table_myContracts').bootstrapTable('load', rows);
+};
+
+// ==============================================================
+// 6. CONTRACT MODAL, PRINT & E-SIGN
+// ==============================================================
+
+const openContractDetailModal = (contractId) => {
+    loaderShow(1, 'กำลังโหลดข้อมูลสัญญาจ้าง...');
+    google.script.run
+        .withSuccessHandler((res) => {
+            loaderShow(0);
+            if (!res.status) {
+                toastAlert(0, res.msg || 'ไม่พบสัญญาจ้าง');
+                return;
+            }
+
+            const c = res.data;
+            contractCache.currentContract = c;
+
+            populateContractModalView(c);
+            $('#contractPrintModal').modal('show');
+        })
+        .withFailureHandler((err) => {
+            loaderShow(0);
+            toastAlert(0, 'เกิดข้อผิดพลาด: ' + err.message);
+        })
+        .getContractDetail(contractId);
+};
+
+const openContractPreviewModalDirect = () => {
+    const now = new Date();
+    const thaiMonths = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+    const dateStr = `${now.getDate()} ${thaiMonths[now.getMonth()]} พ.ศ. ${now.getFullYear() + 543}`;
+
+    const draft = {
+        contractNo: $('#contractNo').val().trim() || 'CNTR-2026/ร่างตัวอย่าง',
+        employeeName: $('#contractEmployeeName').val().trim() || 'นายสมชาย ตัวอย่าง',
+        citizenID: $('#contractCitizenID').val().trim() || '1-xxxx-xxxxx-xx-x',
+        address: $('#contractAddress').val().trim() || 'สำนักงานใหญ่ กรุงเทพฯ',
+        position: $('#contractPosition').val().trim() || 'เจ้าหน้าที่บริหารงานทั่วไป',
+        department: $('#contractDepartment').val().trim() || 'ฝ่ายพัฒนาระบบ',
+        contractType: $('#contractType').val(),
+        startDate: $('#contractStartDate').val().trim() || '1 ธันวาคม 2569',
+        endDate: $('#contractEndDate').val().trim() || 'ไม่มีกำหนด',
+        salary: $('#contractSalary').val() || '35000',
+        probationDays: $('#contractProbationDays').val() || '90',
+        workTime: $('#contractWorkTime').val().trim() || 'จันทร์ - ศุกร์ เวลา 08:30 - 16:30 น.',
+        payDay: $('#contractPayDay').val().trim() || 'ทุกวันทำการสุดท้ายของเดือน',
+        notes: $('#contractNotes').val().trim(),
+        contractDateStr: dateStr,
+        employeeSigned: false,
+        agencyName: typeof title !== 'undefined' && title ? title : 'สำนักงานอิเล็กทรอนิกส์ E-Smart Office'
+    };
+
+    populateContractModalView(draft);
+    $('#btnSignContractModal').hide();
+    $('#contractPrintModal').modal('show');
+};
+
+const populateContractModalView = (c) => {
+    $('#modalViewContractNo').text(c.contractNo || 'CNTR-2026/XXXX');
+    $('#modalViewContractDate').text(c.contractDateStr || c.createdAt || '18 พฤศจิกายน 2569');
+    $('#modalViewAgencyName').text(c.agencyName || 'สำนักงานอิเล็กทรอนิกส์ E-Smart Office');
+    $('#modalViewAgencyPlace').text(c.agencyName || 'สำนักงานอิเล็กทรอนิกส์ E-Smart Office');
+
+    $('#modalViewEmployeeName').text(c.employeeName);
+    $('#modalViewCitizenID').text(c.citizenID || '-');
+    $('#modalViewAddress').text(c.address || '-');
+    $('#modalViewPosition').text(c.position);
+    $('#modalViewDepartment').text(c.department);
+    $('#modalViewContractType').text(c.contractType);
+    $('#modalViewStartDate').text(c.startDate);
+    $('#modalViewEndDateText').text(c.endDate && c.endDate !== 'ไม่มีกำหนด' ? `สิ้นสุดสัญญาวันที่ ${c.endDate}` : 'โดยไม่มีกำหนดเวลาสิ้นสุด');
+    $('#modalViewProbationDays').text(c.probationDays || 0);
+
+    const salaryNum = Number(c.salary) || 0;
+    $('#modalViewSalary').text(salaryNum.toLocaleString('th-TH', { minimumFractionDigits: 2 }));
+    $('#modalViewSalaryWords').text(typeof thaiNumberToText === 'function' ? thaiNumberToText(salaryNum) : '');
+
+    $('#modalViewPayDay').text(c.payDay || 'ทุกวันทำการสุดท้ายของเดือน');
+    $('#modalViewWorkTime').text(c.workTime || 'จันทร์ - ศุกร์ 08:30 - 16:30 น.');
+
+    if (c.notes) {
+        $('#modalViewSpecialNotesBlock').show();
+        $('#modalViewNotesText').text(c.notes);
+    } else {
+        $('#modalViewSpecialNotesBlock').hide();
+    }
+
+    $('#modalViewEmpSignName').text(`( ${c.employeeName} )`);
+
+    if (c.employeeSigned) {
+        $('#modalViewEmpSignatureStatus').html(`
+            <span class="text-success"><i class="fa-solid fa-check-circle me-1"></i>ลงนามแล้ว</span>
+            <small class="d-block text-muted" style="font-size: 11px;">(${c.employeeSignedAt || ''})</small>
+        `);
+        $('#btnSignContractModal').hide();
+    } else {
+        $('#modalViewEmpSignatureStatus').html(`
+            <span class="text-warning"><i class="fa-solid fa-clock me-1"></i>รอลูกจ้างลงนาม</span>
+        `);
+        $('#btnSignContractModal').show();
+    }
+
+    $('#modalViewContractCode').text(`CNTR-${(c.contractNo || '001').replace(/[^0-9]/g, '') || '2026'}-LEGAL`);
+};
+
+const signContractModalAction = () => {
+    if (!contractCache.currentContract || !contractCache.currentContract.contractId) {
+        toastAlert(0, 'ไม่สามารถลงนามในเอกสารร่างได้');
+        return;
+    }
+
+    Swal.fire({
+        title: 'ยืนยันการลงนามอิเล็กทรอนิกส์?',
+        text: 'คุณต้องการยืนยันการลงนามในสัญญาจ้างฉบับนี้ทางอิเล็กทรอนิกส์ใช่หรือไม่?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#198754',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: '<i class="fa-solid fa-signature me-1"></i> ยืนยันลงนาม',
+        cancelButtonText: 'ยกเลิก'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            const UUID = localStorage.getItem('UUID');
+            loaderShow(1, 'กำลังลงนามสัญญาอิเล็กทรอนิกส์...');
+            google.script.run
+                .withSuccessHandler((res) => {
+                    loaderShow(0);
+                    if (res && res.status) {
+                        toastAlert(1, res.msg);
+                        $('#contractPrintModal').modal('hide');
+                        loadContractHistory();
+                        loadMyContracts();
+                    } else {
+                        toastAlert(0, (res && res.msg) || 'ลงนามไม่สำเร็จ');
+                    }
+                })
+                .withFailureHandler((err) => {
+                    loaderShow(0);
+                    toastAlert(0, 'เกิดข้อผิดพลาด: ' + err.message);
+                })
+                .signContractByEmployee(contractCache.currentContract.contractId, UUID);
+        }
+    });
+};
+
+const printContractArea = () => {
+    if (typeof window.recordClientActivity === 'function') {
+        window.recordClientActivity('พิมพ์เอกสารสัญญาจ้างแรงงาน');
+    }
+    const printContent = document.getElementById('printableContractArea').innerHTML;
+    const printWindow = window.open('', '', 'width=950,height=1150');
+    const _p = window.SAFE_HTTPS_PROTOCOL || ('https:/' + '/');
+    const docHtml = [
+        '\x3chtml>',
+        '\x3chead>',
+        '\x3ctitle>พิมพ์สัญญาจ้างแรงงาน\x3c/title>',
+        '\x3clink rel="stylesheet" href="' + _p + 'cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">',
+        '\x3clink href="' + _p + 'fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">',
+        '\x3cstyle>',
+        'body { font-family: "Sarabun", sans-serif !important; background: #fff !important; color: #000 !important; margin: 0; padding: 30px; font-size: 15px; line-height: 1.8; }',
+        '@page { size: A4; margin: 1.5cm; }',
+        '#printableContractArea { width: 100% !important; border: none !important; box-shadow: none !important; padding: 0 !important; }',
+        '\x3c/style>',
+        '\x3c/head>',
+        '\x3cbody>',
+        '\x3cdiv id="printableContractArea">' + printContent + '\x3c/div>',
+        '\x3c/body>',
+        '\x3c/html>'
+    ].join('\n');
+
+    printWindow.document.write(docHtml);
+    printWindow.document.close();
+    printWindow.focus();
+    setTimeout(() => {
+        printWindow.print();
+        printWindow.close();
+    }, 400);
+};
+
+</script>

@@ -1,0 +1,1730 @@
+<div class="head-title">
+    <div class="left">
+        <h2 class="text-uppercase"><i class="fa-duotone fa-solid fa-gear"></i> การตั้งค่า Setting</h2>
+        <ul class="breadcrumb">
+            <li role="button" onclick="changePage(19)"> 
+                <a>การตั้งค่า</a>
+            </li>
+            <li><i class="fa-regular fa-chevron-right"></i></li>
+            <li role="button" onclick="changePage(19)">
+                <a id="textBreadcrumbSetting2">องค์กร</a>
+            </li>
+            <li><i class="fa-regular fa-chevron-right"></i></li>
+            <li>
+                <a class="active" id="textBreadcrumbSettingsub">หน่วยงาน</a>
+            </li>
+        </ul>
+    </div>
+    <div class="right d-flex align-items-center gap-2">         
+        <button class="btn btn-cancel rounded-4 px-3 py-2" onclick="changePage(19)">
+            <i class="fa-regular fa-arrow-left me-1"></i> ย้อนกลับ
+        </button>
+        <button class="btn btn-tone rounded-4 px-3 py-2" onclick="loadAllSystemSettings()">
+            <i class="fa-regular fa-rotate me-1"></i> รีเฟรชข้อมูล
+        </button>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- 1. หน่วยงาน (Organization Info & Work Rules) -->
+<!-- ========================================== -->
+<div class="data-contianer" style="display: none;" id="settingSubPage1">
+    <div class="datacontent overflow-x-hidden p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+            <div>
+                <h5 class="fw-semibold mb-1"><i class="fa-duotone fa-solid fa-buildings text-tone me-2"></i> ข้อมูลหน่วยงานและเงื่อนไขการทำงาน</h5>
+                <span class="text-secondary font-size-14 fw-light">ระบุข้อมูลพื้นฐาน ชื่อองค์กร ตราสัญลักษณ์ เวลาเข้า-ออกงาน และอัตราค่าล่วงเวลา</span>
+            </div>
+        </div>
+
+        <p class="fw-medium mb-3">ข้อมูลทั่วไปของระบบและหน่วยงาน</p>
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6">
+                <div class="inputGroup">
+                    <input type="text" id="orgSetting_Title" required="" class="inputForm" autocomplete="off" placeholder=" ">
+                    <i class="fa-regular field-icon fa-building"></i>
+                    <label for="orgSetting_Title">ชื่อระบบ (ภาษาไทย) *</label>
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="inputGroup">
+                    <input type="text" id="orgSetting_TitleEng" required="" class="inputForm" autocomplete="off" placeholder=" ">
+                    <i class="fa-regular field-icon fa-globe"></i>
+                    <label for="orgSetting_TitleEng">ชื่อระบบ (ภาษาอังกฤษ)</label>
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="inputGroup">
+                    <input type="text" id="orgSetting_AgencyName" required="" class="inputForm" autocomplete="off" placeholder=" ">
+                    <i class="fa-regular field-icon fa-sitemap"></i>
+                    <label for="orgSetting_AgencyName">ชื่อหน่วยงาน / บริษัท *</label>
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="inputGroup">
+                    <input type="text" id="orgSetting_RedirectUri" required="" class="inputForm" autocomplete="off" placeholder=" ">
+                    <i class="fa-regular field-icon fa-link"></i>
+                    <label for="orgSetting_RedirectUri">ลิงก์ระบบหลัก (Redirect URI)</label>
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="inputGroup">
+                    <input type="text" id="orgSetting_LogoSystem" required="" class="inputForm" autocomplete="off" placeholder=" ">
+                    <i class="fa-regular field-icon fa-image"></i>
+                    <label for="orgSetting_LogoSystem">ลิงก์โลโก้ระบบ (Logo URL)</label>
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="inputGroup">
+                    <input type="text" id="orgSetting_FaviconUrl" required="" class="inputForm" autocomplete="off" placeholder=" ">
+                    <i class="fa-regular field-icon fa-icons"></i>
+                    <label for="orgSetting_FaviconUrl">ลิงก์ไอคอนเบราว์เซอร์ (Favicon URL)</label>
+                </div>
+            </div>
+        </div>
+
+        <p class="fw-medium mb-2 mt-4">เงื่อนไขเวลาทำงานและค่าล่วงเวลา (Work Hours & OT)</p>
+        <div class="rounded-4 p-3 mb-3 border d-flex flex-wrap justify-content-between align-items-center gap-2" style="background: var(--tone-litle);">
+            <div class="form-check form-switch m-0">
+                <input class="form-check-input notice-tone-switch" type="checkbox" role="switch" id="orgSetting_UseEmployeeShift" checked onchange="onToggleUseEmployeeShiftMode()">
+                <label class="form-check-label fw-semibold font-size-14 ms-1" for="orgSetting_UseEmployeeShift">
+                    ใช้เวลาเข้า-ออกงานและเริ่มคิดโอทีตามกะของพนักงานแต่ละคน (Follow Employee Shift)
+                </label>
+                <div class="text-secondary font-size-12 ms-1 mt-1">
+                    กำหนดเวลาเข้างาน เวลาเลิกงาน อนุโลมสาย และเวลาเริ่มคิดโอที (OT) แยกตามแต่ละกะด้านล่างนี้ได้โดยตรง (เชื่อมข้อมูลอัตโนมัติกับเมนู <strong>กะการทำงาน</strong>)
+                </div>
+            </div>
+        </div>
+
+        <!-- Per-Shift Schedule Table (Shown when Follow Employee Shift is ON) -->
+        <div id="orgPerShiftScheduleBox" class="rounded-4 border p-3 mb-3" style="background: var(--bg-light);">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <div class="fw-semibold font-size-14"><i class="fa-duotone fa-solid fa-business-time text-tone me-2"></i> ตารางเวลาทำงานและเริ่มคิดโอทีแยกตามกะ</div>
+                    <div class="text-secondary font-size-12">แก้ไขเวลาของทุกกะได้โดยตรงที่นี่ แล้วกด <strong>บันทึกข้อมูลหน่วยงาน</strong> เพื่อบันทึกพร้อมกันทั้งหมด</div>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-tone rounded-pill px-3 py-1 font-size-12" onclick="openWorkShiftModal(null)">
+                    <i class="fa-solid fa-plus me-1"></i> เพิ่มกะใหม่
+                </button>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-custom align-middle mb-0" id="tableOrgPerShiftRules">
+                    <thead class="table-secondery">
+                        <tr>
+                            <th>ชื่อกะการทำงาน</th>
+                            <th style="width: 135px;">เวลาเข้างาน</th>
+                            <th style="width: 135px;">เวลาเลิกงาน</th>
+                            <th style="width: 120px;">อนุโลมสาย (นาที)</th>
+                            <th style="width: 135px;">เริ่มคิด OT</th>
+                            <th class="text-center" style="width: 90px;">สถานะ</th>
+                            <th class="text-center" style="width: 90px;">จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orgPerShiftTableBody">
+                        <tr><td colspan="7" class="text-center text-secondary py-3">กำลังโหลดตารางกะการทำงาน...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Global Fixed Work Time Row (Shown when Follow Employee Shift is OFF) -->
+        <div class="row g-3 mb-3 d-none" id="orgGlobalFixedTimeRow">
+            <div class="col-sm-3">
+                <div class="inputGroup">
+                    <input type="time" id="orgSetting_WorkStart" required="" class="inputForm" value="08:30" autocomplete="off" placeholder=" ">
+                    <label for="orgSetting_WorkStart" id="lblOrgWorkStart">เวลาเริ่มงานปกติ *</label>
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="inputGroup">
+                    <input type="time" id="orgSetting_WorkEnd" required="" class="inputForm" value="17:30" autocomplete="off" placeholder=" ">
+                    <label for="orgSetting_WorkEnd" id="lblOrgWorkEnd">เวลาเลิกงานปกติ *</label>
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="inputGroup">
+                    <input type="number" id="orgSetting_LateGraceMins" required="" class="inputForm" value="15" min="0" max="120" autocomplete="off" placeholder=" ">
+                    <label for="orgSetting_LateGraceMins">อนุโลมสายไม่เกิน (นาที)</label>
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="inputGroup">
+                    <input type="time" id="orgSetting_OtStart" required="" class="inputForm" value="18:00" autocomplete="off" placeholder=" ">
+                    <label for="orgSetting_OtStart">เวลาเริ่มคิดโอที (OT)</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- OT Multipliers (Applies to all shifts) -->
+        <div class="row g-3">
+            <div class="col-sm-6">
+                <div class="inputGroup">
+                    <input type="number" step="0.1" id="orgSetting_OtRateNormal" required="" class="inputForm" value="1.5" autocomplete="off" placeholder=" ">
+                    <label for="orgSetting_OtRateNormal">อัตราค่าล่วงเวลาวันทำงานปกติ (เท่าของค่าจ้าง)</label>
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="inputGroup">
+                    <input type="number" step="0.1" id="orgSetting_OtRateHoliday" required="" class="inputForm" value="3.0" autocomplete="off" placeholder=" ">
+                    <label for="orgSetting_OtRateHoliday">อัตราค่าล่วงเวลาวันหยุด (เท่าของค่าจ้าง)</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end align-items-center mt-4 pt-2">
+            <button type="button" class="btn btn-cancel rounded-3 px-4 py-2" onclick="changePage(19)">ยกเลิก</button>
+            <button type="button" class="btn btn-tone rounded-3 px-4 py-2 ms-2" id="btnSaveOrgSettings" onclick="saveOrgSettingsHandler()">
+                <i class="fa-regular fa-floppy-disk me-2"></i> บันทึกข้อมูลหน่วยงาน
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- 2. โครงสร้างองค์กร (Structure & Departments + Visual Org Chart) -->
+<!-- ========================================== -->
+<div class="data-contianer" style="display: none;" id="settingSubPage2">
+    <div class="datacontent overflow-x-hidden p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-2 border-bottom">
+            <div>
+                <h5 class="fw-semibold mb-1"><i class="fa-duotone fa-solid fa-sitemap text-tone me-2"></i> โครงสร้างองค์กรและแผนก</h5>
+                <span class="text-secondary font-size-14 fw-light">จัดการแผนก ฝ่ายงาน และแสดงผลเป็นแผนผังโครงสร้างองค์กรแบบลำดับชั้น</span>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill px-3 py-2" id="deptCountBadge">0 แผนก</span>
+                <div class="btn-group btn-group-sm" role="group">
+                    <button type="button" class="btn btn-tone active px-3" id="btnOrgViewChart" onclick="switchOrgViewMode('chart')">
+                        <i class="fa-solid fa-sitemap me-1"></i> แผนผังองค์กร
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary px-3" id="btnOrgViewTable" onclick="switchOrgViewMode('table')">
+                        <i class="fa-solid fa-table me-1"></i> ตาราง
+                    </button>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="printOrgChartDiagram()">
+                    <i class="fa-solid fa-print me-1"></i> พิมพ์แผนผัง
+                </button>
+            </div>
+        </div>
+
+        <!-- Visual Org Chart View (Default) -->
+        <div id="orgChartViewSection" class="mb-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                <div class="small text-secondary"><i class="fa-regular fa-diagram-project text-tone me-1"></i> คลิกที่ชื่อแผนกเพื่อย่อ/ขยายหน่วยงานย่อย</div>
+                <div class="d-flex align-items-center gap-1">
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-0" onclick="zoomOrgChart(-0.1)" title="ย่อ"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                    <span class="small text-secondary px-2" id="orgChartZoomLabel">100%</span>
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-0" onclick="zoomOrgChart(0.1)" title="ขยาย"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-0 ms-1" onclick="zoomOrgChart(0)" title="รีเซ็ต">100%</button>
+                </div>
+            </div>
+            <div class="org-chart-canvas rounded-4 p-4 border overflow-auto" id="orgChartCanvas">
+                <div id="orgChartTreeRoot" class="org-tree-scaler">
+                    <div class="text-center text-secondary py-5">
+                        <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+                        กำลังสร้างแผนผังโครงสร้างองค์กร...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table & Add Department Section -->
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="setting-box-card h-100">
+                    <p class="fw-medium mb-3"><i class="fa-regular fa-circle-plus text-tone me-2"></i> เพิ่มแผนก / หน่วยงานใหม่</p>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <div class="inputGroup">
+                                <input type="text" id="deptAdd_Code" required="" class="inputForm" autocomplete="off" placeholder=" ">
+                                <i class="fa-regular field-icon fa-hashtag"></i>
+                                <label for="deptAdd_Code">รหัสแผนก / ฝ่าย (เช่น IT, HR)</label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="inputGroup">
+                                <input type="text" id="deptAdd_Name" required="" class="inputForm" autocomplete="off" placeholder=" ">
+                                <i class="fa-regular field-icon fa-buildings"></i>
+                                <label for="deptAdd_Name">ชื่อแผนก / ส่วนงาน *</label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="inputGroup">
+                                <input type="text" id="deptAdd_Pos" required="" class="inputForm" autocomplete="off" placeholder=" ">
+                                <i class="fa-regular field-icon fa-user-tie"></i>
+                                <label for="deptAdd_Pos">ตำแหน่งงานในแผนก</label>
+                            </div>
+                        </div>
+                        <div class="col-12 mt-3">
+                            <button type="button" class="btn btn-tone rounded-3 w-100 py-2" onclick="addDepartmentHandler()">
+                                <i class="fa-solid fa-plus me-2"></i> เพิ่มแผนกในระบบ
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-8" id="orgTableViewSection" style="display: none;">
+                <div class="table-responsive">
+                    <table class="table table-custom align-middle mb-0" id="tableDepartments">
+                        <thead class="table-secondery">
+                            <tr>
+                                <th style="width: 10%;" class="text-center">ลำดับ</th>
+                                <th style="width: 30%;">ชื่อแผนก / ฝ่าย</th>
+                                <th style="width: 60%;">หน่วยงาน / ตำแหน่งงานที่สังกัด</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyDepartments">
+                            <tr>
+                                <td colspan="3" class="text-center text-secondary py-4">กำลังโหลดข้อมูลโครงสร้าง...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="col-lg-8" id="orgQuickStatsSection">
+                <div class="setting-box-card h-100 d-flex flex-column justify-content-center">
+                    <p class="fw-medium mb-3"><i class="fa-solid fa-chart-network text-tone me-2"></i> สรุปโครงสร้างองค์กรปัจจุบัน</p>
+                    <div class="row g-3 text-center" id="orgSummaryStatsRow">
+                        <div class="col-4">
+                            <div class="p-3 rounded-3 border border-secondary border-opacity-25">
+                                <div class="fs-3 fw-bold text-tone" id="orgStatDepts">0</div>
+                                <div class="small text-secondary">แผนก / ฝ่าย</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-3 rounded-3 border border-secondary border-opacity-25">
+                                <div class="fs-3 fw-bold text-success" id="orgStatUnits">0</div>
+                                <div class="small text-secondary">กลุ่มงาน / ตำแหน่ง</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-3 rounded-3 border border-secondary border-opacity-25">
+                                <div class="fs-3 fw-bold text-warning" id="orgStatStaff">0</div>
+                                <div class="small text-secondary">บุคลากรในระบบ</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- 3. ระดับตำแหน่ง (Position Levels) -->
+<!-- ========================================== -->
+<div class="data-contianer" style="display: none;" id="settingSubPage3">
+    <div class="datacontent overflow-x-hidden p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+            <div>
+                <h5 class="fw-semibold mb-1"><i class="fa-duotone fa-solid fa-arrow-up-right-dots text-tone me-2"></i> ระดับตำแหน่งและลำดับชั้น</h5>
+                <span class="text-secondary font-size-14 fw-light">กำหนดระดับและลำดับสายบังคับบัญชาสำหรับสิทธิ์การอนุมัติและการเลื่อนขั้น</span>
+            </div>
+        </div>
+
+        <div class="setting-item-container">
+            <div class="icon-wrapper"><span class="fw-semibold text-tone">L5</span></div>
+            <div class="setting-content">
+                <p class="setting-title">ระดับ 5 : ผู้บริหารระดับสูง / ผู้อำนวยการ (Executive / Director)</p>
+                <p class="setting-description">อนุมัติระดับสูงสุด, วางนโยบายองค์กร, เข้าถึงรายงานภาพรวมทั้งหมด</p>
+            </div>
+            <span class="badge text-bg-success">เปิดใช้งาน</span>
+        </div>
+
+        <div class="setting-item-container">
+            <div class="icon-wrapper"><span class="fw-semibold text-tone">L4</span></div>
+            <div class="setting-content">
+                <p class="setting-title">ระดับ 4 : ผู้จัดการแผนก (Department Manager)</p>
+                <p class="setting-description">อนุมัติคำขอลา, WFH, โอที และการเบิกจ่ายของพนักงานในแผนก</p>
+            </div>
+            <span class="badge text-bg-success">เปิดใช้งาน</span>
+        </div>
+
+        <div class="setting-item-container">
+            <div class="icon-wrapper"><span class="fw-semibold text-tone">L3</span></div>
+            <div class="setting-content">
+                <p class="setting-title">ระดับ 3 : หัวหน้างาน / ผู้ช่วยผู้จัดการ (Supervisor / Assistant Manager)</p>
+                <p class="setting-description">ตรวจสอบคำขอเบื้องต้นและกลั่นกรองงานก่อนส่งผู้จัดการ</p>
+            </div>
+            <span class="badge text-bg-success">เปิดใช้งาน</span>
+        </div>
+
+        <div class="setting-item-container">
+            <div class="icon-wrapper"><span class="fw-semibold text-tone">L2</span></div>
+            <div class="setting-content">
+                <p class="setting-title">ระดับ 2 : เจ้าหน้าที่ชำนาญการ (Senior Specialist)</p>
+                <p class="setting-description">พนักงานอาวุโส ปฏิบัติงานหลักและให้คำปรึกษาในทีม</p>
+            </div>
+            <span class="badge text-bg-success">เปิดใช้งาน</span>
+        </div>
+
+        <div class="setting-item-container mb-0">
+            <div class="icon-wrapper"><span class="fw-semibold text-tone">L1</span></div>
+            <div class="setting-content">
+                <p class="setting-title">ระดับ 1 : พนักงานปฏิบัติการ (Officer / Operational Staff)</p>
+                <p class="setting-description">พนักงานระดับเริ่มต้นและเจ้าหน้าที่ปฏิบัติการทั่วไป</p>
+            </div>
+            <span class="badge text-bg-success">เปิดใช้งาน</span>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- 4. ตำแหน่ง (Job Positions) -->
+<!-- ========================================== -->
+<div class="data-contianer" style="display: none;" id="settingSubPage4">
+    <div class="datacontent overflow-x-hidden p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+            <div>
+                <h5 class="fw-semibold mb-1"><i class="fa-duotone fa-solid fa-chair-office text-tone me-2"></i> ตำแหน่งงานในองค์กร</h5>
+                <span class="text-secondary font-size-14 fw-light">กำหนดรายชื่อตำแหน่งและสายงานสำหรับพนักงานในระบบ</span>
+            </div>
+            <button class="btn btn-tone rounded-3 px-4 py-2" onclick="showAddPositionPrompt()">
+                <i class="fa-solid fa-plus me-2"></i> เพิ่มตำแหน่ง
+            </button>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-custom align-middle mb-0" id="tablePositions">
+                <thead class="table-secondery">
+                    <tr>
+                        <th>ลำดับ</th>
+                        <th>ชื่อตำแหน่งงาน</th>
+                        <th>แผนก / สายงาน</th>
+                        <th>ระดับ</th>
+                        <th>สถานะ</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyPositions">
+                    <tr><td>1</td><td>ผู้จัดการฝ่ายบุคคล (HR Manager)</td><td>ฝ่ายทรัพยากรบุคคล</td><td><span class="badge text-bg-info">ระดับ 4</span></td><td><span class="badge text-bg-success">ใช้งาน</span></td></tr>
+                    <tr><td>2</td><td>เจ้าหน้าที่ฝ่ายบุคคล (HR Officer)</td><td>ฝ่ายทรัพยากรบุคคล</td><td><span class="badge text-bg-secondary">ระดับ 1</span></td><td><span class="badge text-bg-success">ใช้งาน</span></td></tr>
+                    <tr><td>3</td><td>ผู้จัดการฝ่ายไอที (IT Manager)</td><td>ฝ่ายเทคโนโลยีสารสนเทศ</td><td><span class="badge text-bg-info">ระดับ 4</span></td><td><span class="badge text-bg-success">ใช้งาน</span></td></tr>
+                    <tr><td>4</td><td>นักพัฒนาระบบ (Software Engineer)</td><td>ฝ่ายเทคโนโลยีสารสนเทศ</td><td><span class="badge text-bg-primary">ระดับ 2</span></td><td><span class="badge text-bg-success">ใช้งาน</span></td></tr>
+                    <tr><td>5</td><td>นักบัญชีและการเงิน (Accountant)</td><td>ฝ่ายการเงินและบัญชี</td><td><span class="badge text-bg-primary">ระดับ 2</span></td><td><span class="badge text-bg-success">ใช้งาน</span></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- 5. เวิร์กโฟลว์ (Approval Workflows) -->
+<!-- ========================================== -->
+<div class="data-contianer" style="display: none;" id="settingSubPage5">
+    <div class="datacontent overflow-x-hidden p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-2 border-bottom">
+            <div>
+                <h5 class="fw-semibold mb-1"><i class="fa-duotone fa-solid fa-arrow-progress text-tone me-2"></i> ตั้งค่าเวิร์กโฟลว์การอนุมัติเอกสาร</h5>
+                <span class="text-secondary font-size-14 fw-light">กำหนดลำดับขั้นการอนุมัติ ผู้อนุมัติสูงสุด และระยะเวลา SLA สำหรับคำขอแต่ละประเภท</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span id="wfUpdatedBadge" class="small text-secondary"></span>
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="resetWorkflowSettingsDefaults()">
+                    <i class="fa-solid fa-rotate-left me-1"></i> คืนค่าเริ่มต้น
+                </button>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="inputGroup">
+                    <select id="wf_leave" class="inputForm" required="" onchange="renderWorkflowPreviewDiagram()">
+                        <option value="auto">อนุมัติอัตโนมัติ (ไม่ต้องรออนุมัติ)</option>
+                        <option value="1-step">1 ขั้นตอน : หัวหน้างานโดยตรงอนุมัติทันที</option>
+                        <option value="2-step" selected>2 ขั้นตอน : หัวหน้างานอนุมัติ → ฝ่ายบุคคล (HR) ตรวจสอบ</option>
+                        <option value="3-step">3 ขั้นตอน : หัวหน้างาน → HR → ผู้อนุมัติสูงสุด</option>
+                    </select>
+                    <label for="wf_leave">การลางาน (Leave Request) *</label>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="inputGroup">
+                    <select id="wf_wfh" class="inputForm" required="" onchange="renderWorkflowPreviewDiagram()">
+                        <option value="auto">อนุมัติอัตโนมัติ (ไม่ต้องรออนุมัติ)</option>
+                        <option value="1-step" selected>1 ขั้นตอน : หัวหน้างานโดยตรงอนุมัติทันที</option>
+                        <option value="2-step">2 ขั้นตอน : หัวหน้างานอนุมัติ → ฝ่ายบุคคล (HR) ตรวจสอบ</option>
+                        <option value="3-step">3 ขั้นตอน : หัวหน้างาน → HR → ผู้อนุมัติสูงสุด</option>
+                    </select>
+                    <label for="wf_wfh">ปฏิบัติงานนอกสถานที่ (WFH / Onsite) *</label>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="inputGroup">
+                    <select id="wf_ot" class="inputForm" required="" onchange="renderWorkflowPreviewDiagram()">
+                        <option value="auto">อนุมัติอัตโนมัติ (ไม่ต้องรออนุมัติ)</option>
+                        <option value="1-step">1 ขั้นตอน : หัวหน้างานอนุมัติทันที</option>
+                        <option value="2-step" selected>2 ขั้นตอน : หัวหน้างานอนุมัติ → ฝ่ายบุคคล (HR) คำนวณเบี้ยเลี้ยง</option>
+                        <option value="3-step">3 ขั้นตอน : หัวหน้างาน → HR → ผู้อนุมัติสูงสุด</option>
+                    </select>
+                    <label for="wf_ot">การทำโอที (Overtime Request) *</label>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="inputGroup">
+                    <select id="wf_expense" class="inputForm" required="" onchange="renderWorkflowPreviewDiagram()">
+                        <option value="auto">อนุมัติอัตโนมัติ (ไม่ต้องรออนุมัติ)</option>
+                        <option value="1-step">1 ขั้นตอน : หัวหน้างานอนุมัติ</option>
+                        <option value="2-step" selected>2 ขั้นตอน : หัวหน้างานอนุมัติ → ฝ่ายการเงิน (Finance) จ่ายเงิน</option>
+                        <option value="3-step">3 ขั้นตอน : หัวหน้างาน → การเงิน → ผู้อนุมัติสูงสุด</option>
+                    </select>
+                    <label for="wf_expense">ค่าใช้จ่าย & เบิกเงิน (Expense Claims) *</label>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="inputGroup">
+                    <select id="wf_shift" class="inputForm" required="" onchange="renderWorkflowPreviewDiagram()">
+                        <option value="auto">อนุมัติอัตโนมัติ (ไม่ต้องรออนุมัติ)</option>
+                        <option value="1-step" selected>1 ขั้นตอน : หัวหน้างานอนุมัติทันที</option>
+                        <option value="2-step">2 ขั้นตอน : หัวหน้างานอนุมัติ → ฝ่ายบุคคล (HR) บันทึกระบบ</option>
+                        <option value="3-step">3 ขั้นตอน : หัวหน้างาน → HR → ผู้อนุมัติสูงสุด</option>
+                    </select>
+                    <label for="wf_shift">เปลี่ยนกะ / แก้ไขเวลาทำงาน *</label>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="inputGroup">
+                    <select id="wf_welfare" class="inputForm" required="" onchange="renderWorkflowPreviewDiagram()">
+                        <option value="auto">อนุมัติอัตโนมัติ</option>
+                        <option value="1-step">1 ขั้นตอน : ฝ่ายบุคคล (HR) อนุมัติทันที</option>
+                        <option value="2-step" selected>2 ขั้นตอน : ฝ่ายบุคคล (HR) ตรวจสอบ → ฝ่ายการเงินจ่ายเงิน</option>
+                        <option value="3-step">3 ขั้นตอน : HR → การเงิน → ผู้อนุมัติสูงสุด</option>
+                    </select>
+                    <label for="wf_welfare">การเบิกสวัสดิการ (Welfare Claims) *</label>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="inputGroup">
+                    <select id="wf_car" class="inputForm" required="" onchange="renderWorkflowPreviewDiagram()">
+                        <option value="auto">อนุมัติอัตโนมัติ (จองใช้รถได้ทันที)</option>
+                        <option value="1-step" selected>1 ขั้นตอน : หัวหน้างาน / ผู้ดูแลรถอนุมัติทันที</option>
+                        <option value="2-step">2 ขั้นตอน : หัวหน้างาน → ฝ่ายธุรการ/ยานพาหนะอนุมัติ</option>
+                    </select>
+                    <label for="wf_car">การจองรถส่วนกลาง (Reserve Car) *</label>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="inputGroup">
+                    <input type="email" id="wf_super_approver" list="wfSuperApproverList" class="inputForm" autocomplete="off" placeholder=" " oninput="renderWorkflowPreviewDiagram()">
+                    <datalist id="wfSuperApproverList"></datalist>
+                    <i class="fa-regular field-icon fa-user-shield"></i>
+                    <label for="wf_super_approver">อีเมลผู้อนุมัติลำดับสูงสุด (Super Approver)</label>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="inputGroup">
+                    <input type="number" id="wf_sla_days" class="inputForm" min="1" max="30" value="3" placeholder=" ">
+                    <i class="fa-regular field-icon fa-hourglass-half"></i>
+                    <label for="wf_sla_days">ระยะเวลา SLA พิจารณา (วันทำการ)</label>
+                </div>
+            </div>
+            <div class="col-md-8 d-flex flex-wrap align-items-center gap-4 ps-md-3">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="wf_auto_escalate">
+                    <label class="form-check-label small" for="wf_auto_escalate">ส่งต่อ Super Approver อัตโนมัติเมื่อเกินกำหนด SLA</label>
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="wf_notify_approver" checked>
+                    <label class="form-check-label small" for="wf_notify_approver">แจ้งเตือนผู้อนุมัติทันทีเมื่อมีคำขอใหม่</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Visual Workflow Summary -->
+        <div class="setting-box-card mt-4 p-3 rounded-4">
+            <div class="small fw-semibold mb-2 text-tone"><i class="fa-solid fa-diagram-next me-1"></i> ตัวอย่างสายการอนุมัติที่ตั้งค่าไว้ (Live Preview)</div>
+            <div id="wfLivePreviewContainer" class="row g-2 small"></div>
+        </div>
+
+        <div class="d-flex justify-content-end align-items-center mt-4 pt-2">
+            <button type="button" class="btn btn-cancel rounded-3 px-4 py-2" onclick="changePage(19)">ยกเลิก</button>
+            <button type="button" class="btn btn-tone rounded-3 px-4 py-2 ms-2" id="btnSaveWorkflowSettings" onclick="saveWorkflowSettingsHandler()">
+                <i class="fa-regular fa-floppy-disk me-2"></i> บันทึกเวิร์กโฟลว์
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- 6. แจ้งเตือน (Notifications: LINE, Discord, Telegram) -->
+<!-- ========================================== -->
+<div class="data-contianer" style="display: none;" id="settingSubPage6">
+    <div class="datacontent overflow-x-hidden p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+            <div>
+                <h5 class="fw-semibold mb-1"><i class="fa-duotone fa-solid fa-bell text-tone me-2"></i> ตั้งค่าการแจ้งเตือนแบบเรียลไทม์</h5>
+                <span class="text-secondary font-size-14 fw-light">เชื่อมต่อ LINE Notify, Discord Webhook, หรือ Telegram Bot เพื่อแจ้งเตือนอัตโนมัติ</span>
+            </div>
+        </div>
+
+        <p class="fw-medium mb-3">ช่องทางการเชื่อมต่อภายนอก (Webhook & Bot API)</p>
+        <div class="row g-3 mb-4">
+            <!-- LINE Notify -->
+            <div class="col-md-12">
+                <div class="setting-box-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="fw-medium"><i class="fa-brands fa-line fa-lg text-success me-2"></i> LINE Notify Token</span>
+                        <button type="button" class="btn btn-outline-tone rounded-3 px-3 py-1" onclick="testNotificationHandler('line')">
+                            <i class="fa-regular fa-paper-plane me-1"></i> ทดสอบส่ง LINE
+                        </button>
+                    </div>
+                    <div class="inputGroup">
+                        <input type="text" id="noti_line_token" required="" class="inputForm" autocomplete="off" placeholder=" ">
+                        <i class="fa-regular field-icon fa-key"></i>
+                        <label for="noti_line_token">ระบุ LINE Notify Token</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Discord Webhook -->
+            <div class="col-md-12">
+                <div class="setting-box-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="fw-medium"><i class="fa-brands fa-discord fa-lg me-2" style="color: #5865F2;"></i> Discord Webhook URL</span>
+                        <button type="button" class="btn btn-outline-tone rounded-3 px-3 py-1" onclick="testNotificationHandler('discord')">
+                            <i class="fa-regular fa-paper-plane me-1"></i> ทดสอบส่ง Discord
+                        </button>
+                    </div>
+                    <div class="inputGroup">
+                        <input type="text" id="noti_discord_webhook" required="" class="inputForm" autocomplete="off" placeholder=" ">
+                        <i class="fa-regular field-icon fa-link"></i>
+                        <label for="noti_discord_webhook">ระบุ Discord Webhook URL (https://discord.com/api/webhooks/...)</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Telegram Bot -->
+            <div class="col-md-12">
+                <div class="setting-box-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="fw-medium"><i class="fa-brands fa-telegram fa-lg text-info me-2"></i> Telegram Bot & Chat ID</span>
+                        <button type="button" class="btn btn-outline-tone rounded-3 px-3 py-1" onclick="testNotificationHandler('telegram')">
+                            <i class="fa-regular fa-paper-plane me-1"></i> ทดสอบส่ง Telegram
+                        </button>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-7">
+                            <div class="inputGroup">
+                                <input type="text" id="noti_telegram_token" required="" class="inputForm" autocomplete="off" placeholder=" ">
+                                <i class="fa-regular field-icon fa-robot"></i>
+                                <label for="noti_telegram_token">Telegram Bot Token (เช่น 123456:ABC-DEF...)</label>
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="inputGroup">
+                                <input type="text" id="noti_telegram_chatid" required="" class="inputForm" autocomplete="off" placeholder=" ">
+                                <i class="fa-regular field-icon fa-comments"></i>
+                                <label for="noti_telegram_chatid">Chat ID / Group ID (เช่น -100123456)</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <p class="fw-medium mb-3">เหตุการณ์ที่ต้องการให้แจ้งเตือนอัตโนมัติ</p>
+        <div class="row g-2 mb-3">
+            <div class="col-md-6">
+                <div class="setting-item-container mb-2">
+                    <div class="icon-wrapper"><i class="fa-regular fa-file-circle-plus text-tone"></i></div>
+                    <div class="setting-content">
+                        <p class="setting-title">เมื่อมีคำขออนุญาตใหม่</p>
+                        <p class="setting-description">แจ้งเตือนผู้อนุมัติเมื่อมีคำขอลางาน, WFH, โอที หรือเบิกจ่าย</p>
+                    </div>
+                    <div class="form-check form-switch m-0">
+                        <input class="form-check-input" type="checkbox" id="noti_on_request" checked>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="setting-item-container mb-2">
+                    <div class="icon-wrapper"><i class="fa-regular fa-circle-check text-tone"></i></div>
+                    <div class="setting-content">
+                        <p class="setting-title">เมื่อคำขอได้รับการอนุมัติ / ปฏิเสธ</p>
+                        <p class="setting-description">แจ้งเตือนกลับไปยังพนักงานผู้ยื่นคำขอทันที</p>
+                    </div>
+                    <div class="form-check form-switch m-0">
+                        <input class="form-check-input" type="checkbox" id="noti_on_approve" checked>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="setting-item-container mb-2">
+                    <div class="icon-wrapper"><i class="fa-regular fa-clock text-tone"></i></div>
+                    <div class="setting-content">
+                        <p class="setting-title">การลงเวลาเข้า-ออกงาน</p>
+                        <p class="setting-description">แจ้งเตือนการลงเวลาเข้างานสายหรือออกก่อนเวลา</p>
+                    </div>
+                    <div class="form-check form-switch m-0">
+                        <input class="form-check-input" type="checkbox" id="noti_on_attendance" checked>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="setting-item-container mb-2">
+                    <div class="icon-wrapper"><i class="fa-regular fa-bullhorn text-tone"></i></div>
+                    <div class="setting-content">
+                        <p class="setting-title">ข่าวประกาศประชาสัมพันธ์</p>
+                        <p class="setting-description">แจ้งเตือนเมื่อมีประกาศหรือข่าวสารใหม่จากองค์กร</p>
+                    </div>
+                    <div class="form-check form-switch m-0">
+                        <input class="form-check-input" type="checkbox" id="noti_on_news" checked>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end align-items-center mt-3">
+            <button type="button" class="btn btn-cancel rounded-3 px-4 py-2" onclick="changePage(19)">ยกเลิก</button>
+            <button type="button" class="btn btn-tone rounded-3 px-4 py-2 ms-2" id="btnSaveNotificationSettings" onclick="saveNotificationSettingsHandler()">
+                <i class="fa-regular fa-floppy-disk me-2"></i> บันทึกการตั้งค่าแจ้งเตือน
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- 7. กะการทำงาน (Work Shifts) -->
+<!-- ========================================== -->
+<div class="data-contianer" style="display: none;" id="settingSubPage7">
+    <div class="datacontent overflow-x-hidden p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-2 border-bottom">
+            <div>
+                <h5 class="fw-semibold mb-1"><i class="fa-duotone fa-solid fa-business-time text-tone me-2"></i> กะการทำงาน (Work Shifts)</h5>
+                <span class="text-secondary font-size-14 fw-light">กำหนดเวลาเข้างาน เวลาเลิกงาน และช่วงเวลาพักสำหรับแต่ละกะ (ใช้เป็นฐานอ้างอิงเวลาเข้า-ออกงานและคำนวณมาสายทั้งระบบ)</span>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="badge rounded-pill expense-count-pill px-3 py-2" id="workShiftCountBadge">4 กะ</span>
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-2" onclick="resetWorkShiftsDefaults()">
+                    <i class="fa-solid fa-rotate-left me-1"></i> คืนค่าเริ่มต้น
+                </button>
+                <button type="button" class="btn btn-sm btn-tone rounded-pill px-4 py-2" onclick="openWorkShiftModal(null)">
+                    <i class="fa-solid fa-plus me-1"></i> เพิ่มกะทำงาน
+                </button>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-custom align-middle mb-0" id="tableWorkShifts">
+                <thead class="table-secondery">
+                    <tr>
+                        <th style="width: 60px;">ลำดับ</th>
+                        <th>ชื่อกะการทำงาน</th>
+                        <th>เวลาเข้างาน</th>
+                        <th>เวลาเลิกงาน</th>
+                        <th>เวลาพัก</th>
+                        <th>อนุโลมสาย</th>
+                        <th>เริ่มคิด OT</th>
+                        <th class="text-center">สถานะ</th>
+                        <th class="text-center" style="width: 150px;">จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyWorkShifts">
+                    <tr><td>1</td><td class="fw-medium">กะปกติ (Normal Shift)</td><td>08:30</td><td>17:30</td><td>12:00 - 13:00 (1 ชม.)</td><td class="text-center"><span class="badge text-bg-success rounded-pill px-3">ใช้งาน</span></td><td class="text-center">-</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mt-3 pt-2 small text-secondary">
+            <i class="fa-regular fa-circle-info me-1 text-tone"></i>
+            เมื่อเพิ่มหรือแก้ไขเวลาของกะการทำงานในหน้านี้ ระบบจะอัปเดตตัวเลือกกะงานในหน้า <strong>โปรไฟล์พนักงาน</strong>, <strong>กำหนดกะพนักงาน</strong>, <strong>ขอเปลี่ยนกะ</strong> และ <strong>คำนวณเวลาเข้า-ออกงาน / มาสาย / กลับก่อน</strong> ของพนักงานที่อยู่ในกะนั้นโดยอัตโนมัติ
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- 8. วันหยุด (Holiday Calendar) -->
+<!-- ========================================== -->
+<div class="data-contianer" style="display: none;" id="settingSubPage8">
+    <div class="datacontent overflow-x-hidden p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+            <div>
+                <h5 class="fw-semibold mb-1"><i class="fa-duotone fa-solid fa-calendar-days text-tone me-2"></i> ปฏิทินวันหยุดประจำปี</h5>
+                <span class="text-secondary font-size-14 fw-light">จัดการวันหยุดตามประเพณีและวันหยุดพิเศษของหน่วยงาน</span>
+            </div>
+            <span class="badge text-bg-primary" id="holidayCountBadge">0 วัน</span>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="setting-box-card h-100">
+                    <p class="fw-medium mb-3"><i class="fa-regular fa-calendar-plus text-tone me-2"></i> เพิ่มวันหยุดใหม่</p>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <div class="inputGroup">
+                                <input type="date" id="holidayAdd_Date" required="" class="inputForm" autocomplete="off" placeholder=" ">
+                                <label for="holidayAdd_Date">วันที่หยุด *</label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="inputGroup">
+                                <input type="text" id="holidayAdd_Title" required="" class="inputForm" autocomplete="off" placeholder=" ">
+                                <i class="fa-regular field-icon fa-calendar-star"></i>
+                                <label for="holidayAdd_Title">ชื่อวันหยุด *</label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="inputGroup">
+                                <select id="holidayAdd_Type" class="inputForm" required="">
+                                    <option value="วันหยุดตามประเพณี">วันหยุดตามประเพณี</option>
+                                    <option value="วันหยุดราชการ">วันหยุดราชการ</option>
+                                    <option value="วันหยุดพิเศษบริษัท">วันหยุดพิเศษบริษัท</option>
+                                </select>
+                                <label for="holidayAdd_Type">ประเภทวันหยุด</label>
+                            </div>
+                        </div>
+                        <div class="col-12 mt-3">
+                            <button type="button" class="btn btn-tone rounded-3 w-100 py-2" onclick="addHolidayHandler()">
+                                <i class="fa-solid fa-plus me-2"></i> บันทึกวันหยุด
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <div class="table-responsive">
+                    <table class="table table-custom align-middle mb-0" id="tableHolidays">
+                        <thead class="table-secondery">
+                            <tr>
+                                <th style="width: 10%;">ลำดับ</th>
+                                <th style="width: 30%;">วันที่</th>
+                                <th style="width: 45%;">ชื่อวันหยุด</th>
+                                <th style="width: 15%; text-align: center;">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyHolidays">
+                            <tr>
+                                <td colspan="4" class="text-center text-secondary py-4">กำลังโหลดข้อมูลวันหยุด...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- 9. ประเภทการลา (Leave Types & Policy) -->
+<!-- ========================================== -->
+<div class="data-contianer" style="display: none;" id="settingSubPage9">
+    <div class="datacontent overflow-x-hidden p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom gap-2">
+            <div>
+                <h5 class="fw-semibold mb-1"><i class="fa-duotone fa-solid fa-plane-departure text-tone me-2"></i> สิทธิ์และประเภทการลา</h5>
+                <span class="text-secondary font-size-14 fw-light">กำหนดโควตาจำนวนวันลาต่อปีและเงื่อนไขการแนบเอกสารประกอบ</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-3 py-2 font-size-13" onclick="loadLeavePoliciesTable()">
+                    <i class="fa-solid fa-rotate me-1"></i> รีเฟรช
+                </button>
+                <button type="button" class="btn btn-tone rounded-pill px-3 py-2 font-size-13" onclick="openAddLeavePolicyModal()">
+                    <i class="fa-solid fa-plus me-1"></i> เพิ่มประเภทการลา
+                </button>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-custom align-middle mb-0" id="table_LeavePolicies">
+                <thead class="table-secondery">
+                    <tr>
+                        <th>ประเภทการลา</th>
+                        <th>โควตาสูงสุด / ปี</th>
+                        <th>การจ่ายค่าจ้าง</th>
+                        <th>เงื่อนไขเอกสาร</th>
+                        <th class="text-center">สถานะ</th>
+                        <th class="text-center">การจัดการ</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyLeavePolicies">
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-secondary">
+                            <i class="fa-solid fa-spinner fa-spin me-2"></i> กำลังโหลดข้อมูลประเภทการลา...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- 10. สถานที่ทำงาน & พิกัด GPS (Workplace Geofencing) -->
+<!-- ========================================== -->
+<div class="data-contianer" style="display: none;" id="settingSubPage10">
+    <div class="datacontent overflow-x-hidden p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+            <div>
+                <h5 class="fw-semibold mb-1"><i class="fa-duotone fa-solid fa-location-dot text-tone me-2"></i> พิกัดสถานที่ทำงานและรัศมีลงเวลา</h5>
+                <span class="text-secondary font-size-14 fw-light">กำหนดจุดพิกัด GPS ละติจูด ลองจิจูด และระยะทางที่อนุญาตให้กดลงเวลาเข้า-ออกงาน</span>
+            </div>
+            <button type="button" class="btn btn-outline-tone rounded-3 px-3 py-2" id="btnGetCurrentGPS" onclick="fetchDeviceCurrentGPS()">
+                <i class="fa-solid fa-crosshairs me-1"></i> ดึงพิกัดจากตำแหน่งปัจจุบัน
+            </button>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="inputGroup">
+                    <input type="text" id="gps_workplace_name" required="" class="inputForm" value="สำนักงานใหญ่ (Headquarters)" autocomplete="off" placeholder=" ">
+                    <i class="fa-regular field-icon fa-building-circle-check"></i>
+                    <label for="gps_workplace_name">ชื่อสถานที่ทำงาน *</label>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="inputGroup">
+                    <input type="number" id="gps_radius" required="" class="inputForm" value="150" min="10" max="5000" autocomplete="off" placeholder=" ">
+                    <i class="fa-regular field-icon fa-circle-dot"></i>
+                    <label for="gps_radius">รัศมีที่อนุญาตให้ลงเวลาได้ (เมตร) *</label>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="inputGroup">
+                    <input type="text" id="gps_lat" required="" class="inputForm" value="13.7563" autocomplete="off" placeholder=" ">
+                    <i class="fa-regular field-icon fa-location-crosshairs"></i>
+                    <label for="gps_lat">พิกัดละติจูด (Latitude) *</label>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="inputGroup">
+                    <input type="text" id="gps_lng" required="" class="inputForm" value="100.5018" autocomplete="off" placeholder=" ">
+                    <i class="fa-regular field-icon fa-compass"></i>
+                    <label for="gps_lng">พิกัดลองจิจูด (Longitude) *</label>
+                </div>
+            </div>
+        </div>
+
+        <div id="gpsStatusFeedback" class="font-size-14 mt-2"></div>
+
+        <div class="setting-item-container mt-3">
+            <div class="icon-wrapper"><i class="fa-regular fa-laptop-house text-tone"></i></div>
+            <div class="setting-content">
+                <p class="setting-title">อนุญาตให้ลงเวลานอกสถานที่สำหรับ WFH</p>
+                <p class="setting-description">พนักงานที่ได้รับอนุมัติปฏิบัติงานนอกสถานที่ (WFH) สามารถลงเวลานอกรัศมีที่กำหนดได้</p>
+            </div>
+            <div class="form-check form-switch m-0">
+                <input class="form-check-input" type="checkbox" id="gps_allow_wfh" checked>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end align-items-center mt-4 pt-2">
+            <button type="button" class="btn btn-cancel rounded-3 px-4 py-2" onclick="changePage(19)">ยกเลิก</button>
+            <button type="button" class="btn btn-tone rounded-3 px-4 py-2 ms-2" id="btnSaveGpsSettings" onclick="saveWorkplaceGpsHandler()">
+                <i class="fa-regular fa-floppy-disk me-2"></i> บันทึกพิกัดสถานที่ทำงาน
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- 11. บทบาท (Roles & Groups) -->
+<!-- ========================================== -->
+<div class="data-contianer" style="display: none;" id="settingSubPage11">
+    <div class="datacontent overflow-x-hidden p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-2 border-bottom">
+            <div>
+                <h5 class="fw-semibold mb-1"><i class="fa-duotone fa-solid fa-users-gear text-tone me-2"></i> บทบาทและกลุ่มผู้ใช้งาน</h5>
+                <span class="text-secondary font-size-14 fw-light">เพิ่ม แก้ไข ปรับระดับสิทธิ์ และเปิด/ปิดการใช้งานบทบาทผู้ใช้งานภายในระบบ</span>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="badge rounded-pill expense-count-pill px-3 py-2" id="roleCountBadge">5 บทบาท</span>
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-2" onclick="resetUserRolesDefaults()">
+                    <i class="fa-solid fa-rotate-left me-1"></i> คืนค่าเริ่มต้น
+                </button>
+                <button type="button" class="btn btn-sm btn-tone rounded-pill px-4 py-2" onclick="openRoleEditorModal(null)">
+                    <i class="fa-solid fa-plus me-1"></i> เพิ่มบทบาทใหม่
+                </button>
+            </div>
+        </div>
+
+        <div id="rolesListContainer" class="d-flex flex-column gap-3">
+            <div class="text-center py-4 text-secondary">
+                <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+                กำลังโหลดข้อมูลบทบาทและกลุ่มผู้ใช้งาน...
+            </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2 small text-secondary">
+            <div>
+                <i class="fa-regular fa-circle-info me-1 text-tone"></i>
+                บทบาทที่เปิดใช้งานจะถูกนำไปแสดงเป็นตัวเลือกในหน้า <strong>จัดการบทบาทผู้ใช้งาน</strong> อัตโนมัติ (บทบาท <strong>Admin</strong> ถูกล็อกไม่ให้ลบหรือปิดใช้งาน)
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- 12. บทบาทผู้ใช้ (User Role Assignment) -->
+<!-- ========================================== -->
+<div class="data-contianer" style="display: none;" id="settingSubPage12">
+    <div class="datacontent overflow-x-hidden p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-3 border-bottom">
+            <div>
+                <h5 class="fw-semibold mb-1"><i class="fa-duotone fa-solid fa-user-shield text-tone me-2"></i> จัดการบทบาทและสิทธิ์ผู้ใช้งาน</h5>
+                <span class="text-secondary font-size-14 fw-light">ค้นหาชื่อพนักงานแล้วเลือกเปลี่ยนระดับสิทธิ์ได้ทันทีในคลิกเดียว (ไม่ต้องคัดลอก UUID)</span>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-2" onclick="loadUserRoleDirectory(true)">
+                    <i class="fa-solid fa-rotate me-1"></i> โหลดรายชื่อใหม่
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-tone rounded-pill px-3 py-2" onclick="changePage(22)">
+                    <i class="fa-regular fa-users me-1"></i> หน้าผู้ใช้งานทั้งหมด
+                </button>
+            </div>
+        </div>
+
+        <!-- Filter Pills + Live Search -->
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <div class="d-flex flex-wrap align-items-center gap-2" id="userRoleFilterPills">
+                <button type="button" class="role-filter-pill active" data-role-filter="all" onclick="setUserRoleFilterPill('all')">
+                    ทั้งหมด <span class="role-pill-cnt" id="roleCntAll">0</span>
+                </button>
+                <button type="button" class="role-filter-pill" data-role-filter="1" onclick="setUserRoleFilterPill('1')">
+                    Admin (1) <span class="role-pill-cnt" id="roleCnt1">0</span>
+                </button>
+                <button type="button" class="role-filter-pill" data-role-filter="2" onclick="setUserRoleFilterPill('2')">
+                    HR (2) <span class="role-pill-cnt" id="roleCnt2">0</span>
+                </button>
+                <button type="button" class="role-filter-pill" data-role-filter="3" onclick="setUserRoleFilterPill('3')">
+                    Manager (3) <span class="role-pill-cnt" id="roleCnt3">0</span>
+                </button>
+                <button type="button" class="role-filter-pill" data-role-filter="4" onclick="setUserRoleFilterPill('4')">
+                    ระดับกลาง (4) <span class="role-pill-cnt" id="roleCnt4">0</span>
+                </button>
+                <button type="button" class="role-filter-pill" data-role-filter="5" onclick="setUserRoleFilterPill('5')">
+                    ระดับต้น (5) <span class="role-pill-cnt" id="roleCnt5">0</span>
+                </button>
+            </div>
+            <div class="position-relative" style="min-width: 260px; flex: 1; max-width: 340px;">
+                <i class="fa-solid fa-magnifying-glass position-absolute text-secondary" style="left: 14px; top: 50%; transform: translateY(-50%); font-size: 13px;"></i>
+                <input type="text" id="userRoleSearchInput" class="form-control form-control-sm rounded-pill ps-5 pe-3 py-2"
+                    placeholder="ค้นหาชื่อ, ชื่อผู้ใช้, แผนก หรือตำแหน่ง..." oninput="renderUserRoleDirectory()">
+            </div>
+        </div>
+
+        <!-- Contextual Bulk Action Bar (hidden until >= 1 user checked) -->
+        <div id="userRoleBulkBar" class="role-bulk-bar d-none mb-3">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge rounded-pill bg-primary px-3 py-2" id="userRoleSelectedCount">เลือก 0 คน</span>
+                    <span class="small text-secondary">เปลี่ยนสิทธิ์พร้อมกันเป็น:</span>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <select id="bulkRoleAssignSelect" class="form-select form-select-sm rounded-pill" style="min-width: 220px;">
+                        <option value="1">Admin (สิทธิ์ 1: แอดมินดูแลระบบ)</option>
+                        <option value="2">HR (สิทธิ์ 2: ระดับผู้เชี่ยวชาญ)</option>
+                        <option value="3">Manager (สิทธิ์ 3: ระดับสูง)</option>
+                        <option value="4">Employee (สิทธิ์ 4: ระดับกลาง)</option>
+                        <option value="5" selected>Employee (สิทธิ์ 5: ระดับต้น)</option>
+                    </select>
+                    <button type="button" class="btn btn-sm btn-tone rounded-pill px-4 py-1" onclick="applyBulkUserRoleUpdate()">
+                        <i class="fa-solid fa-check-double me-1"></i> อัปเดตที่เลือก
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1" onclick="clearUserRoleSelection()">
+                        ยกเลิก
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Role Directory Table -->
+        <div class="table-responsive">
+            <table class="table table-custom align-middle mb-0" id="table_UserRoleDirectory">
+                <thead class="table-secondery">
+                    <tr>
+                        <th style="width: 42px;" class="text-center">
+                            <input type="checkbox" class="form-check-input" id="chkSelectAllUserRoles" onchange="toggleAllUserRoleCheckboxes(this.checked)">
+                        </th>
+                        <th class="text-start" style="min-width: 220px;">ผู้ใช้งาน</th>
+                        <th class="text-start" style="min-width: 180px;">หน่วยงาน / ตำแหน่ง</th>
+                        <th class="text-center" style="width: 110px;">สถานะ</th>
+                        <th class="text-center" style="min-width: 230px;">ระดับสิทธิ์การใช้งาน (เปลี่ยนทันที)</th>
+                    </tr>
+                </thead>
+                <tbody id="userRoleDirectoryTbody">
+                    <tr>
+                        <td colspan="5" class="text-center py-4 text-secondary">
+                            <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+                            กำลังโหลดรายชื่อผู้ใช้งาน...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mt-3 pt-2 d-flex flex-wrap align-items-center justify-content-between gap-2 small text-secondary">
+            <div>
+                <i class="fa-regular fa-circle-info me-1 text-tone"></i>
+                เปลี่ยนสิทธิ์จากช่องเลือกด้านขวาเพื่อบันทึกทันที เมนูของพนักงานจะปรับตามสิทธิ์ในตารางกำหนดสิทธิ์อัตโนมัติเมื่อรีเฟรชหรือเข้าสู่ระบบครั้งถัดไป
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- 13. กำหนดสิทธิ์การใช้งาน (Permissions Matrix) -->
+<!-- ========================================== -->
+<div class="data-contianer" style="display: none;" id="settingSubPage13">
+    <div class="datacontent overflow-x-hidden p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-2 border-bottom">
+            <div>
+                <h5 class="fw-semibold mb-1"><i class="fa-duotone fa-solid fa-shield-check text-tone me-2"></i> ตารางกำหนดสิทธิ์การเข้าถึงเมนู</h5>
+                <span class="text-secondary font-size-14 fw-light">คลิกเลือกสิทธิ์การเข้าถึงและการดำเนินการในแต่ละโมดูลของระบบ แล้วกดบันทึก</span>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span id="permUnsavedBadge" class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 rounded-pill px-3 py-2 d-none">
+                    <i class="fa-solid fa-circle-dot me-1"></i> มีการแก้ไขที่ยังไม่บันทึก
+                </span>
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-2" onclick="resetRolePermissionsDefaults()">
+                    <i class="fa-solid fa-rotate-left me-1"></i> คืนค่าเริ่มต้น
+                </button>
+                <button type="button" class="btn btn-sm btn-tone rounded-pill px-4 py-2" onclick="saveRolePermissionsUI()">
+                    <i class="fa-solid fa-floppy-disk me-1"></i> บันทึกสิทธิ์การใช้งาน
+                </button>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-custom align-middle text-center mb-0" id="table_RolePermissionsMatrix">
+                <thead class="table-secondery">
+                    <tr>
+                        <th class="text-start" style="min-width: 240px;">โมดูลระบบ</th>
+                        <th style="min-width: 155px;">
+                            <div>Admin</div>
+                            <div class="fw-normal text-secondary" style="font-size: 11px;">สิทธิ์ 1: แอดมินดูแลระบบ</div>
+                        </th>
+                        <th style="min-width: 155px;">
+                            <div>HR</div>
+                            <div class="fw-normal text-secondary" style="font-size: 11px;">สิทธิ์ 2: ระดับผู้เชี่ยวชาญ</div>
+                        </th>
+                        <th style="min-width: 155px;">
+                            <div>Manager</div>
+                            <div class="fw-normal text-secondary" style="font-size: 11px;">สิทธิ์ 3: ระดับสูง</div>
+                        </th>
+                        <th style="min-width: 155px;">
+                            <div>Employee</div>
+                            <div class="fw-normal text-secondary" style="font-size: 11px;">สิทธิ์ 4-5: ระดับกลาง/ต้น</div>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="5" class="py-4 text-secondary">
+                            <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+                            กำลังโหลดตารางกำหนดสิทธิ์การใช้งาน...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mt-3 pt-2 d-flex flex-wrap align-items-center justify-content-between gap-2 small text-secondary">
+            <div>
+                <i class="fa-regular fa-circle-info me-1 text-tone"></i>
+                ระบบจะแสดงเฉพาะเมนูที่ได้รับอนุญาตตามกลุ่มสิทธิ์ผู้ใช้งานจริง (ค่า <strong>ปิดกั้น</strong> จะซ่อนเมนูและป้องกันการเข้าถึงทันที) และสิทธิ์ <strong>Admin</strong> ในโมดูล <em>การตั้งค่าระบบ</em> จะถูกล็อกเป็น "ทั้งหมด"
+            </div>
+            <div id="permLastUpdatedText"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- 14. ลงเวลางาน (Attendance Log Management) -->
+<!-- ========================================== -->
+<div class="data-contianer" style="display: none;" id="settingSubPage14">
+    <div class="datacontent overflow-x-hidden p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+            <div>
+                <h5 class="fw-semibold mb-1"><i class="fa-duotone fa-solid fa-clock-rotate-left text-tone me-2"></i> จัดการข้อมูลการลงเวลางาน</h5>
+                <span class="text-secondary font-size-14 fw-light">นำเข้าข้อมูลเวลาทำงานจากเครื่องสแกน และส่งออกรายงานการลงเวลา</span>
+            </div>
+            <button type="button" class="btn btn-tone rounded-3 px-4 py-2" onclick="exportAttendanceHandler()">
+                <i class="fa-regular fa-file-excel me-2"></i> ส่งออกรายงานเวลา (CSV)
+            </button>
+        </div>
+
+        <p class="fw-medium mb-2">นำเข้าไฟล์บันทึกเวลาเข้า-ออกงาน</p>
+        <label class="file-container active" onclick="importAttendancePrompt()">
+            <div class="file-upload">
+                <i class="fa-solid fa-cloud-upload-alt fa-lg"></i><br><br>
+                ลากไฟล์บันทึกเวลาวางที่นี่ หรือ <span>คลิกเพื่อเลือกไฟล์</span><br>
+            </div>
+            <div class="file-type-info">รองรับไฟล์ .csv, .xlsx, .dat จากเครื่องสแกนลายนิ้วมือและใบหน้า</div>
+        </label>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- 15. สิทธิ์การลา (Leave Quotas & Annual Reset) -->
+<!-- ========================================== -->
+<div class="data-contianer" style="display: none;" id="settingSubPage15">
+    <div class="datacontent overflow-x-hidden p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+            <div>
+                <h5 class="fw-semibold mb-1"><i class="fa-duotone fa-solid fa-calendar-circle-minus text-tone me-2"></i> จัดการโควตาสิทธิ์การลาประจำปี</h5>
+                <span class="text-secondary font-size-14 fw-light">คำนวณวันลาสะสมและรีเซ็ตโควตาวันลาของพนักงานทุกคนเมื่อขึ้นปีปฏิทินใหม่</span>
+            </div>
+        </div>
+
+        <div class="setting-box-card">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div class="d-flex align-items-center">
+                    <div class="btn-tone rounded-4 d-flex align-items-center justify-content-center me-3" style="width: 52px; height: 52px;">
+                        <i class="fa-solid fa-rotate fa-lg"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-semibold mb-1">คำนวณและรีเซ็ตสิทธิ์วันลาประจำปี (Annual Quota Reset)</h6>
+                        <p class="text-secondary font-size-14 mb-0">ระบบจะทบยอดวันลาพักร้อนคงเหลือตามเงื่อนไขอายุงาน และรีเซ็ตโควตาวันลาป่วย/ลากิจสำหรับรอบปีใหม่</p>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-tone rounded-3 px-4 py-2" onclick="resetAnnualLeaveQuotaHandler()">
+                    <i class="fa-solid fa-rotate-left me-2"></i> เริ่มรีเซ็ตสิทธิ์วันลาปีใหม่
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- 16. เอกสารพนักงาน (Document Requirements) -->
+<!-- ========================================== -->
+<div class="data-contianer" style="display: none;" id="settingSubPage16">
+    <div class="datacontent overflow-x-hidden p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-2 border-bottom">
+            <div>
+                <h5 class="fw-semibold mb-1"><i class="fa-duotone fa-solid fa-file-zipper text-tone me-2"></i> ตั้งค่าเอกสารประกอบของพนักงาน</h5>
+                <span class="text-secondary font-size-14 fw-light">เพิ่ม ลบ แก้ไข จัดลำดับ และกำหนดสถานะจำเป็นต้องแนบ/เอกสารเพิ่มเติมสำหรับการขึ้นทะเบียนพนักงานใหม่</span>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-2" onclick="resetEmployeeDocsConfigDefault()">
+                    <i class="fa-solid fa-rotate-left me-1"></i> คืนค่าเริ่มต้น
+                </button>
+                <button type="button" class="btn btn-sm btn-tone rounded-pill px-4 py-2 shadow-sm fw-semibold" onclick="openAddEditEmployeeDocModal()">
+                    <i class="fa-solid fa-plus me-1"></i> เพิ่มรายการเอกสาร
+                </button>
+            </div>
+        </div>
+
+        <div id="employeeDocsConfigList" class="d-flex flex-column gap-2">
+            <!-- Rendered dynamically from employee_documents_config -->
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- 17. ชีทข้อมูล (Google Sheet URLs) -->
+<!-- ========================================== -->
+<div class="data-contianer" style="display: none;" id="settingSubPage17">
+    <div class="datacontent overflow-x-hidden p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+            <div>
+                <h5 class="fw-semibold mb-1"><i class="fa-duotone fa-solid fa-file-spreadsheet text-tone me-2"></i> ตั้งค่าชีทฐานข้อมูล (Google Sheets)</h5>
+                <span class="text-secondary font-size-14 fw-light">ระบุลิงก์ Google Sheets สำหรับจัดเก็บข้อมูลแต่ละโมดูลของระบบ</span>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="d-flex gap-2 align-items-center">
+                    <div class="inputGroup flex-grow-1">
+                        <input type="text" id="sheetUrl_Setting" required="" class="inputForm" autocomplete="off" placeholder=" ">
+                        <label for="sheetUrl_Setting">1. SheetSetting (ตั้งค่า & ข้อมูลอ้างอิง)</label>
+                    </div>
+                    <button class="btn btn-cancel rounded-3 py-2 px-3" type="button" onclick="openUrlInNewTab($('#sheetUrl_Setting').val())" title="เปิดชีท"><i class="fa-regular fa-arrow-up-right-from-square"></i></button>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex gap-2 align-items-center">
+                    <div class="inputGroup flex-grow-1">
+                        <input type="text" id="sheetUrl_Users" required="" class="inputForm" autocomplete="off" placeholder=" ">
+                        <label for="sheetUrl_Users">2. SheetUsers (ข้อมูลบัญชีผู้ใช้งาน)</label>
+                    </div>
+                    <button class="btn btn-cancel rounded-3 py-2 px-3" type="button" onclick="openUrlInNewTab($('#sheetUrl_Users').val())" title="เปิดชีท"><i class="fa-regular fa-arrow-up-right-from-square"></i></button>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex gap-2 align-items-center">
+                    <div class="inputGroup flex-grow-1">
+                        <input type="text" id="sheetUrl_Profile" required="" class="inputForm" autocomplete="off" placeholder=" ">
+                        <label for="sheetUrl_Profile">3. SheetProfile (ข้อมูลประวัติพนักงาน)</label>
+                    </div>
+                    <button class="btn btn-cancel rounded-3 py-2 px-3" type="button" onclick="openUrlInNewTab($('#sheetUrl_Profile').val())" title="เปิดชีท"><i class="fa-regular fa-arrow-up-right-from-square"></i></button>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex gap-2 align-items-center">
+                    <div class="inputGroup flex-grow-1">
+                        <input type="text" id="sheetUrl_Request" required="" class="inputForm" autocomplete="off" placeholder=" ">
+                        <label for="sheetUrl_Request">4. SheetRequest (ระบบคำขอ & อนุมัติ)</label>
+                    </div>
+                    <button class="btn btn-cancel rounded-3 py-2 px-3" type="button" onclick="openUrlInNewTab($('#sheetUrl_Request').val())" title="เปิดชีท"><i class="fa-regular fa-arrow-up-right-from-square"></i></button>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex gap-2 align-items-center">
+                    <div class="inputGroup flex-grow-1">
+                        <input type="text" id="sheetUrl_Form" required="" class="inputForm" autocomplete="off" placeholder=" ">
+                        <label for="sheetUrl_Form">5. SheetForm (แบบฟอร์มเอกสาร)</label>
+                    </div>
+                    <button class="btn btn-cancel rounded-3 py-2 px-3" type="button" onclick="openUrlInNewTab($('#sheetUrl_Form').val())" title="เปิดชีท"><i class="fa-regular fa-arrow-up-right-from-square"></i></button>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex gap-2 align-items-center">
+                    <div class="inputGroup flex-grow-1">
+                        <input type="text" id="sheetUrl_Log" required="" class="inputForm" autocomplete="off" placeholder=" ">
+                        <label for="sheetUrl_Log">6. SheetLog (บันทึกเวลา & กิจกรรม)</label>
+                    </div>
+                    <button class="btn btn-cancel rounded-3 py-2 px-3" type="button" onclick="openUrlInNewTab($('#sheetUrl_Log').val())" title="เปิดชีท"><i class="fa-regular fa-arrow-up-right-from-square"></i></button>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex gap-2 align-items-center">
+                    <div class="inputGroup flex-grow-1">
+                        <input type="text" id="sheetUrl_Evaluate" required="" class="inputForm" autocomplete="off" placeholder=" ">
+                        <label for="sheetUrl_Evaluate">7. SheetEvaluate (การประเมินผลงาน)</label>
+                    </div>
+                    <button class="btn btn-cancel rounded-3 py-2 px-3" type="button" onclick="openUrlInNewTab($('#sheetUrl_Evaluate').val())" title="เปิดชีท"><i class="fa-regular fa-arrow-up-right-from-square"></i></button>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex gap-2 align-items-center">
+                    <div class="inputGroup flex-grow-1">
+                        <input type="text" id="sheetUrl_Room" required="" class="inputForm" autocomplete="off" placeholder=" ">
+                        <label for="sheetUrl_Room">8. SheetRoom (การจองห้องประชุม)</label>
+                    </div>
+                    <button class="btn btn-cancel rounded-3 py-2 px-3" type="button" onclick="openUrlInNewTab($('#sheetUrl_Room').val())" title="เปิดชีท"><i class="fa-regular fa-arrow-up-right-from-square"></i></button>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <div class="d-flex gap-2 align-items-center">
+                    <div class="inputGroup flex-grow-1">
+                        <input type="text" id="sheetUrl_Car" required="" class="inputForm" autocomplete="off" placeholder=" ">
+                        <label for="sheetUrl_Car">9. SheetCar (การจองรถส่วนกลาง)</label>
+                    </div>
+                    <button class="btn btn-cancel rounded-3 py-2 px-3" type="button" onclick="openUrlInNewTab($('#sheetUrl_Car').val())" title="เปิดชีท"><i class="fa-regular fa-arrow-up-right-from-square"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end align-items-center mt-4 pt-2">
+            <button type="button" class="btn btn-cancel rounded-3 px-4 py-2" onclick="changePage(19)">ยกเลิก</button>
+            <button type="button" class="btn btn-tone rounded-3 px-4 py-2 ms-2" id="btnSaveStorageSheets" onclick="saveStorageSheetsHandler()">
+                <i class="fa-regular fa-floppy-disk me-2"></i> บันทึกรายการชีทข้อมูล
+            </button>
+        </div>
+
+        <!-- Locked System Maintenance Panel: Clone & Auto-Mapping + Factory Reset -->
+        <div class="setting-box-card mt-4 p-4 rounded-4 maintenance-panel-card" id="systemMaintenancePanel">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="maintenance-badge-icon" id="maintenanceLockIcon">
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-0">ศูนย์ควบคุมฐานข้อมูลขั้นสูง (โคลนระบบ & รีเซ็ตข้อมูล)</h6>
+                        <span class="text-secondary small">คัดลอกโครงสร้างระบบทั้งหมดพร้อม Auto-Mapping หรือรีเซ็ตข้อมูลให้พร้อมเริ่มต้นใช้งานใหม่</span>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2 d-none" id="maintenanceUnlockedControls">
+                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-3 py-2 font-size-12">
+                        <i class="fa-solid fa-lock-open me-1"></i> ปลดล็อคแล้ว
+                    </span>
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1 font-size-12" onclick="openChangeMaintenancePasscodeModal()">
+                        <i class="fa-regular fa-key me-1"></i> เปลี่ยนรหัส
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 py-1 font-size-12" onclick="lockMaintenancePanel()">
+                        <i class="fa-solid fa-lock me-1"></i> ล็อคกลับ
+                    </button>
+                </div>
+            </div>
+
+            <!-- LOCKED GATE (Shown by default) -->
+            <div id="maintenanceLockGate" class="maintenance-lock-gate rounded-4 p-4 text-center">
+                <div class="maintenance-lock-circle mx-auto mb-3">
+                    <i class="fa-duotone fa-solid fa-shield-keyhole fa-xl text-tone"></i>
+                </div>
+                <h6 class="fw-bold mb-1">พื้นที่นี้ถูกล็อคไว้เพื่อความปลอดภัย</h6>
+                <p class="text-secondary small mb-3 mx-auto" style="max-width: 480px;">
+                    กรุณากรอกรหัสผ่านปลดล็อคเพื่อเข้าใช้งาน <strong>ระบบโคลนโครงการ (Auto-Clone)</strong> และ <strong>รีเซ็ตข้อมูลทั้งหมด</strong>
+                </p>
+                <div class="d-flex flex-column flex-sm-row justify-content-center align-items-stretch gap-2 mx-auto" style="max-width: 440px;">
+                    <div class="inputGroup flex-grow-1 position-relative">
+                        <input type="password" id="maintenanceUnlockCode" required="" class="inputForm pe-5" autocomplete="off" placeholder="">
+                        <i class="fa-regular field-icon fa-eye cursor-pointer" id="toggleMaintenanceCodeEye" role="button" onclick="toggleMaintenancePasscodeVisibility()" title="แสดง/ซ่อนรหัส"></i>
+                        <label for="maintenanceUnlockCode">รหัสผ่านปลดล็อค *</label>
+                    </div>
+                    <button type="button" class="btn btn-tone rounded-4 px-4 text-nowrap" id="btnUnlockMaintenance" onclick="unlockMaintenancePanel()">
+                        <i class="fa-solid fa-lock-open me-1"></i> ปลดล็อค
+                    </button>
+                </div>
+            </div>
+
+            <!-- UNLOCKED CONTENT (Hidden until passcode verified on server) -->
+            <div id="maintenanceUnlockedArea" class="d-none">
+                <!-- Part 1: Auto Clone & Mapping -->
+                <div class="maintenance-sub-section rounded-4 p-3 mb-3">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div>
+                            <div class="fw-bold font-size-14"><i class="fa-duotone fa-solid fa-clone text-tone me-2"></i> 1. ระบบโคลนโครงการและฐานข้อมูลอัตโนมัติ (Clone & Auto-Mapping)</div>
+                            <div class="text-secondary font-size-12">คัดลอกโครงสร้างโฟลเดอร์ + ชีทฐานข้อมูลทั้ง 9 ชีท + โฟลเดอร์ 5 โฟลเดอร์ พร้อม Auto-Mapping ลิงก์ลงไฟล์หลักและสร้างรายงาน Inventory</div>
+                        </div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="inputGroup">
+                                <input type="text" id="clone_source_folder" class="inputForm" autocomplete="off" placeholder=" " value="https://drive.google.com/drive/folders/1kemc5tkunWyuzIlGP2GjVhSxF_Pub8Xc">
+                                <i class="fa-regular field-icon fa-folder-open"></i>
+                                <label for="clone_source_folder">Folder หลักต้นทาง (Source Folder)</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="inputGroup">
+                                <input type="text" id="clone_dest_folder" class="inputForm" autocomplete="off" placeholder=" ">
+                                <i class="fa-regular field-icon fa-folder-plus"></i>
+                                <label for="clone_dest_folder">Destination Folder ID หรือลิงก์ (เว้นว่าง = สร้างโฟลเดอร์ใหม่)</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="inputGroup">
+                                <input type="text" id="clone_new_agency" class="inputForm" autocomplete="off" placeholder=" ">
+                                <i class="fa-regular field-icon fa-building"></i>
+                                <label for="clone_new_agency">ชื่อหน่วยงานใหม่สำหรับระบบที่โคลน (ไม่บังคับ)</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6 d-flex align-items-center">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input notice-tone-switch" type="checkbox" id="clone_copy_external" checked>
+                                <label class="form-check-label small" for="clone_copy_external">คัดลอกชีท/โฟลเดอร์ที่เชื่อมโยงภายนอกมาด้วยให้ครบทั้ง 9 ชีท + 5 โฟลเดอร์</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="cloneSystemResultBox" class="mt-3 d-none"></div>
+                    <div class="d-flex justify-content-end mt-3">
+                        <button type="button" class="btn btn-tone rounded-pill px-4 py-2" onclick="runCloneSystemUI()">
+                            <i class="fa-solid fa-clone me-2"></i> เริ่มโคลนระบบ & Auto-Mapping
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Part 2: Factory Reset (Keep Admin & Essential Config) -->
+                <div class="maintenance-danger-section rounded-4 p-3">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                        <div>
+                            <div class="fw-bold font-size-14 text-danger">
+                                <i class="fa-duotone fa-solid fa-triangle-exclamation me-2"></i> 2. รีเซ็ตข้อมูลทั้งหมด (Factory Reset — เหลือเฉพาะรหัส Admin และโครงสร้างหลัก)
+                            </div>
+                            <div class="text-secondary font-size-12 mt-1">
+                                เหมาะสำหรับล้างข้อมูลทดสอบก่อนส่งมอบลูกค้าหรือเริ่มต้นใช้งานจริง โดยระบบจะทำงานต่อได้ทันทีโดยไม่พัง
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row g-2 small mt-2 mb-3">
+                        <div class="col-md-6">
+                            <div class="maintenance-info-box is-keep rounded-3 p-2 px-3 h-100">
+                                <div class="fw-semibold text-success mb-1"><i class="fa-solid fa-shield-check me-1"></i> ข้อมูลที่จะถูกคงไว้ (ระบบทำงานต่อได้)</div>
+                                <div class="text-secondary font-size-12">บัญชีผู้ดูแลระบบ (Admin), ชีทตั้งค่าหลัก (Setting, SetSheet, SetFolder, Config-System, Role-Permissions), โครงสร้างแผนก/ตำแหน่ง, กะงาน, วันหยุด, สิทธิ์ลา, ห้องประชุม และรถส่วนกลาง</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="maintenance-info-box is-clear rounded-3 p-2 px-3 h-100">
+                                <div class="fw-semibold text-danger mb-1"><i class="fa-solid fa-broom me-1"></i> ข้อมูลที่จะถูกล้างทั้งหมด (คงแถวหัวตาราง)</div>
+                                <div class="text-secondary font-size-12">บัญชีพนักงานทั่วไป, ประวัติลงเวลา, คำขอลา/WFH/OT/เปลี่ยนกะ/เบิกเงิน, สวัสดิการ, เงินเดือน, หนังสือเตือน, ประเมินผล, โครงการ/ภาระงาน, การจองห้อง/รถ, ประกาศ, แจ้งเตือน และ Log กิจกรรม</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div class="form-check form-switch m-0">
+                            <input class="form-check-input" type="checkbox" id="reset_clear_drive_files">
+                            <label class="form-check-label font-size-12 text-secondary" for="reset_clear_drive_files">ย้ายไฟล์แนบที่อัปโหลดในโฟลเดอร์เอกสาร/โปรไฟล์บน Google Drive ไปถังขยะด้วย</label>
+                        </div>
+                        <button type="button" class="btn btn-danger rounded-pill px-4 py-2 font-size-13 fw-medium" onclick="openDirectResetSystemModal()">
+                            <i class="fa-solid fa-rotate-left me-2"></i> รีเซ็ตข้อมูลทั้งหมด (เหลือเฉพาะ Admin)
+                        </button>
+                    </div>
+                    <div id="resetSystemResultBox" class="mt-3 d-none"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- 18. โฟลเดอร์ข้อมูล (Google Drive Folders) -->
+<!-- ========================================== -->
+<div class="data-contianer" style="display: none;" id="settingSubPage18">
+    <div class="datacontent overflow-x-hidden p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+            <div>
+                <h5 class="fw-semibold mb-1"><i class="fa-duotone fa-solid fa-folder-open text-tone me-2"></i> ตั้งค่าโฟลเดอร์จัดเก็บไฟล์ (Google Drive)</h5>
+                <span class="text-secondary font-size-14 fw-light">กำหนดลิงก์โฟลเดอร์ Google Drive สำหรับจัดเก็บไฟล์แนบและรูปภาพในระบบ</span>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="d-flex gap-2 align-items-center">
+                    <div class="inputGroup flex-grow-1">
+                        <input type="text" id="folderUrl_Users" required="" class="inputForm" autocomplete="off" placeholder=" ">
+                        <label for="folderUrl_Users">1. FolderUsers (รูปโปรไฟล์และเอกสารผู้ใช้)</label>
+                    </div>
+                    <button class="btn btn-cancel rounded-3 py-2 px-3" type="button" onclick="openUrlInNewTab($('#folderUrl_Users').val())" title="เปิดโฟลเดอร์"><i class="fa-regular fa-arrow-up-right-from-square"></i></button>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex gap-2 align-items-center">
+                    <div class="inputGroup flex-grow-1">
+                        <input type="text" id="folderUrl_Profiles" required="" class="inputForm" autocomplete="off" placeholder=" ">
+                        <label for="folderUrl_Profiles">2. FolderProfiles (เอกสารประวัติพนักงาน)</label>
+                    </div>
+                    <button class="btn btn-cancel rounded-3 py-2 px-3" type="button" onclick="openUrlInNewTab($('#folderUrl_Profiles').val())" title="เปิดโฟลเดอร์"><i class="fa-regular fa-arrow-up-right-from-square"></i></button>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex gap-2 align-items-center">
+                    <div class="inputGroup flex-grow-1">
+                        <input type="text" id="folderUrl_Form" required="" class="inputForm" autocomplete="off" placeholder=" ">
+                        <label for="folderUrl_Form">3. FolderForm (ไฟล์แนบคำขอ & เอกสารทั่วไป)</label>
+                    </div>
+                    <button class="btn btn-cancel rounded-3 py-2 px-3" type="button" onclick="openUrlInNewTab($('#folderUrl_Form').val())" title="เปิดโฟลเดอร์"><i class="fa-regular fa-arrow-up-right-from-square"></i></button>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex gap-2 align-items-center">
+                    <div class="inputGroup flex-grow-1">
+                        <input type="text" id="folderUrl_Room" required="" class="inputForm" autocomplete="off" placeholder=" ">
+                        <label for="folderUrl_Room">4. FolderRoom (รูปภาพห้องประชุม)</label>
+                    </div>
+                    <button class="btn btn-cancel rounded-3 py-2 px-3" type="button" onclick="openUrlInNewTab($('#folderUrl_Room').val())" title="เปิดโฟลเดอร์"><i class="fa-regular fa-arrow-up-right-from-square"></i></button>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <div class="d-flex gap-2 align-items-center">
+                    <div class="inputGroup flex-grow-1">
+                        <input type="text" id="folderUrl_Car" required="" class="inputForm" autocomplete="off" placeholder=" ">
+                        <label for="folderUrl_Car">5. FolderCar (รูปภาพและเอกสารรถส่วนกลาง)</label>
+                    </div>
+                    <button class="btn btn-cancel rounded-3 py-2 px-3" type="button" onclick="openUrlInNewTab($('#folderUrl_Car').val())" title="เปิดโฟลเดอร์"><i class="fa-regular fa-arrow-up-right-from-square"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end align-items-center mt-4 pt-2">
+            <button type="button" class="btn btn-cancel rounded-3 px-4 py-2" onclick="changePage(19)">ยกเลิก</button>
+            <button type="button" class="btn btn-tone rounded-3 px-4 py-2 ms-2" id="btnSaveStorageFolders" onclick="saveStorageFoldersHandler()">
+                <i class="fa-regular fa-floppy-disk me-2"></i> บันทึกรายการโฟลเดอร์
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- 19. ตั้งค่ารถส่วนกลาง (Company Cars Management) -->
+<!-- ========================================== -->
+<div class="data-contianer" style="display: none;" id="settingSubPage19">
+    <div class="datacontent overflow-x-hidden p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom gap-2">
+            <div>
+                <h5 class="fw-semibold mb-1"><i class="fa-duotone fa-solid fa-car-side text-tone me-2"></i> ข้อมูลรถส่วนกลาง (Company Cars)</h5>
+                <span class="text-secondary font-size-14 fw-light">เพิ่ม แก้ไข เลขทะเบียน ยี่ห้อ/รุ่น เลขไมล์ ระดับน้ำมัน และจัดการสถานะความพร้อมให้บริการ</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-3 py-2 font-size-13" onclick="loadCarSettingsTable()">
+                    <i class="fa-solid fa-rotate me-1"></i> รีเฟรช
+                </button>
+                <button type="button" class="btn btn-tone rounded-pill px-3 py-2 font-size-13" onclick="openAddCarSettingModal()">
+                    <i class="fa-solid fa-plus me-1"></i> เพิ่มรถส่วนกลาง
+                </button>
+            </div>
+        </div>
+
+        <!-- Filter bar -->
+        <div class="card rounded-4 border-0 shadow-sm p-3 mb-4 bg-white">
+            <div class="row g-2 align-items-center">
+                <div class="col-sm-6">
+                    <div class="inputGroup">
+                        <input type="search" id="filterCarSettingSearch" class="inputForm" placeholder=" " autocomplete="off" oninput="filterCarSettingsTable()">
+                        <i class="fa-regular field-icon fa-magnifying-glass"></i>
+                        <label for="filterCarSettingSearch">ค้นหาตามทะเบียน, ยี่ห้อ, รุ่น...</label>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="inputGroup">
+                        <select id="filterCarSettingStatus" class="inputForm" onchange="filterCarSettingsTable()">
+                            <option value="">ทั้งหมดทุกสถานะ</option>
+                            <option value="พร้อมใช้งาน">พร้อมใช้งาน</option>
+                            <option value="อยู่ระหว่างใช้งาน">อยู่ระหว่างใช้งาน</option>
+                            <option value="ซ่อมบำรุง">ซ่อมบำรุง</option>
+                            <option value="ไม่พร้อมใช้งาน">ไม่พร้อมใช้งาน</option>
+                        </select>
+                        <i class="fa-regular field-icon fa-filter"></i>
+                        <label for="filterCarSettingStatus">สถานะ</label>
+                    </div>
+                </div>
+                <div class="col-sm-2 text-end">
+                    <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill font-size-12 fw-medium" id="badgeCarCount">0 คัน</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-custom align-middle mb-0" id="table_CarSettings">
+                <thead class="table-secondery">
+                    <tr>
+                        <th style="width: 70px;">รูปภาพ</th>
+                        <th>ทะเบียนรถ</th>
+                        <th>ยี่ห้อ / รุ่น / สี</th>
+                        <th>เลขไมล์ปัจจุบัน</th>
+                        <th>ระดับน้ำมัน</th>
+                        <th class="text-center">สถานะความพร้อม</th>
+                        <th class="text-center">เปิดใช้งาน</th>
+                        <th class="text-center" style="width: 140px;">การจัดการ</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyCarSettings">
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-secondary">
+                            <i class="fa-solid fa-spinner fa-spin me-2"></i> กำลังโหลดข้อมูลรถส่วนกลาง...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex justify-content-end align-items-center mt-4 pt-2">
+            <button type="button" class="btn btn-cancel rounded-3 px-4 py-2" onclick="changePage(19)">
+                <i class="fa-solid fa-arrow-left me-1"></i> ย้อนกลับไปหน้าการตั้งค่า
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- 20. ตั้งค่าห้องประชุม (Meeting Rooms Management) -->
+<!-- ========================================== -->
+<div class="data-contianer" style="display: none;" id="settingSubPage20">
+    <div class="datacontent overflow-x-hidden p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom gap-2">
+            <div>
+                <h5 class="fw-semibold mb-1"><i class="fa-duotone fa-solid fa-screen-users text-tone me-2"></i> ข้อมูลห้องประชุม (Meeting Rooms)</h5>
+                <span class="text-secondary font-size-14 fw-light">เพิ่ม แก้ไข สถานที่จัดประชุม ความจุที่นั่ง อุปกรณ์สิ่งอำนวยความสะดวก และสถานะการเปิดจอง</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-3 py-2 font-size-13" onclick="loadMeetingRoomSettingsTable()">
+                    <i class="fa-solid fa-rotate me-1"></i> รีเฟรช
+                </button>
+                <button type="button" class="btn btn-tone rounded-pill px-3 py-2 font-size-13" onclick="openAddMeetingRoomSettingModal()">
+                    <i class="fa-solid fa-plus me-1"></i> เพิ่มห้องประชุม
+                </button>
+            </div>
+        </div>
+
+        <!-- Filter bar -->
+        <div class="card rounded-4 border-0 shadow-sm p-3 mb-4 bg-white">
+            <div class="row g-2 align-items-center">
+                <div class="col-sm-6">
+                    <div class="inputGroup">
+                        <input type="search" id="filterMeetingRoomSettingSearch" class="inputForm" placeholder=" " autocomplete="off" oninput="filterMeetingRoomSettingsTable()">
+                        <i class="fa-regular field-icon fa-magnifying-glass"></i>
+                        <label for="filterMeetingRoomSettingSearch">ค้นหาตามชื่อห้อง, ชั้น, อาคาร...</label>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="inputGroup">
+                        <select id="filterMeetingRoomSettingStatus" class="inputForm" onchange="filterMeetingRoomSettingsTable()">
+                            <option value="">ทั้งหมดทุกสถานะ</option>
+                            <option value="active">เปิดให้จองใช้งาน</option>
+                            <option value="inactive">ปิดปรับปรุง / ไม่พร้อมใช้งาน</option>
+                        </select>
+                        <i class="fa-regular field-icon fa-filter"></i>
+                        <label for="filterMeetingRoomSettingStatus">สถานะ</label>
+                    </div>
+                </div>
+                <div class="col-sm-2 text-end">
+                    <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill font-size-12 fw-medium" id="badgeRoomCount">0 ห้อง</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-custom align-middle mb-0" id="table_MeetingRoomSettings">
+                <thead class="table-secondery">
+                    <tr>
+                        <th style="width: 70px;">รูปภาพ</th>
+                        <th>ชื่อห้องประชุม</th>
+                        <th>สถานที่ / ชั้น</th>
+                        <th>ความจุที่นั่ง</th>
+                        <th>อุปกรณ์และสิ่งอำนวยความสะดวก</th>
+                        <th class="text-center">เปิดให้จอง</th>
+                        <th class="text-center" style="width: 140px;">การจัดการ</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyMeetingRoomSettings">
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-secondary">
+                            <i class="fa-solid fa-spinner fa-spin me-2"></i> กำลังโหลดข้อมูลห้องประชุม...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex justify-content-end align-items-center mt-4 pt-2">
+            <button type="button" class="btn btn-cancel rounded-3 px-4 py-2" onclick="changePage(19)">
+                <i class="fa-solid fa-arrow-left me-1"></i> ย้อนกลับไปหน้าการตั้งค่า
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- 21. หมวดหมู่ค่าใช้จ่าย (Expense Categories) -->
+<!-- ========================================== -->
+<div class="data-contianer" style="display: none;" id="settingSubPage21">
+    <div class="datacontent overflow-x-hidden p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom gap-2">
+            <div>
+                <h5 class="fw-semibold mb-1"><i class="fa-duotone fa-solid fa-tags text-tone me-2"></i> หมวดหมู่ค่าใช้จ่าย (Expense Categories)</h5>
+                <span class="text-secondary font-size-14 fw-light">เพิ่ม แก้ไขชื่อ เรียงลำดับ หรือเปิด/ปิดการใช้งานหมวดหมู่สำหรับแบบฟอร์มเบิกค่าใช้จ่าย</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge rounded-pill expense-count-pill px-3 py-2" id="expenseCategorySettingCount">5 หมวดหมู่</span>
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-3 py-2 font-size-13" onclick="resetExpenseCategoriesDraft('setting')">
+                    <i class="fa-solid fa-rotate-left me-1"></i> คืนค่าเริ่มต้น
+                </button>
+                <button type="button" class="btn btn-tone rounded-pill px-4 py-2 font-size-13" id="btnSaveExpenseCategoriesSetting" onclick="saveExpenseCategoriesFromUI('setting')">
+                    <i class="fa-solid fa-floppy-disk me-1"></i> บันทึกหมวดหมู่
+                </button>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3 align-items-stretch">
+            <div class="col-md-9">
+                <div class="inputGroup">
+                    <input type="text" id="settingNewExpenseCategoryInput" required="" class="inputForm" autocomplete="off" placeholder="">
+                    <label for="settingNewExpenseCategoryInput">เพิ่มชื่อหมวดหมู่ค่าใช้จ่ายใหม่</label>
+                </div>
+            </div>
+            <div class="col-md-3 d-grid">
+                <button type="button" class="btn btn-tone rounded-4" onclick="addExpenseCategoryDraft('setting')">
+                    <i class="fa-solid fa-plus me-1"></i> เพิ่มหมวดหมู่
+                </button>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+            <span class="font-size-12 text-secondary"><i class="fa-regular fa-sparkles me-1"></i>เพิ่มด่วน:</span>
+            <button type="button" class="expense-cat-chip" onclick="quickAddExpenseCategoryPreset('ค่าน้ำมันและทางด่วน', 'setting')">+ ค่าน้ำมันและทางด่วน</button>
+            <button type="button" class="expense-cat-chip" onclick="quickAddExpenseCategoryPreset('ค่ารับรองและประสานงาน', 'setting')">+ ค่ารับรองและประสานงาน</button>
+            <button type="button" class="expense-cat-chip" onclick="quickAddExpenseCategoryPreset('ค่าอบรมและสัมมนา', 'setting')">+ ค่าอบรมและสัมมนา</button>
+            <button type="button" class="expense-cat-chip" onclick="quickAddExpenseCategoryPreset('ค่าขนส่งและไปรษณีย์', 'setting')">+ ค่าขนส่งและไปรษณีย์</button>
+            <button type="button" class="expense-cat-chip" onclick="quickAddExpenseCategoryPreset('ค่าซ่อมบำรุงและอุปกรณ์', 'setting')">+ ค่าซ่อมบำรุงและอุปกรณ์</button>
+        </div>
+
+        <div id="expenseCategorySettingList" class="d-flex flex-column gap-2"></div>
+
+        <div class="d-flex justify-content-end align-items-center mt-4 pt-3 border-top">
+            <button type="button" class="btn btn-cancel rounded-3 px-4 py-2" onclick="changePage(19)">
+                <i class="fa-solid fa-arrow-left me-1"></i> ย้อนกลับไปหน้าการตั้งค่า
+            </button>
+        </div>
+    </div>
+</div>

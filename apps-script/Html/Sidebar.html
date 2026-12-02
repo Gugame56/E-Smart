@@ -1,0 +1,382 @@
+<ul class="side-menu top">
+    <div class="image-sidebar"></div>
+    <li class="headerli">HOME</li>
+    <li data-perm-module="home" onclick="changePage(2)">
+        <a href="#">
+            <i class="fa-regular fa-map-location-dot"></i>
+            <span class="text">การเข้างาน</span>
+        </a>
+    </li>    
+    <li data-perm-module="home" data-perm-always="1" onclick="changePage(3)">
+        <a href="#">
+            <i class="fa-regular fa-circle-user"></i>
+            <span class="text">โปรไฟล์ของฉัน</span>
+        </a>
+    </li>  
+    <li data-perm-module="request" onclick="changePage(4)">
+        <a href="#">
+            <i class="fa-regular fa-file-pen"></i>
+            <span class="text">คำขออนุณาต</span>
+        </a>
+    </li>   
+
+    <li class="headerli">HR Management</li>
+    <li data-perm-module="employee" onclick="changePage(5)">
+        <a href="#">
+            <i class="fa-solid fa-objects-column"></i>
+            <span class="text">แดชบอร์ดขอมูล</span>
+        </a>
+    </li> 
+    <li data-perm-module="employee" onclick="changePage(6)">
+        <a href="#">
+            <i class="fa-regular fa-id-card-clip"></i>
+            <span class="text">ระบบจัดการพนักงาน</span>
+        </a>
+    </li> 
+    <li data-perm-module="approve" onclick="changePage(7)">
+        <a href="#">
+            <i class="fa-regular fa-clipboard-check"></i>
+            <span class="text">การอนุมัติคำขอ</span>
+        </a>
+    </li> 
+    <li data-perm-module="salary" onclick="changePage(8)">
+        <a href="#">
+            <i class="fa-regular fa-sack-dollar"></i>
+            <span class="text">ระบบเงินเดือน</span>
+        </a>
+    </li>
+    <li data-perm-module="report" onclick="changePage(9)">
+        <a href="#">
+            <i class="fa-regular fa-chart-pie"></i>
+            <span class="text">รายงานการทำงาน</span>
+        </a>
+    </li>
+
+    <li class="headerli">SYSTEMS</li>
+    <li class="headsubmane" data-perm-module="evaluate">
+        <a href="#" id="aheadsubmane1">
+            <i class="fa-regular fa-flag-swallowtail"></i>
+            <span class="text">ระบบประเมินพนักงาน</span>
+        </a>
+        <i class="fa-solid fa-chevron-right chevron" id="fasubmane1"></i>
+    </li>
+    <div class="submenu none" id="submenu1" data-perm-module="evaluate">
+        <li data-perm-module="evaluate" onclick="changePageEvaluate(1)">
+            <a href="#" data-bs-toggle="tooltip" data-bs-placement="top"  data-bs-custom-class="custom-tooltip" data-bs-title="ตอบแบบการประเมิน ">
+                <i class="fa-duotone fa-circle"></i>
+                <span class="text">ตอบแบบการประเมิน</span>
+            </a>
+        </li>
+        <li data-perm-module="evaluate" data-perm-min="manage" onclick="changePageEvaluate(2)">
+            <a href="#" data-bs-toggle="tooltip" data-bs-placement="top"  data-bs-custom-class="custom-tooltip" data-bs-title="เพิ่มรอบการประเมิน">
+                <i class="fa-duotone fa-circle"></i>
+                <span class="text">เพิ่มรอบการประเมิน</span>
+            </a>
+        </li>
+        <li data-perm-module="evaluate" data-perm-min="manage" onclick="changePageEvaluate(3)">
+            <a href="#" data-bs-toggle="tooltip" data-bs-placement="top"  data-bs-custom-class="custom-tooltip" data-bs-title="เพิ่มแบบการประเมิน">
+                <i class="fa-duotone fa-circle"></i>
+                <span class="text">เพิ่มแบบการประเมิน</span>
+            </a>
+        </li>
+        <li data-perm-module="evaluate" data-perm-min="manage" onclick="changePageEvaluate(4)">
+            <a href="#" data-bs-toggle="tooltip" data-bs-placement="top"  data-bs-custom-class="custom-tooltip" data-bs-title="ประเมินผลการปฏิบัติงานประจำปี">
+                <i class="fa-duotone fa-circle"></i>
+                <span class="text">ประเมินผลการปฏิบัติงานประจำปี</span>
+            </a>
+        </li>
+        <li data-perm-module="evaluate" data-perm-min="manage" onclick="changePageEvaluate(5)">
+            <a href="#" data-bs-toggle="tooltip" data-bs-placement="top"  data-bs-custom-class="custom-tooltip" data-bs-title="ประเมิน 360 องศา">
+                <i class="fa-duotone fa-circle"></i>
+                <span class="text">ประเมิน 360 องศา</span>
+            </a>
+        </li>
+        <li data-perm-module="evaluate" data-perm-min="manage" onclick="changePageEvaluate(6)">
+            <a href="#" data-bs-toggle="tooltip" data-bs-placement="top"  data-bs-custom-class="custom-tooltip" data-bs-title="ประเมินผู้ทดลองงาน">
+                <i class="fa-duotone fa-circle"></i>
+                <span class="text">ประเมินผู้ทดลองงาน</span>
+            </a>
+        </li>
+    </div>
+    <li class="headsubmane" data-perm-module="welfare">
+        <a href="#" id="aheadsubmane2">
+            <i class="fa-regular fa-hands-holding-dollar"></i>
+            <span class="text">ระบบเบิกสวัสดิการ</span>
+        </a>
+        <i class="fa-solid fa-chevron-right chevron" id="fasubmane2"></i>
+    </li>
+    <div class="submenu none" id="submenu2" data-perm-module="welfare">
+        <li data-perm-module="welfare" onclick="changePageWelfare(1)">
+            <a href="#" data-bs-toggle="tooltip" data-bs-placement="top"  data-bs-custom-class="custom-tooltip" data-bs-title="รายงานการเบิกสวัสดิการ">
+                <i class="fa-duotone fa-circle"></i>
+                <span class="text">รายงานการเบิกสวัสดิการ</span>
+            </a>
+        </li>
+        <li data-perm-module="welfare" data-perm-min="submit" onclick="changePageWelfare(2)">
+            <a href="#" data-bs-toggle="tooltip" data-bs-placement="top"  data-bs-custom-class="custom-tooltip" data-bs-title="ค่ารักษาพยาบาล">
+                <i class="fa-duotone fa-circle"></i>
+                <span class="text">ค่ารักษาพยาบาล</span>
+            </a>
+        </li>
+        <li data-perm-module="welfare" data-perm-min="submit" onclick="changePageWelfare(3)">
+            <a href="#" data-bs-toggle="tooltip" data-bs-placement="top"  data-bs-custom-class="custom-tooltip" data-bs-title="ค่าเล่าเรียนบุตร">
+                <i class="fa-duotone fa-circle"></i>
+                <span class="text">ค่าเล่าเรียนบุตร</span>
+            </a>
+        </li>
+        <li data-perm-module="welfare" data-perm-min="submit" onclick="changePageWelfare(4)">
+            <a href="#" data-bs-toggle="tooltip" data-bs-placement="top"  data-bs-custom-class="custom-tooltip" data-bs-title="ประกันสุขภาพ">
+                <i class="fa-duotone fa-circle"></i>
+                <span class="text">ประกันสุขภาพ</span>
+            </a>
+        </li>
+        <li data-perm-module="welfare" data-perm-min="submit" onclick="changePageWelfare(5)">
+            <a href="#" data-bs-toggle="tooltip" data-bs-placement="top"  data-bs-custom-class="custom-tooltip" data-bs-title="ประกันอุบัติเหตุ">
+                <i class="fa-duotone fa-circle"></i>
+                <span class="text">ประกันอุบัติเหตุ</span>
+            </a>
+        </li>
+    </div>
+    <li class="headsubmane" data-perm-module="project">
+        <a href="#" id="aheadsubmane3">
+            <i class="fa-regular fa-rectangle-history-circle-plus"></i>
+            <span class="text">ระบบบันทึกโครงการ</span>
+        </a>
+        <i class="fa-solid fa-chevron-right chevron" id="fasubmane3"></i>
+    </li>
+    <div class="submenu none" id="submenu3" data-perm-module="project">
+        <li data-perm-module="project" onclick="changePageProject(1)">
+            <a href="#" data-bs-toggle="tooltip" data-bs-placement="top"  data-bs-custom-class="custom-tooltip" data-bs-title="รายงานโครงการ">
+                <i class="fa-duotone fa-circle"></i>
+                <span class="text">รายงานโครงการ</span>
+            </a>
+        </li>
+        <li data-perm-module="project" data-perm-min="submit" onclick="changePageProject(2)">
+            <a href="#" data-bs-toggle="tooltip" data-bs-placement="top"  data-bs-custom-class="custom-tooltip" data-bs-title="เพิ่มโครงการ">
+                <i class="fa-duotone fa-circle"></i>
+                <span class="text">เพิ่มโครงการ</span>
+            </a>
+        </li>
+    </div>
+    <li class="headsubmane" data-perm-module="workload">
+        <a href="#" id="aheadsubmane7">
+            <i class="fa-regular fa-ballot-check"></i>
+            <span class="text">ระบบบันทึกภาระงาน</span>
+        </a>
+        <i class="fa-solid fa-chevron-right chevron" id="fasubmane7"></i>
+    </li>
+    <div class="submenu none" id="submenu7" data-perm-module="workload">
+        <li data-perm-module="workload" data-perm-min="submit" onclick="changePageWorkload(1)">
+            <a href="#" data-bs-toggle="tooltip" data-bs-placement="top"  data-bs-custom-class="custom-tooltip" data-bs-title="บันทึกภาระงาน">
+                <i class="fa-duotone fa-circle"></i>
+                <span class="text">บันทึกภาระงาน</span>
+            </a>
+        </li>
+        <li data-perm-module="workload" onclick="changePageWorkload(2)">
+            <a href="#" data-bs-toggle="tooltip" data-bs-placement="top"  data-bs-custom-class="custom-tooltip" data-bs-title="ประวัติการบันทึกภาระงาน">
+                <i class="fa-duotone fa-circle"></i>
+                <span class="text">ประวัติการบันทึกภาระงาน</span>
+            </a>
+        </li>
+    </div>
+    <li class="headsubmane" data-perm-module="room_car">
+        <a href="#" id="aheadsubmane4">
+            <i class="fa-regular fa-people-roof"></i>
+            <span class="text">ระบบจองห้องประชุม</span>
+        </a>
+        <i class="fa-solid fa-chevron-right chevron" id="fasubmane4"></i>
+    </li>
+    <div class="submenu none" id="submenu4" data-perm-module="room_car">
+        <li data-perm-module="room_car" onclick="changePageReserverroom(1)">
+            <a href="#" data-bs-toggle="tooltip" data-bs-placement="top"  data-bs-custom-class="custom-tooltip" data-bs-title="ห้องทั้งหมด">
+                <i class="fa-duotone fa-circle"></i>
+                <span class="text">ห้องทั้งหมด</span>
+            </a>
+        </li>
+        <li data-perm-module="room_car" data-perm-min="submit" onclick="changePageReserverroom(2)">
+            <a href="#" data-bs-toggle="tooltip" data-bs-placement="top"  data-bs-custom-class="custom-tooltip" data-bs-title="จองห้องประชุม">
+                <i class="fa-duotone fa-circle"></i>
+                <span class="text">จองห้องประชุม</span>
+            </a>
+        </li>
+        <li data-perm-module="room_car" onclick="changePageReserverroom(3)">
+            <a href="#" data-bs-toggle="tooltip" data-bs-placement="top"  data-bs-custom-class="custom-tooltip" data-bs-title="ประวัติการจอง">
+                <i class="fa-duotone fa-circle"></i>
+                <span class="text">ประวัติการจอง</span>
+            </a>
+        </li>
+    </div>
+    <li class="headsubmane" data-perm-module="room_car">
+        <a href="#" id="aheadsubmane5">
+            <i class="fa-solid fa-car-rear"></i>
+            <span class="text">ระบบจองรถส่วนกลาง</span>
+        </a>
+        <i class="fa-solid fa-chevron-right chevron" id="fasubmane5"></i>
+    </li>
+    <div class="submenu none" id="submenu5" data-perm-module="room_car">
+        <li data-perm-module="room_car" onclick="changePageReservercar(1)">
+            <a href="#" data-bs-toggle="tooltip" data-bs-placement="top"  data-bs-custom-class="custom-tooltip" data-bs-title="รถทั้งหมด">
+                <i class="fa-duotone fa-circle"></i>
+                <span class="text">การจองรถส่วนกลาง</span>
+            </a>
+        </li>
+        <li data-perm-module="room_car" onclick="changePageReservercar(2)">
+            <a href="#" data-bs-toggle="tooltip" data-bs-placement="top"  data-bs-custom-class="custom-tooltip" data-bs-title="ประวัติการจอง">
+                <i class="fa-duotone fa-circle"></i>
+                <span class="text">ประวัติการจอง</span>
+            </a>
+        </li>
+        <li data-perm-module="room_car" data-perm-min="manage" onclick="changePageReservercar(3)">
+            <a href="#" data-bs-toggle="tooltip" data-bs-placement="top"  data-bs-custom-class="custom-tooltip" data-bs-title="การอนุมัติขอใช้รถ">
+                <i class="fa-duotone fa-circle"></i>
+                <span class="text">การอนุมัติขอใช้รถ</span>
+            </a>
+        </li>
+    </div>
+    <li class="headsubmane" data-perm-module="letter_contract">
+        <a href="#" id="aheadsubmane10">
+            <i class="fa-regular fa-print"></i>
+            <span class="text">ระบบการออกจดหมาย/หนังสือรับรอง</span>
+        </a>
+        <i class="fa-solid fa-chevron-right chevron" id="fasubmane10"></i>
+    </li>
+    <div class="submenu none" id="submenu10" data-perm-module="letter_contract">
+        <li data-perm-module="letter_contract" data-perm-min="submit" onclick="changePageLetter(1)">
+            <a href="#" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-custom-class="custom-tooltip" data-bs-title="ขอหนังสือรับรอง">
+                <i class="fa-duotone fa-circle"></i>
+                <span class="text">ขอหนังสือรับรอง</span>
+            </a>
+        </li>
+        <li data-perm-module="letter_contract" onclick="changePageLetter(2)">
+            <a href="#" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-custom-class="custom-tooltip" data-bs-title="ประวัติคำขอของฉัน">
+                <i class="fa-duotone fa-circle"></i>
+                <span class="text">ประวัติคำขอของฉัน</span>
+            </a>
+        </li>
+        <li data-perm-module="letter_contract" data-perm-min="manage" onclick="changePageLetter(3)">
+            <a href="#" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-custom-class="custom-tooltip" data-bs-title="จัดการและอนุมัติ (HR)">
+                <i class="fa-duotone fa-circle"></i>
+                <span class="text">จัดการและอนุมัติ (HR)</span>
+            </a>
+        </li>
+    </div>
+    
+    <li class="headerli">FORM</li>
+    <li class="headsubmane" data-perm-module="letter_contract">
+        <a href="#" id="aheadsubmane8">
+            <i class="fa-regular fa-file-signature"></i>
+            <span class="text">การออกสัญญาจ้าง</span>
+        </a>
+        <i class="fa-solid fa-chevron-right chevron" id="fasubmane8"></i>
+    </li>
+    <div class="submenu none" id="submenu8" data-perm-module="letter_contract">
+        <li data-perm-module="letter_contract" data-perm-min="manage" onclick="changePageContract(1)">
+            <a href="#" data-bs-toggle="tooltip" data-bs-placement="top"  data-bs-custom-class="custom-tooltip" data-bs-title="เพิ่มสัญญาจ้าง">
+                <i class="fa-duotone fa-circle"></i>
+                <span class="text">เพิ่มสัญญาจ้าง</span>
+            </a>
+        </li>
+        <li data-perm-module="letter_contract" data-perm-min="manage" onclick="changePageContract(2)">
+            <a href="#" data-bs-toggle="tooltip" data-bs-placement="top"  data-bs-custom-class="custom-tooltip" data-bs-title="ประวัติสัญญาจ้าง">
+                <i class="fa-duotone fa-circle"></i>
+                <span class="text">ประวัติสัญญาจ้าง</span>
+            </a>
+        </li>
+        <li data-perm-module="letter_contract" onclick="changePageContract(3)">
+            <a href="#" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-custom-class="custom-tooltip" data-bs-title="สัญญาจ้างของฉัน">
+                <i class="fa-duotone fa-circle"></i>
+                <span class="text">สัญญาจ้างของฉัน</span>
+            </a>
+        </li>
+    </div>
+
+    <li class="headsubmane" data-perm-module="notice">
+        <a href="#" id="aheadsubmane9">
+            <i class="fa-regular fa-megaphone"></i>
+            <span class="text">ระบบแจ้งประกาศ</span>
+        </a>
+        <i class="fa-solid fa-chevron-right chevron" id="fasubmane9"></i>
+    </li>
+    <div class="submenu none" id="submenu9" data-perm-module="notice">
+        <li data-perm-module="notice" data-perm-min="manage" onclick="changePageNotice(1)">
+            <a href="#" data-bs-toggle="tooltip" data-bs-placement="top"  data-bs-custom-class="custom-tooltip" data-bs-title="เพิ่มแจ้งประกาศข่าวสาร">
+                <i class="fa-duotone fa-circle"></i>
+                <span class="text">เพิ่มแจ้งประกาศข่าวสาร</span>
+            </a>
+        </li>
+        <li data-perm-module="notice" onclick="changePageNotice(2)">
+            <a href="#" data-bs-toggle="tooltip" data-bs-placement="top"  data-bs-custom-class="custom-tooltip" data-bs-title="การแจ้งประกาศข่าวสาร">
+                <i class="fa-duotone fa-circle"></i>
+                <span class="text">การแจ้งประกาศข่าวสาร</span>
+            </a>
+        </li>
+    </div>
+
+    <li class="headsubmane" data-perm-module="formdoc">
+        <a href="#" id="aheadsubmane6">
+            <i class="fa-regular fa-folder-open"></i>
+            <span class="text">แบบฟอร์มเอกสาร</span>
+        </a>
+        <i class="fa-solid fa-chevron-right chevron" id="fasubmane6"></i>
+    </li>
+    <div class="submenu none" id="submenu6" data-perm-module="formdoc">
+        <li data-perm-module="formdoc" onclick="changePageFormdowload(1)">
+            <a href="#" data-bs-toggle="tooltip" data-bs-placement="top"  data-bs-custom-class="custom-tooltip" data-bs-title="เอกสารฝ่ายบุคคล">
+                <i class="fa-duotone fa-circle"></i>
+                <span class="text">เอกสารฝ่ายบุคคล</span>
+            </a>
+        </li>
+        <li data-perm-module="formdoc" onclick="changePageFormdowload(2)">
+            <a href="#" data-bs-toggle="tooltip" data-bs-placement="top"  data-bs-custom-class="custom-tooltip" data-bs-title="เอกสารการเงิน">
+                <i class="fa-duotone fa-circle"></i>
+                <span class="text">เอกสารการเงิน</span>
+            </a>
+        </li>
+        <li data-perm-module="formdoc" onclick="changePageFormdowload(3)">
+            <a href="#" data-bs-toggle="tooltip" data-bs-placement="top"  data-bs-custom-class="custom-tooltip" data-bs-title="เอกสารพัสดุ">
+                <i class="fa-duotone fa-circle"></i>
+                <span class="text">เอกสารพัสดุ</span>
+            </a>
+        </li>
+        <li data-perm-module="formdoc" data-perm-min="manage" onclick="changePageFormdowload(4)">
+            <a href="#" data-bs-toggle="tooltip" data-bs-placement="top"  data-bs-custom-class="custom-tooltip" data-bs-title="เพิ่มแบบฟอร์มเอกสาร">
+                <i class="fa-duotone fa-circle"></i>
+                <span class="text">เพิ่มแบบฟอร์มเอกสาร</span>
+            </a>
+        </li>
+        <li data-perm-module="formdoc" data-perm-min="manage" onclick="changePageFormdowload(5)">
+            <a href="#" data-bs-toggle="tooltip" data-bs-placement="top"  data-bs-custom-class="custom-tooltip" data-bs-title="จัดการฟอร์มเอกสาร">
+                <i class="fa-duotone fa-circle"></i>
+                <span class="text">จัดการฟอร์มเอกสาร</span>
+            </a>
+        </li>
+    </div>
+
+    <li class="headerli">USERS</li>
+    <li class="" data-perm-module="users" onclick="changePage(22)">
+        <a href="#">
+            <i class="fa-regular fa-users"></i>
+            <span class="text">ผู้ใช้งานระบบ</span>
+        </a>
+    </li> 
+    <li class="" data-perm-module="users" onclick="changePage(23)">
+        <a href="#">
+            <i class="fa-regular fa-user-plus"></i>
+            <span class="text">เพิ่มผู้ใช้งาน</span>
+        </a>
+    </li> 
+
+    <li class="headerli">SETTING</li>
+    <li class="" data-perm-module="settings" onclick="changePage(19)">
+        <a href="#">
+            <i class="fa-regular fa-gear"></i>
+            <span class="text">การตั้งค่า</span>
+        </a>
+    </li> 
+    <li class="" data-perm-module="settings" onclick="changePage(20)">
+        <a href="#">
+            <i class="fa-regular fa-bell"></i>
+            <span class="text">กิจกรรม</span>
+        </a>
+    </li> 
+</ul>

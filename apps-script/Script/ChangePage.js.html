@@ -1,0 +1,1432 @@
+<script>
+    // Early global function stubs to prevent ReferenceErrors from HTML inline onclick/onchange handlers
+    window.switchApproveTab = window.switchApproveTab || function (tabNum) {
+        if (typeof window._switchApproveTab === 'function') window._switchApproveTab(tabNum);
+    };
+    window.openCreatePayrollModal = window.openCreatePayrollModal || function () {
+        if (typeof window._openCreatePayrollModal === 'function') window._openCreatePayrollModal();
+        else if ($('#createPayrollModal').length) $('#createPayrollModal').modal('show');
+    };
+    window.openSalaryConfigModal = window.openSalaryConfigModal || function () {
+        if (typeof window._openSalaryConfigModal === 'function') window._openSalaryConfigModal();
+        else if ($('#salaryConfigModal').length) $('#salaryConfigModal').modal('show');
+    };
+    window.showAddShiftPrompt = window.showAddShiftPrompt || function () {
+        if (typeof window._showAddShiftPrompt === 'function') window._showAddShiftPrompt();
+    };
+    window.openScanQRModal = window.openScanQRModal || function () {
+        if (typeof window._openScanQRModal === 'function') window._openScanQRModal();
+        else if ($('#scanQRWorkingModal').length) $('#scanQRWorkingModal').modal('show');
+    };
+    window.openGenerateQRModal = window.openGenerateQRModal || function () {
+        if (typeof window._openGenerateQRModal === 'function') window._openGenerateQRModal();
+        else if ($('#generateQRWorkingModal').length) $('#generateQRWorkingModal').modal('show');
+    };
+
+    const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+    let _loadedPageModules = new Set();
+
+    const runPageModuleData = async (pageNum) => {
+        const p = Number(pageNum);
+        if (p !== 20 && _loadedPageModules.has(p)) return;
+        _loadedPageModules.add(p);
+
+        try {
+            if (p === 2) {
+                if (typeof loadRealTimeData === 'function') loadRealTimeData();
+                if (typeof loadHomeDashboard === 'function') loadHomeDashboard();
+            } else if (p === 3) {
+                if (typeof getDataProfileTable === 'function') await getDataProfileTable();
+                if (typeof getDataInformationTable === 'function') await getDataInformationTable();
+                if (typeof getDataSalaryTable === 'function') await getDataSalaryTable();
+                if (typeof getDataSocialTable === 'function') await getDataSocialTable();
+                if (typeof getDataAddressTable === 'function') await getDataAddressTable();
+                if (typeof initializeTableFamily === 'function') await initializeTableFamily();
+                if (typeof initializeTableExperience === 'function') await initializeTableExperience();
+                if (typeof initializeTableStudy === 'function') await initializeTableStudy();
+                if (typeof loadProfileDocuments === 'function') loadProfileDocuments(null, false);
+            } else if (p === 4 || p === 7) {
+                if (typeof onEnterMainPage === 'function') onEnterMainPage(p);
+                if (typeof loadUnifiedRequestsSystem === 'function') await loadUnifiedRequestsSystem();
+                if (typeof initializeTableChangeTime === 'function') await initializeTableChangeTime();
+                if (typeof fetchDataForTimelineRequest === 'function') await fetchDataForTimelineRequest();
+            } else if (p === 5 || p === 6 || p === 8 || p === 9) {
+                if (p === 5 && typeof setupDashboardPage5Events === 'function') setupDashboardPage5Events();
+                if (typeof loadHRMasterSystem === 'function') await loadHRMasterSystem();
+            } else if (p === 14) {
+                if (typeof getDataWordload === 'function') await getDataWordload();
+            } else if (p === 15) {
+                if (typeof displayMeetingRoom === 'function') displayMeetingRoom();
+            } else if (p === 16) {
+                if (typeof displayCardsCar === 'function') displayCardsCar();
+            } else if (p === 18) {
+                if (typeof getDataFormDownload === 'function') getDataFormDownload();
+            } else if (p === 20) {
+                if (typeof fetchDataForActivity === 'function') await fetchDataForActivity();
+            } else if (p === 22) {
+                if (typeof initializeTableUsers === 'function') await initializeTableUsers();
+            } else if (p === 23) {
+                if (typeof initAddUserPage === 'function') initAddUserPage();
+            }
+        } catch (e) {
+            console.warn('Module load warning:', e);
+            try {
+                if (p === 2) {
+                    if (typeof loadRealTimeData === 'function') loadRealTimeData();
+                    if (typeof loadHomeDashboard === 'function') loadHomeDashboard();
+                } else if (p === 3) {
+                    if (typeof getDataProfileTable === 'function') await getDataProfileTable();
+                    if (typeof getDataInformationTable === 'function') await getDataInformationTable();
+                    if (typeof getDataSalaryTable === 'function') await getDataSalaryTable();
+                    if (typeof getDataSocialTable === 'function') await getDataSocialTable();
+                    if (typeof getDataAddressTable === 'function') await getDataAddressTable();
+                    if (typeof initializeTableFamily === 'function') await initializeTableFamily();
+                    if (typeof initializeTableExperience === 'function') await initializeTableExperience();
+                    if (typeof initializeTableStudy === 'function') await initializeTableStudy();
+                } else if (p === 4 || p === 7) {
+                    if (typeof onEnterMainPage === 'function') onEnterMainPage(p);
+                    if (typeof loadUnifiedRequestsSystem === 'function') await loadUnifiedRequestsSystem();
+                    if (typeof initializeTableChangeTime === 'function') await initializeTableChangeTime();
+                    if (typeof fetchDataForTimelineRequest === 'function') await fetchDataForTimelineRequest();
+                } else if (p === 5 || p === 6 || p === 8 || p === 9) {
+                    if (typeof loadHRMasterSystem === 'function') await loadHRMasterSystem();
+                    if (p === 6 && typeof loadEmployeeSystem === 'function') loadEmployeeSystem();
+                } else if (p === 14) {
+                    if (typeof getDataWordload === 'function') await getDataWordload();
+                } else if (p === 15) {
+                    if (typeof displayMeetingRoom === 'function') displayMeetingRoom();
+                } else if (p === 16) {
+                    if (typeof displayCardsCar === 'function') displayCardsCar();
+                } else if (p === 18) {
+                    if (typeof getDataFormDownload === 'function') getDataFormDownload();
+                } else if (p === 20) {
+                    if (typeof fetchDataForActivity === 'function') await fetchDataForActivity();
+                } else if (p === 22) {
+                    if (typeof initializeTableUsers === 'function') await initializeTableUsers();
+                }
+            } catch (fallbackErr) {
+                console.warn('Fallback module load error:', fallbackErr);
+            }
+        }
+    };
+
+    const runfunctionDelay = async () => {
+        try {
+            if (typeof loadRealTimeData === 'function') loadRealTimeData();
+            const curPage = parseInt(localStorage.getItem('currentPage') || '2', 10);
+            await runPageModuleData(curPage);
+            if (curPage === 2 && typeof loadHomeDashboard === 'function') {
+                loadHomeDashboard();
+            }
+        } catch (error) {
+            console.warn('Startup init warning:', error);
+        }
+    };
+
+    const changePage = (data, subPage) => {
+        loaderShow(1, "กำลังเปลี่ยนหน้า");
+        $('.tooltip.custom-tooltip').remove();
+
+        let pageNum = data;
+        let targetSubPage = subPage;
+        if (typeof data === 'string' && data.includes('_')) {
+            const parts = data.split('_');
+            pageNum = parseInt(parts[0], 10);
+            targetSubPage = parseInt(parts[1], 10);
+        } else if (typeof data === 'string' && data.includes('/')) {
+            const parts = data.split('/');
+            pageNum = parseInt(parts[0], 10);
+            targetSubPage = parseInt(parts[1], 10);
+        }
+
+        pageNum = parseInt(pageNum, 10) || 2;
+        if (!targetSubPage) {
+            targetSubPage = parseInt(localStorage.getItem(`lastActiveSubPage_${pageNum}`) || localStorage.getItem(`currentSubPage_${pageNum}`) || '1', 10);
+        } else {
+            targetSubPage = parseInt(targetSubPage, 10);
+        }
+
+        if (typeof window.canAccessPageNumber === 'function' && !window.canAccessPageNumber(pageNum)) {
+            loaderShow(0);
+            if (typeof toastAlert === 'function') {
+                toastAlert(0, 'คุณไม่มีสิทธิ์เข้าถึงเมนูนี้ตามการตั้งค่าสิทธิ์ผู้ใช้งาน');
+            }
+            const fallbackPage = typeof window.getFirstAllowedPageNumber === 'function' ? window.getFirstAllowedPageNumber() : 2;
+            if (pageNum !== fallbackPage) {
+                changePage(fallbackPage, 1);
+            }
+            return;
+        }
+        if (typeof window.getAllowedSubPageFor === 'function') {
+            const safeSub = window.getAllowedSubPageFor(pageNum, targetSubPage);
+            if (safeSub === null) {
+                loaderShow(0);
+                if (typeof toastAlert === 'function') {
+                    toastAlert(0, 'คุณไม่มีสิทธิ์เข้าถึงเมนูย่อยนี้ตามการตั้งค่าสิทธิ์ผู้ใช้งาน');
+                }
+                const fallbackPage = typeof window.getFirstAllowedPageNumber === 'function' ? window.getFirstAllowedPageNumber() : 2;
+                if (pageNum !== fallbackPage) changePage(fallbackPage, 1);
+                return;
+            }
+            targetSubPage = safeSub;
+        }
+
+        localStorage.setItem("currentPage", String(pageNum));
+        localStorage.setItem("activePage", String(pageNum));
+        localStorage.setItem("lastActivePage", String(pageNum));
+        localStorage.setItem(`lastActiveSubPage_${pageNum}`, String(targetSubPage));
+        localStorage.setItem(`currentSubPage_${pageNum}`, String(targetSubPage));
+
+        if (typeof updateUrlHashAndBadge === 'function') {
+            updateUrlHashAndBadge(pageNum, targetSubPage);
+        } else if (typeof window.updateUrlHashAndBadge === 'function') {
+            window.updateUrlHashAndBadge(pageNum, targetSubPage);
+        }
+
+        if (typeof updateIslandActiveTab === 'function') updateIslandActiveTab(pageNum);
+        if (typeof updateSidebarActive === 'function') updateSidebarActive(pageNum, targetSubPage);
+
+        setTimeout(() => {
+            for (let i = 1; i <= 25; i++) {
+                $("#page" + i).toggle(pageNum == i).stop().animate({ scrollTop: 0 }, 500);
+            }
+            loaderShow(0);
+            if (typeof updateSidebarActive === 'function') updateSidebarActive(pageNum, targetSubPage);
+            runPageModuleData(pageNum);
+            if (Number(pageNum) === 2 && typeof loadHomeDashboard === 'function') {
+                loadHomeDashboard();
+            }
+            if (Number(pageNum) === 3) {
+                if (typeof changePageProflie === 'function') changePageProflie(targetSubPage || 1);
+            }
+            if (Number(pageNum) === 4) {
+                if (typeof changePageRequest === 'function') changePageRequest(targetSubPage || 1);
+                if (typeof loadUnifiedRequestsSystem === 'function') loadUnifiedRequestsSystem();
+                if (typeof setupPage4RequestHandlers === 'function') setupPage4RequestHandlers();
+            }
+            if (Number(pageNum) === 5) {
+                if (typeof setupDashboardPage5Events === 'function') setupDashboardPage5Events();
+                if (typeof loadHRMasterSystem === 'function') loadHRMasterSystem();
+                else if (typeof window.loadHRMasterSystem === 'function') window.loadHRMasterSystem();
+            }
+            if (Number(pageNum) === 6) {
+                if (typeof changePageEmployee === 'function') changePageEmployee(targetSubPage || 1);
+                if (typeof loadEmployeeSystem === 'function') loadEmployeeSystem();
+                else if (typeof window.loadEmployeeSystem === 'function') window.loadEmployeeSystem();
+                if (typeof setupEmployeeSystemEvents === 'function') setupEmployeeSystemEvents();
+            }
+            if (Number(pageNum) === 7) {
+                if (typeof setupPage7ApprovalsHandlers === 'function') setupPage7ApprovalsHandlers();
+                if (typeof loadApprovalsSystem === 'function') loadApprovalsSystem();
+                if (typeof initializeTableChangeTime === 'function') initializeTableChangeTime();
+            }
+            if (Number(pageNum) === 8) {
+                if (typeof changePageSalary === 'function') changePageSalary(targetSubPage || 1);
+                if (typeof renderSalaryTables === 'function') renderSalaryTables();
+                else if (typeof window.renderSalaryTables === 'function') window.renderSalaryTables();
+                if (typeof loadHRMasterSystem === 'function') loadHRMasterSystem();
+            }
+            if (Number(pageNum) === 9) {
+                if (typeof changePageReport === 'function') changePageReport(targetSubPage || 1);
+                if (typeof renderReportPage1 === 'function') renderReportPage1();
+                else if (typeof window.renderReportPage1 === 'function') window.renderReportPage1();
+                if (typeof loadHRMasterSystem === 'function') loadHRMasterSystem();
+            }
+            if (Number(pageNum) === 10) {
+                if (typeof changePageNotice === 'function') changePageNotice(targetSubPage || 1);
+            }
+            if (Number(pageNum) === 11) {
+                if (typeof changePageEvaluate === 'function') changePageEvaluate(targetSubPage || 1);
+            }
+            if (Number(pageNum) === 12) {
+                if (typeof changePageWelfare === 'function') changePageWelfare(targetSubPage || 1);
+            }
+            if (Number(pageNum) === 13) {
+                if (typeof changePageProject === 'function') changePageProject(targetSubPage || 1);
+            }
+            if (Number(pageNum) === 14) {
+                if (typeof changePageWorkload === 'function') changePageWorkload(targetSubPage || 1);
+            }
+            if (Number(pageNum) === 15) {
+                if (typeof changePageReserverroom === 'function') changePageReserverroom(targetSubPage || 1);
+            }
+            if (Number(pageNum) === 16) {
+                if (typeof changePageReservercar === 'function') changePageReservercar(targetSubPage || 1);
+            }
+            if (Number(pageNum) === 17) {
+                if (typeof changePageLetter === 'function') changePageLetter(targetSubPage || 1);
+            }
+            if (Number(pageNum) === 18) {
+                if (typeof changePageFormdowload === 'function') changePageFormdowload(targetSubPage || 1);
+            }
+            if (Number(pageNum) === 19 || Number(pageNum) === 21) {
+                if (typeof loadAllSystemSettings === 'function') loadAllSystemSettings();
+            }
+            if (Number(pageNum) === 23) {
+                if (typeof initAddUserPage === 'function') initAddUserPage();
+            }
+            if (Number(pageNum) === 24) {
+                if (typeof changePageContract === 'function') changePageContract(targetSubPage || 1);
+            }
+        }, 500);
+    };
+
+    const changePageProflie = (pageNumber) => {
+        const pNum = parseInt(pageNumber, 10) || 1;
+        localStorage.setItem("lastActiveSubPage_3", String(pNum));
+        localStorage.setItem("currentSubPage_3", String(pNum));
+        if (typeof updateUrlHashAndBadge === 'function') updateUrlHashAndBadge(3, pNum);
+        else if (typeof window.updateUrlHashAndBadge === 'function') window.updateUrlHashAndBadge(3, pNum);
+        if (typeof updateSidebarActive === 'function') updateSidebarActive(3, pNum);
+
+        llineloadcontainer();
+
+        for (let i = 1; i <= 12; i++) {
+            const page = document.getElementById(`profilePage${i}`);
+            if (page) {
+                page.style.display = 'none';
+            }
+        }
+
+        const selectedPage = document.getElementById(`profilePage${pNum}`);
+        if (selectedPage) {
+            selectedPage.style.display = 'block';
+        }
+
+        const tabs = document.querySelectorAll('.nav-profile .profile-tap');
+        tabs.forEach(tab => {
+            tab.classList.remove('active');
+        });
+
+        const activeTab = tabs[pNum - 1];
+        if (activeTab) {
+            activeTab.classList.add('active');
+        }
+
+        try {
+            if (pNum === 1 && typeof getDataProfileTable === 'function') getDataProfileTable();
+            else if (pNum === 2 && typeof getDataInformationTable === 'function') getDataInformationTable();
+            else if (pNum === 3 && typeof getDataSalaryTable === 'function') getDataSalaryTable();
+            else if (pNum === 4 && typeof getDataSocialTable === 'function') getDataSocialTable();
+            else if (pNum === 5 && typeof getDataAddressTable === 'function') getDataAddressTable();
+            else if (pNum === 6) {
+                if (typeof window.canUserIssueWarningLetter === 'function') {
+                    $('#btnProfileCreateWarning').toggle(window.canUserIssueWarningLetter());
+                }
+                if (typeof renderProfileWarningLetters === 'function') renderProfileWarningLetters();
+            }
+            else if (pNum === 7 && typeof renderProfileLeaveEntitlementsTable === 'function') renderProfileLeaveEntitlementsTable(false);
+            else if (pNum === 8 && typeof initializeTableFamily === 'function') initializeTableFamily();
+            else if (pNum === 9 && typeof initializeTableExperience === 'function') initializeTableExperience();
+            else if (pNum === 10 && typeof initializeTableStudy === 'function') initializeTableStudy();
+            else if (pNum === 12 && typeof loadProfileDocuments === 'function') loadProfileDocuments(null, false);
+        } catch (e) {
+            console.warn('changePageProflie loader error:', e);
+        }
+
+        if (!$('#page3').is(':visible')) {
+            changePage(3, pNum);
+        }
+    };
+
+    const changePageProflieEdit = (pageNumber) => {
+        for (let i = 1; i <= 12; i++) {
+            const page = document.getElementById(`ProfileEditPage${i}`);
+            if (page) {
+                page.style.display = 'none';
+            }
+        }
+
+        const selectedPage = document.getElementById(`ProfileEditPage${pageNumber}`);
+        if (selectedPage) {
+            selectedPage.style.display = 'block';
+        }
+
+        const tabs = document.querySelectorAll('.nav-tabs-profile-offcanvas .profile-tap');
+        tabs.forEach(tab => {
+            tab.classList.remove('active');
+        });
+
+        const activeTab = tabs[pageNumber - 1];
+        if (activeTab) {
+            activeTab.classList.add('active');
+        }
+
+        if (pageNumber === 2 && typeof loadEmploymentHistoryTable === 'function') {
+            const targetUUID = window._currentEditUserUUID || localStorage.getItem('UUID');
+            loadEmploymentHistoryTable(targetUUID, 'table_InformationEdit_tbody');
+        } else if (pageNumber === 7 && typeof renderProfileLeaveEntitlementsTable === 'function') {
+            renderProfileLeaveEntitlementsTable(true);
+        } else if (pageNumber === 12 && typeof loadProfileDocuments === 'function') {
+            const targetUUID = window._currentEditUserUUID || localStorage.getItem('UUID');
+            loadProfileDocuments(targetUUID, true);
+        }
+    };
+
+    const changePageRequest = (pageNumber) => {
+        const pNum = parseInt(pageNumber, 10) || 1;
+        localStorage.setItem("lastActiveSubPage_4", String(pNum));
+        localStorage.setItem("currentSubPage_4", String(pNum));
+        if (typeof updateUrlHashAndBadge === 'function') updateUrlHashAndBadge(4, pNum);
+        else if (typeof window.updateUrlHashAndBadge === 'function') window.updateUrlHashAndBadge(4, pNum);
+        if (typeof updateSidebarActive === 'function') updateSidebarActive(4, pNum);
+
+        llineloadcontainer();
+        for (let i = 1; i <= 12; i++) {
+            const page = document.getElementById(`requestPage${i}`);
+            if (page) {
+                page.style.display = 'none';
+            }
+        }
+
+        const selectedPage = document.getElementById(`requestPage${pNum}`);
+        if (selectedPage) {
+            selectedPage.style.display = 'block';
+        }
+
+        if (pNum === 11 && typeof window.populateChangeShiftDropdowns === 'function') {
+            window.populateChangeShiftDropdowns();
+        }
+        if (pNum === 12 && typeof window.initExpenseCreateForm === 'function') {
+            window.initExpenseCreateForm();
+        }
+
+        const tabs = document.querySelectorAll('.nav-tabs-request .profile-tap');
+        tabs.forEach(tab => {
+            tab.classList.remove('active');
+        });
+
+        const activeTab = tabs[pNum - 1];
+        if (activeTab) {
+            activeTab.classList.add('active');
+        }
+
+        if (!$('#page4').is(':visible')) {
+            changePage(4, pNum);
+        }
+    };
+
+    const changePageEmployee = (pageNumber) => {
+        const pNum = parseInt(pageNumber, 10) || 1;
+        localStorage.setItem("lastActiveSubPage_6", String(pNum));
+        localStorage.setItem("currentSubPage_6", String(pNum));
+        if (typeof updateUrlHashAndBadge === 'function') updateUrlHashAndBadge(6, pNum);
+        else if (typeof window.updateUrlHashAndBadge === 'function') window.updateUrlHashAndBadge(6, pNum);
+        if (typeof updateSidebarActive === 'function') updateSidebarActive(6, pNum);
+
+        llineloadcontainer();
+        for (let i = 1; i <= 12; i++) {
+            const page = document.getElementById(`employeePage${i}`);
+            if (page) {
+                page.style.display = 'none';
+            }
+        }
+
+        const selectedPage = document.getElementById(`employeePage${pNum}`);
+        if (selectedPage) {
+            selectedPage.style.display = 'block';
+        }
+
+        const tabs = document.querySelectorAll('.nav-tabs-Employee .profile-tap');
+        tabs.forEach(tab => {
+            tab.classList.remove('active');
+        });
+
+        const activeTab = tabs[pNum - 1];
+        if (activeTab) {
+            activeTab.classList.add('active');
+        }
+
+        if (Number(pNum) === 1) {
+            if (typeof window.renderEmployeeDirectoryTable === 'function') window.renderEmployeeDirectoryTable();
+            else if (typeof renderEmployeeDirectoryTable === 'function') renderEmployeeDirectoryTable();
+        } else if (Number(pNum) === 2) {
+            if (typeof window.renderWorkingScheduleTable === 'function') window.renderWorkingScheduleTable();
+            else if (typeof renderWorkingScheduleTable === 'function') renderWorkingScheduleTable();
+        } else if (Number(pNum) === 3) {
+            if (typeof window.renderWarningLettersTable === 'function') window.renderWarningLettersTable();
+            else if (typeof renderWarningLettersTable === 'function') renderWarningLettersTable();
+        } else if (Number(pNum) === 4) {
+            if (typeof window.prepareWarningLetterForm === 'function') window.prepareWarningLetterForm();
+            else if (typeof prepareWarningLetterForm === 'function') prepareWarningLetterForm();
+        }
+
+        if (!$('#page6').is(':visible')) {
+            changePage(6, pNum);
+        }
+    };
+
+    const changePageReport = (pageNumber) => {
+        const pNum = parseInt(pageNumber, 10) || 1;
+        localStorage.setItem("lastActiveSubPage_9", String(pNum));
+        localStorage.setItem("currentSubPage_9", String(pNum));
+        if (typeof updateUrlHashAndBadge === 'function') updateUrlHashAndBadge(9, pNum);
+        else if (typeof window.updateUrlHashAndBadge === 'function') window.updateUrlHashAndBadge(9, pNum);
+        if (typeof updateSidebarActive === 'function') updateSidebarActive(9, pNum);
+
+        llineloadcontainer();
+        for (let i = 1; i <= 12; i++) {
+            const page = document.getElementById(`reportPage${i}`);
+            if (page) {
+                page.style.display = 'none';
+            }
+        }
+
+        const selectedPage = document.getElementById(`reportPage${pNum}`);
+        if (selectedPage) {
+            selectedPage.style.display = 'block';
+        }
+
+        const tabs = document.querySelectorAll('.nav-tabs-Report .profile-tap');
+        tabs.forEach(tab => {
+            tab.classList.remove('active');
+        });
+
+        const activeTab = tabs[pNum - 1];
+        if (activeTab) {
+            activeTab.classList.add('active');
+        }
+
+        if (Number(pNum) === 1) {
+            if (typeof renderReportPage1 === 'function') renderReportPage1();
+            else if (typeof window.renderReportPage1 === 'function') window.renderReportPage1();
+        } else if (Number(pNum) === 2) {
+            if (typeof renderReportPage2 === 'function') renderReportPage2();
+            else if (typeof window.renderReportPage2 === 'function') window.renderReportPage2();
+        } else if (Number(pNum) === 3) {
+            if (typeof renderReportPage3 === 'function') renderReportPage3();
+            else if (typeof window.renderReportPage3 === 'function') window.renderReportPage3();
+        }
+
+        if (!$('#page9').is(':visible')) {
+            changePage(9, pNum);
+        }
+    };
+
+    const changePageSalary = (pageNumber) => {
+        const pNum = parseInt(pageNumber, 10) || 1;
+        localStorage.setItem("lastActiveSubPage_8", String(pNum));
+        localStorage.setItem("currentSubPage_8", String(pNum));
+        if (typeof updateUrlHashAndBadge === 'function') updateUrlHashAndBadge(8, pNum);
+        else if (typeof window.updateUrlHashAndBadge === 'function') window.updateUrlHashAndBadge(8, pNum);
+        if (typeof updateSidebarActive === 'function') updateSidebarActive(8, pNum);
+
+        llineloadcontainer();
+        for (let i = 1; i <= 12; i++) {
+            const page = document.getElementById(`salaryPage${i}`);
+            if (page) {
+                page.style.display = 'none';
+            }
+        }
+
+        const selectedPage = document.getElementById(`salaryPage${pNum}`);
+        if (selectedPage) {
+            selectedPage.style.display = 'block';
+        }
+
+        const tabs = document.querySelectorAll('.nav-tabs-Salary .profile-tap');
+        tabs.forEach(tab => {
+            tab.classList.remove('active');
+        });
+        if (pNum === 5 && typeof window.initPayslipIssuerTab === 'function') {
+            window.initPayslipIssuerTab();
+        }
+        if (pNum === 6 && typeof window.initDailyWageTab === 'function') {
+            window.initDailyWageTab();
+        }
+
+        const activeTab = tabs[pNum - 1];
+        if (activeTab) {
+            activeTab.classList.add('active');
+        }
+
+        if (Number(pNum) === 1) {
+            if (typeof renderSalaryTables === 'function') renderSalaryTables();
+            else if (typeof window.renderSalaryTables === 'function') window.renderSalaryTables();
+        } else if (Number(pNum) === 2) {
+            if (typeof renderSalaryTables === 'function') renderSalaryTables();
+            else if (typeof window.renderSalaryTables === 'function') window.renderSalaryTables();
+        } else if (Number(pNum) === 3) {
+            if (typeof renderAnnualAccumulatedSalary === 'function') renderAnnualAccumulatedSalary();
+            else if (typeof window.renderAnnualAccumulatedSalary === 'function') window.renderAnnualAccumulatedSalary();
+        } else if (Number(pNum) === 4) {
+            if (typeof renderEmployeeSalaryBaseTable === 'function') renderEmployeeSalaryBaseTable();
+            else if (typeof window.renderEmployeeSalaryBaseTable === 'function') window.renderEmployeeSalaryBaseTable();
+        }
+
+        if (!$('#page8').is(':visible')) {
+            changePage(8, pNum);
+        }
+    };
+
+    const guardSubPageAccess_ = (pageNum, requestedSub) => {
+        if (typeof window.canAccessPageNumber !== 'function') return parseInt(requestedSub, 10) || 1;
+        if (!window.canAccessPageNumber(pageNum)) {
+            if (typeof toastAlert === 'function') {
+                toastAlert(0, 'คุณไม่มีสิทธิ์เข้าถึงเมนูนี้ตามการตั้งค่าสิทธิ์ผู้ใช้งาน');
+            }
+            const fb = typeof window.getFirstAllowedPageNumber === 'function' ? window.getFirstAllowedPageNumber() : 2;
+            if (pageNum !== fb) changePage(fb, 1);
+            return null;
+        }
+        const safeSub = typeof window.getAllowedSubPageFor === 'function'
+            ? window.getAllowedSubPageFor(pageNum, requestedSub)
+            : (parseInt(requestedSub, 10) || 1);
+        if (safeSub === null) {
+            if (typeof toastAlert === 'function') {
+                toastAlert(0, 'คุณไม่มีสิทธิ์เข้าถึงเมนูย่อยนี้ตามการตั้งค่าสิทธิ์ผู้ใช้งาน');
+            }
+            const fb = typeof window.getFirstAllowedPageNumber === 'function' ? window.getFirstAllowedPageNumber() : 2;
+            if (pageNum !== fb) changePage(fb, 1);
+            return null;
+        }
+        return safeSub;
+    };
+
+    const changePageFormdowload = (pageNumber) => {
+        const pNum = guardSubPageAccess_(18, pageNumber);
+        if (pNum === null) return;
+        const textMap = { 1: 'เอกสารฝ่ายบุคคล', 2: 'เอกสารการเงิน', 3: 'เอกสารพัสดุ', 4: 'เพิ่มแบบฟอร์มเอกสาร', 5: 'จัดการฟอร์มเอกสาร' };
+
+        localStorage.setItem("lastActiveSubPage_18", String(pNum));
+        localStorage.setItem("currentSubPage_18", String(pNum));
+        if (typeof updateUrlHashAndBadge === 'function') updateUrlHashAndBadge(18, pNum);
+        else if (typeof window.updateUrlHashAndBadge === 'function') window.updateUrlHashAndBadge(18, pNum);
+        if (typeof updateSidebarActive === 'function') updateSidebarActive(18, pNum);
+
+        for (let i = 1; i <= 10; i++) {
+            $(`#formDowloadPage${i}`).toggle(pNum === i);
+        }
+        $("#textBreadcrumbFormdownload").text(textMap[pNum] || '');
+
+        if (!$('#page18').is(':visible')) {
+            changePage(18, pNum);
+        }
+    };
+
+    const changePageEvaluate = (pageNumber) => {
+        const pNum = guardSubPageAccess_(11, pageNumber);
+        if (pNum === null) return;
+        const textMap = { 1: 'ตอบแบบการประเมิน', 2: 'เพิ่มรอบการประเมิน', 3: 'เพิ่มแบบการประเมิน', 4: 'การประเมินผลการปฏิบัติงานประจำปี', 5: 'ประเมิน 360 องศา', 6: 'ประเมินผู้ทดลองงาน' };
+
+        localStorage.setItem("lastActiveSubPage_11", String(pNum));
+        localStorage.setItem("currentSubPage_11", String(pNum));
+        if (typeof updateUrlHashAndBadge === 'function') updateUrlHashAndBadge(11, pNum);
+        else if (typeof window.updateUrlHashAndBadge === 'function') window.updateUrlHashAndBadge(11, pNum);
+        if (typeof updateSidebarActive === 'function') updateSidebarActive(11, pNum);
+
+        for (let i = 1; i <= 10; i++) {
+            $(`#evaluatePage${i}`).toggle(pNum === i);
+        }
+        $("#textBreadcrumbEvaluate").text(textMap[pNum] || 'การประเมินพนักงาน');
+
+        if (typeof initEvaluatePage === 'function') {
+            initEvaluatePage(pNum);
+        }
+
+        if (!$('#page11').is(':visible')) {
+            changePage(11, pNum);
+        }
+    };
+
+    const changePageProject = (pageNumber) => {
+        const pNum = guardSubPageAccess_(13, pageNumber);
+        if (pNum === null) return;
+        const textMap = { 1: 'รายงานโครงการ', 2: 'เพิ่มโครงการ' };
+
+        localStorage.setItem("lastActiveSubPage_13", String(pNum));
+        localStorage.setItem("currentSubPage_13", String(pNum));
+        if (typeof updateUrlHashAndBadge === 'function') updateUrlHashAndBadge(13, pNum);
+        else if (typeof window.updateUrlHashAndBadge === 'function') window.updateUrlHashAndBadge(13, pNum);
+        if (typeof updateSidebarActive === 'function') updateSidebarActive(13, pNum);
+
+        for (let i = 1; i <= 10; i++) {
+            $(`#projectPage${i}`).toggle(pNum === i);
+            $(`#dashboradProject${i}`).toggle(pNum === i);
+        }
+        $("#textBreadcrumbProject").text(textMap[pNum] || '');
+
+        if (typeof window.loadProjectsSystem === 'function') {
+            window.loadProjectsSystem();
+        }
+
+        if (!$('#page13').is(':visible')) {
+            changePage(13, pNum);
+        }
+    };
+
+    const changePageWelfare = (pageNumber) => {
+        const pNum = guardSubPageAccess_(12, pageNumber);
+        if (pNum === null) return;
+        const textMap = { 1: 'รายงานการเบิกสวัสดิการ', 2: 'ค่ารักษาพยาบาล', 3: 'ค่าเล่าเรียนบุตร', 4: 'ประกันสุขภาพ', 5: 'ประกันอุบัติเหตุ' };
+
+        localStorage.setItem("lastActiveSubPage_12", String(pNum));
+        localStorage.setItem("currentSubPage_12", String(pNum));
+        if (typeof updateUrlHashAndBadge === 'function') updateUrlHashAndBadge(12, pNum);
+        else if (typeof window.updateUrlHashAndBadge === 'function') window.updateUrlHashAndBadge(12, pNum);
+        if (typeof updateSidebarActive === 'function') updateSidebarActive(12, pNum);
+
+        for (let i = 1; i <= 10; i++) {
+            $(`#welfarePage${i}`).toggle(pNum === i);
+            $(`#dashboradWelfare${i}`).toggle(pNum === i);
+        }
+        $("#textBreadcrumbWelfare").text(textMap[pNum] || '');
+
+        if (typeof window.loadWelfareSystem === 'function') {
+            window.loadWelfareSystem();
+        }
+        if (typeof window.populateWelfareBeneficiarySelects === 'function') {
+            window.populateWelfareBeneficiarySelects();
+        }
+
+        if (!$('#page12').is(':visible')) {
+            changePage(12, pNum);
+        }
+    };
+
+    const changePageWorkload = (pageNumber) => {
+        const pNum = guardSubPageAccess_(14, pageNumber);
+        if (pNum === null) return;
+        const textMap = { 1: 'การบันทึกภาระงาน', 2: 'ประวัติการบันทึกภาระงาน' };
+
+        localStorage.setItem("lastActiveSubPage_14", String(pNum));
+        localStorage.setItem("currentSubPage_14", String(pNum));
+        if (typeof updateUrlHashAndBadge === 'function') updateUrlHashAndBadge(14, pNum);
+        else if (typeof window.updateUrlHashAndBadge === 'function') window.updateUrlHashAndBadge(14, pNum);
+        if (typeof updateSidebarActive === 'function') updateSidebarActive(14, pNum);
+
+        for (let i = 1; i <= 10; i++) {
+            $(`#workloadPage${i}`).toggle(pNum === i);
+            $(`#dashboradWorkload${i}`).toggle(pNum === i);
+        }
+        $("#textBreadcrumbWorkload").text(textMap[pNum] || '');
+
+        if (typeof window.loadWorkloadsSystem === 'function') {
+            window.loadWorkloadsSystem();
+        }
+
+        if (!$('#page14').is(':visible')) {
+            changePage(14, pNum);
+        }
+    };
+
+    const changePageReserverroom = (pageNumber) => {
+        const pNum = guardSubPageAccess_(15, pageNumber);
+        if (pNum === null) return;
+        const textMap = { 1: 'การจองห้องประชุม', 2: 'จองห้องประชุม', 3: 'ประวัติการจองห้องประชุม' };
+
+        localStorage.setItem("lastActiveSubPage_15", String(pNum));
+        localStorage.setItem("currentSubPage_15", String(pNum));
+        if (typeof updateUrlHashAndBadge === 'function') updateUrlHashAndBadge(15, pNum);
+        else if (typeof window.updateUrlHashAndBadge === 'function') window.updateUrlHashAndBadge(15, pNum);
+        if (typeof updateSidebarActive === 'function') updateSidebarActive(15, pNum);
+
+        for (let i = 1; i <= 10; i++) {
+            $(`#reserverroomPage${i}`).toggle(pNum === i);
+            $(`#dashboradRoom${i}`).toggle(pNum === i);
+        }
+        $("#textBreadcrumbReserverroom").text(textMap[pNum] || '');
+
+        if (pNum === 1 && typeof displayMeetingRoom === 'function') {
+            displayMeetingRoom();
+        } else if (typeof loadRoomsSystem === 'function') {
+            loadRoomsSystem();
+        }
+
+        if (!$('#page15').is(':visible')) {
+            changePage(15, pNum);
+        }
+    };
+
+    const changePageReservercar = (pageNumber) => {
+        const pNum = guardSubPageAccess_(16, pageNumber);
+        if (pNum === null) return;
+        const textMap = { 1: 'การจองรถส่วนกลาง', 2: 'ประวัติการจองรถส่วนกลาง', 3: 'การอนุมัติการจองรถส่วนกลาง' };
+
+        localStorage.setItem("lastActiveSubPage_16", String(pNum));
+        localStorage.setItem("currentSubPage_16", String(pNum));
+        if (typeof updateUrlHashAndBadge === 'function') updateUrlHashAndBadge(16, pNum);
+        else if (typeof window.updateUrlHashAndBadge === 'function') window.updateUrlHashAndBadge(16, pNum);
+        if (typeof updateSidebarActive === 'function') updateSidebarActive(16, pNum);
+
+        for (let i = 1; i <= 10; i++) {
+            $(`#reservercarPage${i}`).toggle(pNum === i);
+            $(`#backReservercar${i}`).toggle(pNum === i);
+        }
+        $("#textBreadcrumbReservercar").text(textMap[pNum] || 'ขอใช้รถส่วนกลาง');
+
+        if (pNum === 1 && typeof displayCardsCar === 'function') {
+            displayCardsCar();
+        }
+        if ((pNum === 2 || pNum === 3) && typeof loadCarsSystem === 'function') {
+            loadCarsSystem();
+        }
+
+        if (!$('#page16').is(':visible')) {
+            changePage(16, pNum);
+        }
+    };
+
+    const changePageLetter = (pageNumber) => {
+        const pNum = guardSubPageAccess_(17, pageNumber);
+        if (pNum === null) return;
+        const textMap = { 1: 'ขอหนังสือรับรอง', 2: 'ประวัติคำขอของฉัน', 3: 'จัดการและอนุมัติ (HR)' };
+
+        localStorage.setItem("lastActiveSubPage_17", String(pNum));
+        localStorage.setItem("currentSubPage_17", String(pNum));
+        if (typeof updateUrlHashAndBadge === 'function') updateUrlHashAndBadge(17, pNum);
+        else if (typeof window.updateUrlHashAndBadge === 'function') window.updateUrlHashAndBadge(17, pNum);
+        if (typeof updateSidebarActive === 'function') updateSidebarActive(17, pNum);
+
+        for (let i = 1; i <= 5; i++) {
+            $(`#letterPage${i}`).toggle(pNum === i);
+            $(`#tabLetter${i}`).toggleClass('active', pNum === i);
+        }
+        $("#textBreadcrumbLetter").text(textMap[pNum] || 'ขอหนังสือรับรอง');
+
+        if (typeof initLetterPage === 'function') {
+            initLetterPage(pNum);
+        }
+
+        if (!$('#page17').is(':visible')) {
+            changePage(17, pNum);
+        }
+    };
+
+    const changePageContract = (pageNumber) => {
+        const pNum = guardSubPageAccess_(24, pageNumber);
+        if (pNum === null) return;
+        const textMap = { 1: 'เพิ่มสัญญาจ้าง', 2: 'ประวัติสัญญาจ้าง', 3: 'สัญญาจ้างของฉัน' };
+
+        localStorage.setItem("lastActiveSubPage_24", String(pNum));
+        localStorage.setItem("currentSubPage_24", String(pNum));
+        if (typeof updateUrlHashAndBadge === 'function') updateUrlHashAndBadge(24, pNum);
+        else if (typeof window.updateUrlHashAndBadge === 'function') window.updateUrlHashAndBadge(24, pNum);
+        if (typeof updateSidebarActive === 'function') updateSidebarActive(24, pNum);
+
+        for (let i = 1; i <= 5; i++) {
+            $(`#contractPage${i}`).toggle(pNum === i);
+            $(`#tabContract${i}`).toggleClass('active', pNum === i);
+        }
+        $("#textBreadcrumbContract").text(textMap[pNum] || 'การออกสัญญาจ้าง');
+
+        if (typeof initContractPage === 'function') {
+            initContractPage(pNum);
+        }
+
+        if (!$('#page24').is(':visible')) {
+            changePage(24, pNum);
+        }
+    };
+
+    const changePageNotice = (pageNumber) => {
+        const pNum = guardSubPageAccess_(10, pageNumber);
+        if (pNum === null) return;
+        const textMap = { 1: 'การเพิ่มประกาศแจ้งเตือน', 2: 'รายงานการแจ้งประกาศ' };
+
+        localStorage.setItem("lastActiveSubPage_10", String(pNum));
+        localStorage.setItem("currentSubPage_10", String(pNum));
+        if (typeof updateUrlHashAndBadge === 'function') updateUrlHashAndBadge(10, pNum);
+        else if (typeof window.updateUrlHashAndBadge === 'function') window.updateUrlHashAndBadge(10, pNum);
+        if (typeof updateSidebarActive === 'function') updateSidebarActive(10, pNum);
+
+        for (let i = 1; i <= 10; i++) {
+            $(`#noticePage${i}`).toggle(pNum === i);
+        }
+        $("#textBreadcrumbNotice").text(textMap[pNum] || '');
+
+        if (pNum === 1) {
+            setTimeout(() => {
+                if (typeof initNoticeRecipientsTree === 'function') {
+                    initNoticeRecipientsTree();
+                } else if (typeof window.initNoticeRecipientsTree === 'function') {
+                    window.initNoticeRecipientsTree();
+                }
+            }, 120);
+        }
+
+        if (!$('#page10').is(':visible')) {
+            changePage(10, pNum);
+        }
+    };
+
+    // Expose all page routing functions globally on window
+    window.changePage = changePage;
+    window.changePageProflie = changePageProflie;
+    window.changePageProflieEdit = changePageProflieEdit;
+    window.changePageRequest = changePageRequest;
+    window.changePageEmployee = changePageEmployee;
+    window.changePageSalary = changePageSalary;
+    window.changePageReport = changePageReport;
+    window.changePageNotice = changePageNotice;
+    window.changePageEvaluate = changePageEvaluate;
+    window.changePageWelfare = changePageWelfare;
+    window.changePageProject = changePageProject;
+    window.changePageWorkload = changePageWorkload;
+    window.changePageReserverroom = changePageReserverroom;
+    window.changePageReservercar = changePageReservercar;
+    window.changePageLetter = changePageLetter;
+    window.changePageFormdowload = changePageFormdowload;
+    window.changePageContract = changePageContract;
+
+    const protoHttps = window.SAFE_HTTPS_PROTOCOL || ('https:/' + '/');
+    const fileIcons = {
+        pdf: protoHttps + 'go.hrzoft.com/assets/images/common/fileTypes/ic-pdf.svg',
+        jpg: protoHttps + 'go.hrzoft.com/assets/images/common/fileTypes/ic-jpg.svg',
+        jpeg: protoHttps + 'go.hrzoft.com/assets/images/common/fileTypes/ic-jpg.svg',
+        png: protoHttps + 'go.hrzoft.com/assets/images/common/fileTypes/ic-png.svg',
+        default: protoHttps + 'go.hrzoft.com/assets/images/common/fileTypes/ic-pdf.svg'
+    };
+
+    // สร้างตัวเก็บไฟล์สำหรับแต่ละโซน
+    const fileZones = {
+        dropZoneDocumentUpload1: [],
+        dropZoneDocumentUpload2: [],
+        dropZoneDocumentUpload3: [],
+        dropZoneDocumentUpload4: [],
+        dropZoneDocumentUpload5: [],
+        dropZoneDocumentUpload6: [],
+        dropZoneDocumentUpload7: [],
+        dropZoneDocumentUpload8: [],
+        dropZoneDocumentUpload9: [],
+        dropZoneDocumentUpload10: [],
+        dropZoneDocumentUpload11: [],
+        dropZoneDocumentUpload12: [],
+        dropZoneDocumentUpload13: [],
+        dropZoneDocumentUpload14: [],
+        dropZoneDocumentUploadEdit1: [],
+        dropZoneDocumentUploadEdit2: [],
+        dropZoneDocumentUploadEdit3: [],
+        dropZoneDocumentUploadEdit4: []
+    };
+
+    // แคชเอกสารโปรไฟล์ที่บันทึกแล้วในฐานข้อมูล (แยกตาม UUID)
+    window._savedProfileDocs = window._savedProfileDocs || {};
+    window._localDocBlobCache = window._localDocBlobCache || {};
+
+    const getProfileDocZoneConfig = (zoneId) => {
+        const mSelf = String(zoneId).match(/^dropZoneDocumentUpload([1-4])$/);
+        if (mSelf) {
+            return { isProfileDoc: true, isEdit: false, catIdx: parseInt(mSelf[1], 10), previewId: 'filePreview' + mSelf[1] };
+        }
+        const mEdit = String(zoneId).match(/^dropZoneDocumentUploadEdit([1-4])$/);
+        if (mEdit) {
+            return { isProfileDoc: true, isEdit: true, catIdx: parseInt(mEdit[1], 10), previewId: 'filePreviewEdit' + mEdit[1] };
+        }
+        const suffix = String(zoneId).replace('dropZoneDocumentUpload', '');
+        return { isProfileDoc: false, isEdit: false, catIdx: 0, previewId: 'filePreview' + suffix };
+    };
+
+    const readFileAsBase64Obj = (file) => {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                resolve({
+                    name: file.name,
+                    mimeType: file.type || (file.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg'),
+                    size: file.size || 0,
+                    base64: e.target.result
+                });
+            };
+            reader.onerror = (err) => reject(err);
+            reader.readAsDataURL(file);
+        });
+    };
+
+    const base64ToBlobUrl = (base64Str, mimeType) => {
+        try {
+            const raw = String(base64Str).replace(/^data:[^;]+;base64,/, '');
+            const byteChars = atob(raw);
+            const byteNumbers = new Array(byteChars.length);
+            for (let i = 0; i < byteChars.length; i++) {
+                byteNumbers[i] = byteChars.charCodeAt(i);
+            }
+            const byteArray = new Uint8Array(byteNumbers);
+            const blob = new Blob([byteArray], { type: mimeType || 'application/pdf' });
+            return URL.createObjectURL(blob);
+        } catch (e) {
+            return null;
+        }
+    };
+
+    const renderProfileCategoryDocs = (targetUUID, catIdx, isEdit) => {
+        const previewId = isEdit ? `filePreviewEdit${catIdx}` : `filePreview${catIdx}`;
+        const statusIconId = isEdit ? `profileDocEditStatusIcon${catIdx}` : `profileDocStatusIcon${catIdx}`;
+        const countBadgeId = isEdit ? `profileDocEditCountBadge${catIdx}` : `profileDocCountBadge${catIdx}`;
+        const totalBadgeId = isEdit ? 'profileDocEditTotalBadge' : 'profileDocTotalBadge';
+
+        const filePreview = document.getElementById(previewId);
+        if (!filePreview) return;
+        filePreview.innerHTML = "";
+
+        const userDocs = window._savedProfileDocs[targetUUID] || { cat1: [], cat2: [], cat3: [], cat4: [] };
+        const docsList = userDocs['cat' + catIdx] || [];
+
+        // อัปเดตไอคอนเช็คถูกและจำนวนไฟล์ของหมวดนี้
+        const statusIcon = document.getElementById(statusIconId);
+        if (statusIcon) {
+            if (docsList.length > 0) {
+                statusIcon.classList.add('text-success');
+                statusIcon.style.color = '#10b981';
+            } else {
+                statusIcon.classList.remove('text-success');
+                statusIcon.style.color = '';
+            }
+        }
+        const countBadge = document.getElementById(countBadgeId);
+        if (countBadge) {
+            countBadge.innerHTML = docsList.length > 0
+                ? `<span class="badge rounded-pill bg-success bg-opacity-10 text-success border border-success border-opacity-25 font-size-11 px-2 py-1">${docsList.length} ไฟล์</span>`
+                : `<span class="badge rounded-pill bg-light text-secondary border font-size-11 px-2 py-1">ยังไม่มีไฟล์</span>`;
+        }
+
+        // อัปเดตยอดรวมไฟล์ทั้งหมด
+        const totalCount = (userDocs.cat1?.length || 0) + (userDocs.cat2?.length || 0) + (userDocs.cat3?.length || 0) + (userDocs.cat4?.length || 0);
+        const totalBadge = document.getElementById(totalBadgeId);
+        if (totalBadge) {
+            totalBadge.textContent = `${totalCount} ไฟล์ที่บันทึกแล้ว`;
+        }
+
+        docsList.forEach((doc) => {
+            const isPdf = (doc.mimeType && doc.mimeType.includes('pdf')) || (doc.name && doc.name.toLowerCase().endsWith('.pdf'));
+            const ext = isPdf ? 'pdf' : ((doc.name || '').split('.').pop().toLowerCase());
+            const fileIcon = fileIcons[ext] || (isPdf ? fileIcons.pdf : fileIcons.jpg);
+
+            const displayName = (doc.name || 'เอกสาร').length > 16
+                ? `${doc.name.substring(0, 13)}...`
+                : (doc.name || 'เอกสาร');
+
+            const fileItem = document.createElement('div');
+            fileItem.className = 'file-item position-relative shadow-sm';
+            fileItem.style.cursor = 'pointer';
+            fileItem.style.transition = 'transform 0.15s ease, border-color 0.15s ease';
+            fileItem.style.borderColor = '#cbd5e1';
+            fileItem.title = `คลิกเพื่อเปิดดูเอกสาร: ${doc.name || ''}${doc.uploadedAt ? ' (บันทึกเมื่อ ' + doc.uploadedAt + ')' : ''}`;
+
+            fileItem.onmouseenter = () => {
+                fileItem.style.transform = 'translateY(-2px)';
+                fileItem.style.borderColor = '#0ea5e9';
+            };
+            fileItem.onmouseleave = () => {
+                fileItem.style.transform = 'none';
+                fileItem.style.borderColor = '#cbd5e1';
+            };
+
+            fileItem.innerHTML = `
+                <img src="${fileIcon}" alt="${doc.name}" class="file-icon">
+                <span class="file-name fw-medium text-dark text-nowrap" title="${doc.name}">${displayName}</span>
+                <button type="button" class="remove-btn" title="ลบเอกสารนี้">
+                    <i class="fa-solid fa-x"></i>
+                </button>
+            `;
+
+            // คลิกที่การ์ดเพื่อเปิดดูเอกสาร
+            fileItem.addEventListener('click', (e) => {
+                if (e.target.closest('.remove-btn')) return;
+                openProfileDocumentViewer(doc);
+            });
+
+            // คลิกปุ่ม X เพื่อลบเอกสารออกจากฐานข้อมูล
+            const rmBtn = fileItem.querySelector('.remove-btn');
+            if (rmBtn) {
+                rmBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    confirmDeleteProfileDocument(targetUUID, catIdx, doc, isEdit);
+                });
+            }
+
+            filePreview.appendChild(fileItem);
+        });
+    };
+
+    const openProfileDocumentViewer = (doc) => {
+        if (!doc) return;
+        const modalEl = document.getElementById('modalProfileDocPreview');
+        if (!modalEl) {
+            if (doc.viewUrl) window.open(doc.viewUrl, '_blank');
+            return;
+        }
+
+        const titleEl = document.getElementById('profileDocPreviewTitle');
+        const metaEl = document.getElementById('profileDocPreviewMeta');
+        const bodyEl = document.getElementById('profileDocPreviewBody');
+        const btnNewTab = document.getElementById('btnProfileDocOpenNewTab');
+        const btnDownload = document.getElementById('btnProfileDocDownload');
+
+        if (titleEl) titleEl.textContent = doc.name || 'เอกสารพนักงาน';
+        if (metaEl) metaEl.textContent = doc.uploadedAt ? `บันทึกเมื่อ: ${doc.uploadedAt}` : 'เอกสารที่บันทึกในระบบ';
+
+        if (btnNewTab) btnNewTab.href = doc.viewUrl || '#';
+        if (btnDownload) {
+            btnDownload.href = doc.downloadUrl || doc.viewUrl || '#';
+            btnDownload.setAttribute('download', doc.name || 'document');
+        }
+
+        const isPdf = (doc.mimeType && doc.mimeType.includes('pdf')) || (doc.name && doc.name.toLowerCase().endsWith('.pdf'));
+
+        const renderBlobInModal = (blobUrl) => {
+            if (!bodyEl) return;
+            if (btnNewTab) btnNewTab.href = blobUrl;
+            if (btnDownload) {
+                btnDownload.href = blobUrl;
+                btnDownload.setAttribute('download', doc.name || 'document');
+            }
+            if (isPdf) {
+                bodyEl.innerHTML = `<iframe src="${blobUrl}" style="width: 100%; height: 76vh; border: none;" title="${doc.name}"></iframe>`;
+            } else {
+                bodyEl.innerHTML = `<div class="p-3 text-center w-100"><img src="${blobUrl}" alt="${doc.name}" class="img-fluid rounded-3 shadow" style="max-height: 74vh; object-fit: contain;"></div>`;
+            }
+        };
+
+        const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+        modal.show();
+
+        if (typeof window.recordClientActivity === 'function') {
+            window.recordClientActivity(`เปิดดูเอกสาร: ${doc.name || doc.id}`);
+        }
+
+        // 1. หากมี Blob URL ในแคชอยู่แล้ว แสดงทันที
+        const cacheKey = doc.fileId || doc.id;
+        if (cacheKey && window._localDocBlobCache[cacheKey]) {
+            renderBlobInModal(window._localDocBlobCache[cacheKey]);
+            return;
+        }
+
+        // 2. หากมี localBase64 (เพิ่งอัปโหลดในเซสชันนี้) แปลงเป็น Blob URL ทันที
+        if (doc.localBase64) {
+            const bUrl = base64ToBlobUrl(doc.localBase64, doc.mimeType);
+            if (bUrl) {
+                if (cacheKey) window._localDocBlobCache[cacheKey] = bUrl;
+                renderBlobInModal(bUrl);
+                return;
+            }
+        }
+
+        // 3. ดึงเนื้อหาไฟล์จาก Google Drive ผ่าน Backend เพื่อแสดงผลแบบ 100% ไม่ติดสิทธิ์ iframe
+        if (doc.fileId && typeof google !== 'undefined' && google.script && google.script.run) {
+            if (bodyEl) {
+                bodyEl.innerHTML = `
+                    <div class="text-center py-5">
+                        <div class="spinner-border text-primary mb-3" role="status"></div>
+                        <div class="text-secondary font-size-14">กำลังเปิดเอกสาร <strong>${doc.name || ''}</strong>...</div>
+                    </div>
+                `;
+            }
+            google.script.run
+                .withSuccessHandler((res) => {
+                    if (res && res.status && res.base64) {
+                        const bUrl = base64ToBlobUrl(res.base64, res.mimeType || doc.mimeType);
+                        if (bUrl) {
+                            window._localDocBlobCache[doc.fileId] = bUrl;
+                            renderBlobInModal(bUrl);
+                            return;
+                        }
+                    }
+                    // Fallback to Google Drive preview iframe
+                    if (bodyEl) {
+                        if (isPdf && doc.previewUrl) {
+                            bodyEl.innerHTML = `<iframe src="${doc.previewUrl}" style="width: 100%; height: 76vh; border: none;" allow="autoplay"></iframe>`;
+                        } else if (doc.thumbUrl) {
+                            bodyEl.innerHTML = `<div class="p-3 text-center w-100"><img src="${doc.thumbUrl}" alt="${doc.name}" class="img-fluid rounded-3 shadow" style="max-height: 74vh; object-fit: contain;"></div>`;
+                        } else {
+                            bodyEl.innerHTML = `<div class="text-center py-5 text-secondary">คลิกปุ่ม "เปิดในแท็บใหม่" ด้านบนเพื่อดูเอกสาร</div>`;
+                        }
+                    }
+                })
+                .withFailureHandler(() => {
+                    if (bodyEl && doc.previewUrl) {
+                        bodyEl.innerHTML = `<iframe src="${doc.previewUrl}" style="width: 100%; height: 76vh; border: none;" allow="autoplay"></iframe>`;
+                    }
+                })
+                .getProfileDocumentContent(doc.fileId);
+        } else if (bodyEl && doc.previewUrl) {
+            bodyEl.innerHTML = `<iframe src="${doc.previewUrl}" style="width: 100%; height: 76vh; border: none;"></iframe>`;
+        }
+    };
+
+    const confirmDeleteProfileDocument = (targetUUID, catIdx, doc, isEdit) => {
+        Swal.fire({
+            title: 'ยืนยันการลบเอกสาร?',
+            text: `ต้องการลบไฟล์ "${doc.name || ''}" ออกจากระบบใช่หรือไม่?`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#ef4444',
+            cancelButtonColor: '#64748b',
+            confirmButtonText: '<i class="fa-solid fa-trash me-1"></i> ลบเอกสาร',
+            cancelButtonText: 'ยกเลิก'
+        }).then((result) => {
+            if (!result.isConfirmed) return;
+            const operatorUUID = localStorage.getItem('UUID') || targetUUID;
+            if (typeof loaderShow === 'function') loaderShow(1, 'กำลังลบเอกสาร...');
+            google.script.run
+                .withSuccessHandler((res) => {
+                    if (typeof loaderShow === 'function') loaderShow(0);
+                    if (res && res.status) {
+                        window._savedProfileDocs[targetUUID] = res.documents || { cat1: [], cat2: [], cat3: [], cat4: [] };
+                        for (let c = 1; c <= 4; c++) {
+                            renderProfileCategoryDocs(targetUUID, c, isEdit);
+                        }
+                        if (typeof toastAlert === 'function') toastAlert(1, res.msg || 'ลบเอกสารเรียบร้อยแล้ว');
+                    } else {
+                        if (typeof toastAlert === 'function') toastAlert(0, (res && res.msg) || 'ไม่สามารถลบเอกสารได้');
+                    }
+                })
+                .withFailureHandler((err) => {
+                    if (typeof loaderShow === 'function') loaderShow(0);
+                    if (typeof toastAlert === 'function') toastAlert(0, 'เกิดข้อผิดพลาด: ' + (err.message || err));
+                })
+                .deleteProfileDocument(targetUUID, catIdx, doc.id || doc.fileId, operatorUUID);
+        });
+    };
+
+    const uploadProfileCategoryFiles = async (filesList, catIdx, isEdit) => {
+        const targetUUID = isEdit ? (window._currentEditUserUUID || localStorage.getItem('UUID')) : localStorage.getItem('UUID');
+        const operatorUUID = localStorage.getItem('UUID') || targetUUID;
+        if (!targetUUID || !filesList || filesList.length === 0) return;
+
+        try {
+            if (typeof loaderShow === 'function') loaderShow(1, `กำลังอัปโหลดและบันทึกเอกสาร (${filesList.length} ไฟล์)...`);
+            const encodedFiles = [];
+            for (let i = 0; i < filesList.length; i++) {
+                const b64Obj = await readFileAsBase64Obj(filesList[i]);
+                encodedFiles.push(b64Obj);
+            }
+
+            google.script.run
+                .withSuccessHandler((res) => {
+                    if (typeof loaderShow === 'function') loaderShow(0);
+                    if (res && res.status && res.documents) {
+                        // เก็บ Base64 ไว้ในหน่วยความจำเพื่อให้คลิกเปิดดูได้ทันทีโดยไม่ต้องรอโหลดซ้ำ
+                        const catList = res.documents['cat' + catIdx] || [];
+                        encodedFiles.forEach((ef) => {
+                            const matched = catList.find(d => d.name === ef.name && !d.localBase64);
+                            if (matched) {
+                                matched.localBase64 = ef.base64;
+                                const bUrl = base64ToBlobUrl(ef.base64, ef.mimeType);
+                                if (bUrl && matched.fileId) window._localDocBlobCache[matched.fileId] = bUrl;
+                            }
+                        });
+                        window._savedProfileDocs[targetUUID] = res.documents;
+                        for (let c = 1; c <= 4; c++) {
+                            renderProfileCategoryDocs(targetUUID, c, isEdit);
+                        }
+                        if (typeof toastAlert === 'function') toastAlert(1, res.msg || 'บันทึกเอกสารสำเร็จ');
+                    } else {
+                        if (typeof toastAlert === 'function') toastAlert(0, (res && res.msg) || 'ไม่สามารถบันทึกเอกสารได้');
+                    }
+                })
+                .withFailureHandler((err) => {
+                    if (typeof loaderShow === 'function') loaderShow(0);
+                    if (typeof toastAlert === 'function') toastAlert(0, 'เกิดข้อผิดพลาดในการอัปโหลด: ' + (err.message || err));
+                })
+                .saveProfileDocumentsBatch(targetUUID, catIdx, encodedFiles, operatorUUID);
+        } catch (e) {
+            if (typeof loaderShow === 'function') loaderShow(0);
+            console.error('uploadProfileCategoryFiles error:', e);
+        }
+    };
+
+    const loadProfileDocuments = (explicitUUID = null, isEdit = false) => {
+        const targetUUID = explicitUUID || (isEdit ? (window._currentEditUserUUID || localStorage.getItem('UUID')) : localStorage.getItem('UUID'));
+        if (!targetUUID) return;
+
+        // แสดงข้อมูลจากแคชก่อนถ้ามี
+        if (window._savedProfileDocs[targetUUID]) {
+            for (let c = 1; c <= 4; c++) {
+                renderProfileCategoryDocs(targetUUID, c, isEdit);
+            }
+        }
+
+        if (typeof google !== 'undefined' && google.script && google.script.run) {
+            google.script.run
+                .withSuccessHandler((res) => {
+                    if (res && res.status && res.documents) {
+                        window._savedProfileDocs[targetUUID] = res.documents;
+                        for (let c = 1; c <= 4; c++) {
+                            renderProfileCategoryDocs(targetUUID, c, isEdit);
+                        }
+                    }
+                })
+                .withFailureHandler((err) => {
+                    console.warn('loadProfileDocuments error:', err);
+                })
+                .getProfileDocuments(targetUUID);
+        }
+    };
+
+    const saveAllPendingProfileDocuments = async (isEdit = false) => {
+        const targetUUID = isEdit ? (window._currentEditUserUUID || localStorage.getItem('UUID')) : localStorage.getItem('UUID');
+        if (!targetUUID) return;
+
+        let hadPending = false;
+        for (let c = 1; c <= 4; c++) {
+            const zId = isEdit ? `dropZoneDocumentUploadEdit${c}` : `dropZoneDocumentUpload${c}`;
+            if (fileZones[zId] && fileZones[zId].length > 0) {
+                hadPending = true;
+                const pendingFiles = [...fileZones[zId]];
+                fileZones[zId] = [];
+                await uploadProfileCategoryFiles(pendingFiles, c, isEdit);
+            }
+        }
+
+        if (!hadPending) {
+            loadProfileDocuments(targetUUID, isEdit);
+            if (typeof toastAlert === 'function') {
+                toastAlert(1, 'บันทึกและซิงค์ข้อมูลเอกสารเรียบร้อยแล้ว');
+            }
+        }
+    };
+
+    window.loadProfileDocuments = loadProfileDocuments;
+    window.saveAllPendingProfileDocuments = saveAllPendingProfileDocuments;
+    window.openProfileDocumentViewer = openProfileDocumentViewer;
+
+    const renderFilePreviews = (zoneId) => {
+        const cfg = getProfileDocZoneConfig(zoneId);
+        const filePreview = document.getElementById(cfg.previewId);
+        if (!filePreview) return;
+        filePreview.innerHTML = "";
+
+        (fileZones[zoneId] || []).forEach((file) => {
+            const fileType = (file.type || '').split('/')[1] || 'pdf';
+            const fileIcon = fileIcons[fileType] || fileIcons['default'];
+
+            const displayName = file.name.length > 17
+                ? `${file.name.substring(0, 14)}...`
+                : file.name;
+
+            const fileItem = document.createElement('div');
+            fileItem.className = 'file-item';
+            fileItem.style.cursor = 'pointer';
+            fileItem.title = `คลิกเพื่อเปิดดูไฟล์: ${file.name}`;
+
+            fileItem.innerHTML = `
+            <img src="${fileIcon}" alt="${file.name}" class="file-icon">
+            <span class="file-name" title="${file.name}">${displayName}</span>
+            <button type="button" class="remove-btn" data-file-id="${file.name}-${file.lastModified}">
+                <i class="fa-solid fa-x"></i>
+            </button>
+        `;
+
+            fileItem.addEventListener('click', (e) => {
+                if (e.target.closest('.remove-btn')) return;
+                const localUrl = URL.createObjectURL(file);
+                openProfileDocumentViewer({
+                    name: file.name,
+                    mimeType: file.type || (file.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg'),
+                    viewUrl: localUrl,
+                    downloadUrl: localUrl,
+                    id: `${file.name}-${file.lastModified}`
+                });
+                window._localDocBlobCache[`${file.name}-${file.lastModified}`] = localUrl;
+            });
+
+            filePreview.appendChild(fileItem);
+        });
+
+        filePreview.querySelectorAll('.remove-btn').forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const fileId = e.target.closest('button').getAttribute('data-file-id');
+                removeFile(fileId, zoneId);
+            });
+        });
+    };
+
+    const addFiles = (newFiles, zoneId) => {
+        if (!newFiles || newFiles.length === 0) return;
+        const cfg = getProfileDocZoneConfig(zoneId);
+
+        // หากเป็นโซนเอกสารโปรไฟล์ (1..4 หรือ Edit1..4) ให้อัปโหลดและบันทึกลงฐานข้อมูลจริงทันที
+        if (cfg.isProfileDoc) {
+            uploadProfileCategoryFiles(Array.from(newFiles), cfg.catIdx, cfg.isEdit);
+            return;
+        }
+
+        if (!fileZones[zoneId]) fileZones[zoneId] = [];
+        const fileIdentifiers = fileZones[zoneId].map(file => `${file.name}-${file.lastModified}`);
+
+        Array.from(newFiles).forEach(file => {
+            const fileId = `${file.name}-${file.lastModified}`;
+            if (!fileIdentifiers.includes(fileId)) {
+                fileZones[zoneId].push(file);
+            }
+        });
+
+        renderFilePreviews(zoneId);
+    };
+
+    const removeFile = (fileId, zoneId) => {
+        if (!fileZones[zoneId]) return;
+        fileZones[zoneId] = fileZones[zoneId].filter(file => `${file.name}-${file.lastModified}` !== fileId);
+        renderFilePreviews(zoneId);
+    };
+
+    const handleFileUpload = (input, zoneId) => {
+        const newFiles = input.files;
+        addFiles(newFiles, zoneId);
+
+        input.value = "";
+    };
+
+    const enableDragAndDrop = (dropZoneId, inputId) => {
+        const dropZone = document.getElementById(dropZoneId);
+        const fileInput = document.getElementById(inputId);
+        if (!dropZone) return;
+
+        ['dragover', 'drop'].forEach(eventName =>
+            dropZone.addEventListener(eventName, e => e.preventDefault())
+        );
+
+        dropZone.addEventListener('dragover', () => dropZone.classList.add('dragging'));
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragging'));
+
+        dropZone.addEventListener('drop', e => {
+            dropZone.classList.remove('dragging');
+            const { files } = e.dataTransfer;
+
+            addFiles(files, dropZoneId);
+        });
+    };
+
+    const updateInputFiles = (input, zoneId) => {
+        if (!fileZones[zoneId]) return;
+        const dataTransfer = new DataTransfer();
+
+        fileZones[zoneId].forEach(file => dataTransfer.items.add(file));
+
+        input.files = dataTransfer.files;
+    };
+
+    // กำหนดโซนทั้งหมด (1..14 และ Edit1..4)
+    const zones = [
+        ...Array.from({ length: 14 }, (_, i) => ({
+            dropZoneId: 'dropZoneDocumentUpload' + (i + 1),
+            inputId: 'documentUpload' + (i + 1)
+        })),
+        ...Array.from({ length: 4 }, (_, i) => ({
+            dropZoneId: 'dropZoneDocumentUploadEdit' + (i + 1),
+            inputId: 'documentUploadEdit' + (i + 1)
+        }))
+    ];
+
+    // เปิดใช้งาน Drag & Drop สำหรับแต่ละโซน
+    zones.forEach(({ dropZoneId, inputId }) => {
+        const dz = document.getElementById(dropZoneId);
+        const inp = document.getElementById(inputId);
+        if (dz && inp) {
+            enableDragAndDrop(dropZoneId, inputId);
+            inp.addEventListener('change', (e) => handleFileUpload(e.target, dropZoneId));
+        }
+    });
+
+    // โหลดข้อมูลเอกสารโปรไฟล์เริ่มต้นเมื่อหน้าเว็บพร้อมใช้งาน
+    document.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => {
+            if (localStorage.getItem('UUID')) {
+                loadProfileDocuments(null, false);
+            }
+        }, 800);
+    });
+</script>

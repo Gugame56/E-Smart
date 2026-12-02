@@ -1,0 +1,269 @@
+<div class="head-title">
+    <div class="left">
+        <h2 class="text-uppercase"><i class="fa-duotone fa-solid fa-ballot-check"></i> การบันทึกภาระงาน KPI</h2>
+        <ul class="breadcrumb">
+            <li>
+                <a>ระบบการทำงาน</a>
+            </li>
+            <li><i class="fa-regular fa-chevron-right"></i></li>
+            <li>
+                <a class="active" id="textBreadcrumbWorkload">การบันทึกภาระงาน</a>
+            </li>
+            <li style="display:none"><i class="fa-regular fa-chevron-right"></i></li>
+            <li>
+                <a style="display:none"></a>
+            </li>
+        </ul>
+    </div>
+    <div class="right d-flex align-items-center gap-2">
+    </div>
+</div>
+
+<!-- Dashboard KPI: ประวัติการบันทึกภาระงาน (Page 2) -->
+<ul class="box-info" style="display: none" id="dashboradWorkload2">
+    <li class="gradient-blue">
+        <i class="fa-duotone fa-solid fa-list-check"></i>
+        <span class="text">
+            <p>ภาระงานทั้งหมด <br><span style="font-size: 12px">(รายการ)</span></p>
+            <h3 id="countingWorkloadTotal">0</h3>
+        </span>
+    </li>
+    <li class="gradient-violet">
+        <i class="fa-duotone fa-solid fa-clock"></i>
+        <span class="text">
+            <p>ชั่วโมงปฏิบัติงานรวม <br><span style="font-size: 12px">(ชั่วโมง)</span></p>
+            <h3 id="countingWorkloadHours">0</h3>
+        </span>
+    </li>
+    <li class="gradient-green">
+        <i class="fa-duotone fa-solid fa-circle-check"></i>
+        <span class="text">
+            <p>เสร็จสิ้นแล้ว <br><span style="font-size: 12px">(รายการ)</span></p>
+            <h3 id="countingWorkloadDone">0</h3>
+        </span>
+    </li>
+    <li class="gradient-yellow">
+        <i class="fa-duotone fa-solid fa-chart-line"></i>
+        <span class="text">
+            <p>ความคืบหน้าเฉลี่ย <br><span style="font-size: 12px">(KPI %)</span></p>
+            <h3 id="countingWorkloadAvg">0%</h3>
+        </span>
+    </li>
+</ul>
+
+<!-- Page 1: บันทึก / แก้ไขภาระงาน -->
+<div class="data-contianer" id="workloadPage1">
+    <div class="dataresponse">
+        <div class="head mb-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h5 id="workloadFormHeading" class="mb-0"><i class="fa-solid fa-clipboard-list-check"></i> แผนการปฏิบัติงาน</h5>
+            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="changePageWorkload(2)">
+                <i class="fa-solid fa-list-timeline me-1"></i> ดูประวัติภาระงาน KPI
+            </button>
+        </div>
+
+        <div class="container-fluid mb-3 mt-2">
+            <div class="d-flex align-items-center">
+                <div class="overflow-hidden rounded-circle" style="width: 72px; height: 72px;">
+                    <img class="user-profile" src="https://cdn.jsdelivr.net/gh/JacketJK/image/nonuser.png">
+                </div>
+                <div class="d-flex flex-column ms-3">
+                    <span class="fw-medium mt-1" style="font-size: 14px;">ชื่อพนักงาน : <span class="text-fullname"></span></span>
+                    <span class="fw-medium mt-1" style="font-size: 13px;">ตำแหน่ง : <span class="text-jobwork"></span></span>
+                    <span class="fw-medium mt-1" style="font-size: 13px;">ฝ่าย : <span class="text-department"></span></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="container-fluid">
+            <form id="addWorkloadDataForm" class="needs-validation" novalidate>
+                <input type="hidden" id="editWorkloadId" value="">
+                <div class="row d-flex align-items-center">
+                    <div class="col-sm-2 d-flex justify-content-end">
+                        <p class="col-form-label">ประเภทภาระงาน *</p>
+                    </div>
+                    <div class="col-sm-5">
+                        <div class="mb-2 position-relative">
+                            <div class="field-input">
+                                <i class="fa-solid fa-tags input-icon fs-5"></i>
+                                <select class="form-field" id="addWorkloadForm1" name="addWorkloadForm1" required>
+                                    <option value="">-- เลือกประเภทภาระงาน --</option>
+                                </select>
+                                <div class="invalid-tooltip">
+                                    โปรดเลือกประเภทภาระงาน
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row d-flex align-items-center">
+                    <div class="col-sm-2 d-flex justify-content-end">
+                        <p class="col-form-label">งานที่ทำ *</p>
+                    </div>
+                    <div class="col-sm-5">
+                        <div class="mb-2 position-relative">
+                            <div class="field-input">
+                                <i class="fa-solid fa-list-check input-icon fs-5"></i>
+                                <textarea class="form-field" id="addWorkloadForm2" name="addWorkloadForm2" rows="3" placeholder="ระบุรายละเอียดงานที่ปฏิบัติ / ตัวชี้วัด KPI" required></textarea>
+                                <div class="invalid-tooltip">
+                                    โปรดระบุงานที่ทำ
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row d-flex align-items-center">
+                    <div class="col-sm-2 d-flex justify-content-end">
+                        <p class="col-form-label">ปริมาณงาน *</p>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="mb-2 position-relative">
+                            <div class="field-input">
+                                <i class="fa-solid fa-clock input-icon fs-5"></i>
+                                <input type="number" step="0.5" min="0.5" max="24" class="form-field" id="addWorkloadForm3" name="addWorkloadForm3" placeholder="เช่น 2" value="2" required oninput="updateWorkloadRangeSummary()">
+                                <span>ชม./วัน</span>
+                                <div class="invalid-tooltip">
+                                    โปรดระบุปริมาณงาน (ชั่วโมงต่อวัน)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-auto">
+                        <p class="col-form-label text-secondary small">ชั่วโมงต่อวัน</p>
+                    </div>
+                </div>
+                <div class="row d-flex align-items-center">
+                    <div class="col-sm-2 d-flex justify-content-end">
+                        <p class="col-form-label">กำหนดแล้วเสร็จ *</p>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="mb-2 position-relative">
+                            <div class="field-input">
+                                <i class="fa-solid fa-calendar-check input-icon fs-5"></i>
+                                <input type="text" class="form-field dateSelect" id="addWorkloadForm4" name="addWorkloadForm4" placeholder="เลือกวันกำหนดแล้วเสร็จ" required>
+                                <div class="invalid-tooltip">
+                                    โปรดระบุวันกำหนดแล้วเสร็จ
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row d-flex align-items-center mb-2">
+                    <div class="col-sm-2 d-flex justify-content-end">
+                        <p class="col-form-label">ความคืบหน้า / สถานะ</p>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <input type="range" class="form-range" id="addWorkloadProgress" min="0" max="100" step="5" value="0" oninput="syncWorkloadProgressLabel()">
+                            <span class="badge bg-primary rounded-pill px-2" id="addWorkloadProgressBadge" style="min-width: 48px;">0%</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <select class="form-select form-select-sm" id="addWorkloadStatus" onchange="syncWorkloadStatusToProgress()">
+                            <option value="รอดำเนินการ">รอดำเนินการ</option>
+                            <option value="กำลังดำเนินการ">กำลังดำเนินการ</option>
+                            <option value="เสร็จสิ้นแล้ว">เสร็จสิ้นแล้ว</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row d-flex align-items-center mt-2">
+                    <div class="col-sm-12 d-flex flex-column align-items-center">
+                        <p class="col-form-label fw-medium mb-1">เลือกวันที่ปฏิบัติงาน (คลิกเลือกวันเดียว หรือคลิกลากช่วงวันที่)</p>
+                        <div id="workloadSelectedRangeBadge" class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill px-3 py-2 mb-2 small">
+                            ยังไม่ได้เลือกวันที่ปฏิบัติงาน
+                        </div>
+                    </div>
+                    <div class="col-sm-12 d-flex justify-content-center">
+                        <div class="mb-2 position-relative">
+                            <div class="field-input border-0">
+                                <input type="text" class="form-field three-month" id="addWorkloadForm5" name="addWorkloadForm5" required>
+                                <div class="invalid-tooltip">
+                                    โปรดเลือกวันที่ปฏิบัติงาน
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-center mt-3">
+                    <button type="submit" class="btn-outline-green btn btn-sm px-3 rounded-4" id="btnSubmitWorkloadForm" style="width: 160px;">
+                        <i class="fa-solid fa-floppy-disk me-1"></i> บันทึกข้อมูล
+                    </button>
+                    <button type="reset" class="btn-outline-danger btn btn-sm px-3 rounded-4 ms-3" style="width: 150px;">ยกเลิก</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Page 2: ประวัติการบันทึกภาระงาน KPI -->
+<div class="data-contianer" style="display: none;" id="workloadPage2">
+    <div class="dataresponse">
+        <div class="head mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h5 class="mb-0"><i class="fa-solid fa-list-timeline"></i> ประวัติการบันทึกภาระงาน KPI</h5>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="loadWorkloadsSystem(true)">
+                    <i class="fa-solid fa-rotate me-1"></i> รีเฟรช
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="printWorkloadReport()">
+                    <i class="fa-solid fa-print me-1"></i> พิมพ์รายงาน KPI
+                </button>
+                <button type="button" class="btn btn-sm btn-tone rounded-pill px-3" onclick="openNewWorkloadForm()">
+                    <i class="fa-solid fa-plus me-1"></i> บันทึกภาระงานใหม่
+                </button>
+            </div>
+        </div>
+
+        <div class="row g-2 mb-3 align-items-center">
+            <div class="col-md-4">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-transparent"><i class="fa-solid fa-magnifying-glass text-secondary"></i></span>
+                    <input type="search" id="filterWorkloadFilter1" class="form-control" placeholder="ค้นหาหัวข้อ, รายละเอียดงาน, ชื่อพนักงาน..." oninput="renderWorkloadsTable()">
+                </div>
+            </div>
+            <div class="col-md-2 col-6">
+                <select id="filterWorkloadFilter2" class="form-select form-select-sm" onchange="renderWorkloadsTable()">
+                    <option value="">ทุกปี พ.ศ.</option>
+                </select>
+            </div>
+            <div class="col-md-3 col-6">
+                <select id="filterWorkloadFilter3" class="form-select form-select-sm" onchange="renderWorkloadsTable()">
+                    <option value="">ทุกประเภทภาระงาน</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-none" id="workloadAdminScopeWrap">
+                <select id="filterWorkloadScope" class="form-select form-select-sm" onchange="renderWorkloadsTable()">
+                    <option value="mine">ดูเฉพาะภาระงานของฉัน</option>
+                    <option value="all">ดูภาระงานพนักงานทั้งหมด (Admin/HR)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-responsive mt-2">
+            <table id="table_WorkloadFilter" class="table table-custom align-middle">
+                <thead class="table-secondery text-center">
+                    <tr>
+                        <th>#</th>
+                        <th>ประเภทภาระงาน</th>
+                        <th class="text-start">รายละเอียดงานที่ทำ</th>
+                        <th>ปริมาณงาน</th>
+                        <th>กำหนดแล้วเสร็จ</th>
+                        <th>วันที่ปฏิบัติงาน</th>
+                        <th>ความคืบหน้า KPI</th>
+                        <th>จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="8">
+                            <div class="d-flex justify-content-center align-items-center flex-column py-4">
+                                <div class="spinner-border text-primary mb-2" role="status"></div>
+                                <span class="text-secondary">กำลังโหลดประวัติการบันทึกภาระงาน...</span>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

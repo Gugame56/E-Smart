@@ -1,0 +1,252 @@
+<div class="head-title">
+    <div class="left">
+        <h2 class="text-uppercase"><i class="fa-duotone fa-solid fa-people-roof"></i> การจองห้องประชุม Reserver room</h2>
+        <ul class="breadcrumb">
+            <li>
+                <a>ระบบการทำงาน</a>
+            </li>
+            <li><i class="fa-regular fa-chevron-right"></i></li>
+            <li>
+                <a class="active" id="textBreadcrumbReserverroom">การจองห้องประชุม</a>
+            </li>
+            <li style="display:none"><i class="fa-regular fa-chevron-right"></i></li>
+            <li>
+                <a style="display:none"></a>
+            </li>
+        </ul>
+    </div>
+    <div class="right d-flex align-items-center gap-2">
+    </div>
+</div>
+
+<!-- Dashboard KPI: ประวัติการจองห้องประชุม (Page 3) -->
+<ul class="box-info" style="display: none" id="dashboradRoom3">
+    <li class="gradient-blue">
+        <i class="fa-duotone fa-solid fa-calendar-check"></i>
+        <span class="text">
+            <p>การจองทั้งหมด <br><span style="font-size: 12px">(รายการ)</span></p>
+            <h3 id="countingRoomTotal">0</h3>
+        </span>
+    </li>
+    <li class="gradient-green">
+        <i class="fa-duotone fa-solid fa-door-open"></i>
+        <span class="text">
+            <p>จองใช้งานอยู่ <br><span style="font-size: 12px">(รายการ)</span></p>
+            <h3 id="countingRoomActive">0</h3>
+        </span>
+    </li>
+    <li class="gradient-yellow">
+        <i class="fa-duotone fa-solid fa-calendar-day"></i>
+        <span class="text">
+            <p>จองวันนี้ <br><span style="font-size: 12px">(รายการ)</span></p>
+            <h3 id="countingRoomToday">0</h3>
+        </span>
+    </li>
+    <li class="gradient-violet">
+        <i class="fa-duotone fa-solid fa-ban"></i>
+        <span class="text">
+            <p>ยกเลิกแล้ว <br><span style="font-size: 12px">(รายการ)</span></p>
+            <h3 id="countingRoomCancelled">0</h3>
+        </span>
+    </li>
+</ul>
+
+<!-- Page 1: ห้องทั้งหมด -->
+<div class="data-contianer" style="display: none;" id="reserverroomPage1">
+    <div class="container-fluid px-2 px-md-3">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 p-3 rounded-4 ios-glass border shadow-sm">
+            <div class="d-flex align-items-center gap-2">
+                <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+                    <i class="fa-duotone fa-swatchbook fs-5"></i>
+                </div>
+                <div>
+                    <h5 class="fw-bold mb-0 text-dark">ห้องประชุมและตารางการใช้งาน</h5>
+                    <span class="text-secondary font-size-12">ตรวจสอบสถานะห้องว่างและจองการใช้งาน</span>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-2 font-size-13" onclick="setMeetingDateToday()">
+                    <i class="fa-solid fa-calendar-day me-1"></i> วันนี้
+                </button>
+                <div class="d-flex align-items-center gap-2 position-relative" style="min-width: 220px;">
+                    <span class="font-size-13 text-secondary text-nowrap"><i class="fa-regular fa-calendar me-1"></i> ดูวันที่:</span>
+                    <input type="text" class="form-control form-control-sm rounded-pill text-center dateSelect flatpickr shadow-none border" id="filterMeetdate" name="filterMeetdate" placeholder="เลือกวันที่" onchange="displayMeetingRoom(this.value)">
+                </div>
+                <button type="button" class="btn btn-sm btn-tone rounded-pill px-3 py-2 font-size-13" onclick="changePageReserverroom(2)">
+                    <i class="fa-solid fa-plus me-1"></i> จองห้องประชุม
+                </button>
+            </div>
+        </div>
+        <div id="meetingRoomDiv"></div>
+    </div>
+</div>
+
+<!-- Page 2: จองห้องประชุม -->
+<div class="data-contianer" style="display: none;" id="reserverroomPage2">
+    <div class="container-fluid">
+        <div class="head mb-3 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fa-duotone fa-booth-curtain"></i> เพิ่มข้อมูลการจองห้องประชุม</h5>
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="changePageReserverroom(1)">
+                <i class="fa-solid fa-arrow-left me-1"></i> ดูตารางห้องว่าง
+            </button>
+        </div>
+
+        <form id="addMeetingForm" class="needs-validation" novalidate>
+            <div class="row">
+                <div class="col-sm-1"></div>
+                <div class="col-sm-5">
+                    <div class="mb-3 row">
+                        <p class="col-sm-4 col-form-label">ห้องประชุม *</p>
+                        <div class="col-sm-8 field-input">
+                            <i class="fa-regular fa-people-roof input-icon fs-5"></i>
+                            <select class="form-field" id="addMeetingData1" name="addMeetingData1" required>
+                                <option value="">-- โปรดเลือกห้องประชุม --</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3 row">
+                        <p class="col-sm-4 col-form-label">หัวข้อการประชุม *</p>
+                        <div class="col-sm-8 field-input">
+                            <i class="fa-regular fa-clipboard input-icon fs-5"></i>
+                            <input type="text" class="form-field" id="addMeetingSubject" name="addMeetingSubject" placeholder="เช่น ประชุมวางแผนงานประจำเดือน" required>
+                        </div>
+                    </div>
+                    <div class="mb-3 row">
+                        <p class="col-sm-4 col-form-label">วันที่จอง *</p>
+                        <div class="col-sm-8 field-input">
+                            <i class="fa-regular fa-calendar input-icon fs-5"></i>
+                            <input type="text" class="form-field dateSelect" id="addMeetingData2" name="addMeetingData2" placeholder="เลือกวันที่" required>
+                        </div>
+                    </div>
+                    <div class="mb-3 row">
+                        <p class="col-sm-4 col-form-label">เวลาที่ต้องการจอง *</p>
+                        <div class="col-sm-8 field-input">
+                            <i class="fa-regular fa-timer input-icon fs-5"></i>
+                            <select class="form-field" id="addMeetingData3" name="addMeetingData3" required>
+                                <option selected value="">โปรดเลือกเวลาเริ่มต้น</option>
+                                <option value="1">07:00 น.</option>
+                                <option value="2">08:00 น.</option>
+                                <option value="3">09:00 น.</option>
+                                <option value="4">10:00 น.</option>
+                                <option value="5">11:00 น.</option>
+                                <option value="6">12:00 น.</option>
+                                <option value="7">13:00 น.</option>
+                                <option value="8">14:00 น.</option>
+                                <option value="9">15:00 น.</option>
+                                <option value="10">16:00 น.</option>
+                                <option value="11">17:00 น.</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3 row">
+                        <p class="col-sm-4 col-form-label">เวลาที่ใช้ (ชั่วโมง) *</p>
+                        <div class="col-sm-8 field-input">
+                            <i class="fa-regular fa-business-time input-icon fs-5"></i>
+                            <input type="range" class="form-field" id="addMeetingData4" name="addMeetingData4" step="1" min="1" max="11" value="1" required>
+                            <span id="spanMeetingData4" class="text-nowrap fw-bold">1 ชั่วโมง</span>
+                        </div>
+                    </div>
+                    <div class="mb-3 row">
+                        <p class="col-sm-4 col-form-label">จำนวนผู้เข้าร่วม</p>
+                        <div class="col-sm-8 field-input">
+                            <i class="fa-regular fa-users input-icon fs-5"></i>
+                            <input type="number" class="form-field" id="addMeetingAttendees" name="addMeetingAttendees" min="1" max="500" value="10" placeholder="จำนวนคน">
+                            <span>ท่าน</span>
+                        </div>
+                    </div>
+                    <div class="mb-2 row">
+                        <p class="col-sm-4 col-form-label"></p>
+                        <p class="col-sm-8 col-form-label text-success fw-bold" id="spanMeetingData3"></p>
+                    </div>
+                </div>
+                <div class="col-sm-1"></div>
+                <div class="col-sm-5">
+                    <div class="mb-3 d-flex flex-column justify-content-center align-items-center">
+                        <div style="width: 250px; height: 250px;background-color: var(--grey);" class="z-index-5 rounded-circle border border-5 border-light shadow">
+                            <img src="https://placehold.co/250x250" id="imageMeetingData" class="w-100 h-100 object-fit-cover rounded-circle">
+                        </div>
+                        <div id="roomPreviewCaption" class="text-secondary small mt-3 text-center">เลือกห้องประชุมเพื่อดูรายละเอียด</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex justify-content-center align-items-center">
+                <button type="reset" class="btn btn-outline-danger rounded-pill btn-sm" style="width: 180px"><i class="fa-regular fa-arrows-rotate"></i> ยกเลิก</button>
+                <button type="submit" class="btn btn-outline-green rounded-pill btn-sm ms-2" style="width: 180px;"><i class="fa-regular fa-cloud-arrow-down"></i> บันทึกการจอง</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Page 3: ประวัติการจองห้องประชุม -->
+<div class="data-contianer" style="display: none;" id="reserverroomPage3">
+    <div class="container-fluid">
+        <div class="head mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h5 class="mb-0"><i class="fa-duotone fa-solid fa-clock-rotate-left"></i> ประวัติการจองห้องประชุม</h5>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="loadRoomsSystem(true)">
+                    <i class="fa-solid fa-rotate me-1"></i> รีเฟรช
+                </button>
+                <button type="button" class="btn btn-sm btn-tone rounded-pill px-3" onclick="changePageReserverroom(2)">
+                    <i class="fa-solid fa-plus me-1"></i> จองห้องประชุมใหม่
+                </button>
+            </div>
+        </div>
+
+        <div class="row g-2 mb-3 align-items-center">
+            <div class="col-md-3">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-transparent"><i class="fa-solid fa-magnifying-glass text-secondary"></i></span>
+                    <input type="text" id="filterReserverRoomSearch" class="form-control" placeholder="ค้นหาหัวข้อ, ผู้จอง, ห้อง..." oninput="renderRoomHistoryTable()">
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <select id="filterReserverRoomFilter1" class="form-select form-select-sm" onchange="renderRoomHistoryTable()">
+                    <option value="all">ห้องประชุมทั้งหมด</option>
+                </select>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="input-group input-group-sm">
+                    <button type="button" class="btn btn-outline-secondary" onclick="shiftRoomHistoryDate(-1)" title="วันก่อนหน้า"><i class="fa-solid fa-chevron-left"></i></button>
+                    <input type="text" id="filterReserverRoomFilter2" class="form-control text-center dateSelect" placeholder="ทุกวันที่" onchange="renderRoomHistoryTable()">
+                    <button type="button" class="btn btn-outline-secondary" onclick="shiftRoomHistoryDate(1)" title="วันถัดไป"><i class="fa-solid fa-chevron-right"></i></button>
+                    <button type="button" class="btn btn-outline-danger" onclick="clearRoomHistoryDate()" title="ล้างวันที่"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select id="filterReserverRoomStatus" class="form-select form-select-sm" onchange="renderRoomHistoryTable()">
+                    <option value="">ทุกสถานะ</option>
+                    <option value="active">จองใช้งานอยู่</option>
+                    <option value="ยกเลิก">ยกเลิกแล้ว</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-responsive mt-2">
+            <table id="table_HistoryReserverRoom" class="table table-custom align-middle">
+                <thead class="table-secondery text-center">
+                    <tr>
+                        <th>#</th>
+                        <th>ห้องประชุม</th>
+                        <th class="text-start">หัวข้อการประชุม</th>
+                        <th>ผู้จอง</th>
+                        <th>วันที่จอง</th>
+                        <th>เวลาที่ใช้</th>
+                        <th>สถานะ</th>
+                        <th>จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="8">
+                            <div class="d-flex justify-content-center align-items-center flex-column py-4">
+                                <div class="spinner-border text-primary mb-2" role="status"></div>
+                                <span class="text-secondary">กำลังโหลดประวัติการจองห้องประชุม...</span>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,238 @@
+<div class="head-title">
+    <div class="left">
+        <h2 class="text-uppercase"><i class="fa-duotone fa-solid fa-megaphone"></i> การประกาศแจ้งเตือน Notice</h2>
+        <ul class="breadcrumb">
+            <li>
+                <a>ฟอร์ม</a>
+            </li>
+            <li><i class="fa-regular fa-chevron-right"></i></li>
+            <li>
+                <a class="active" id="textBreadcrumbNotice">รายงานการแจ้งประกาศ</a>
+            </li>
+            <li style="display:none"><i class="fa-regular fa-chevron-right"></i></li>
+            <li>
+                <a style="display:none"></a>
+            </li>
+        </ul>
+    </div>
+    <div class="right">         
+    </div>
+</div>
+
+<div class="data-contianer" style="display: none;" id="noticePage1">
+    <div class="container-fluid"> 
+        <div class="head mb-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h5 id="noticeFormHeading" class="mb-0"><i class="fa-solid fa-comment-dots"></i> เพิ่มประกาศแจ้งเตือน</h5>
+            <div class="d-flex align-items-center gap-2">
+                <span id="editNoticeIdBadge" class="notice-opt-count-pill d-none"></span>
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="changePageNotice(2)">
+                    <i class="fa-solid fa-arrow-left me-1"></i> กลับหน้ารายงาน
+                </button>
+            </div>
+        </div>
+
+        <form id="addNoticeForm" class="row needs-validation d-flex justify-content-center" novalidate>
+            <input type="hidden" id="editNoticeId" value="">
+            <div class="col-sm-4">
+
+                <div class="fw-medium mt-3 mb-2">รายละเอียดการแจ้งประกาศ</div>
+                <div class="row mt-4">
+                    <div class="col-sm-12">
+                        <div class="inputGroup">
+                            <input type="text" id="addNoticeForm1" name="addNoticeForm1" required="" class="inputForm" autocomplete="off">
+                            <label for="addNoticeForm1">หัวข้อการประกาศ *</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-sm-12">
+                        <div class="inputGroup">
+                            <textarea id="addNoticeForm2" name="addNoticeForm2" required="" class="inputForm" rows="3" autocomplete="off"></textarea>
+                            <label for="addNoticeForm2">รายละเอียด *</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-sm-12">
+                        <div class="inputGroup">
+                            <input type="text" id="addNoticeForm3" name="addNoticeForm3" required="" class="inputForm dateSelect" autocomplete="off">
+                            <i class="fa-solid fa-calendar-lines field-icon"></i>
+                            <label for="addNoticeForm3">วันที่แจ้ง *</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="fw-medium mt-3 mb-2">ไฟล์แนบ</div>
+                <div class="row mb-2">
+                    <div class="col-sm-12">
+                        <div class="mb-2 position-relative">
+                            <div class="file-preview" id="filePreview14"></div>
+                            <label for="documentUpload14" class="file-container position-relative active" id="dropZoneDocumentUpload14">
+                                <div class="file-upload active">
+                                    <i class="fa-solid fa-cloud-upload-alt fa-lg"></i><br><br>
+                                    ลากไฟล์วางที่นี่หรือ <span>เลือกไฟล์</span><br>
+                                </div>
+                                <div class="file-type-info">ประเภทไฟล์ image/*, application/pdf</div>
+                                <input type="file" class="d-none" accept="image/*,application/pdf" id="documentUpload14" name="documentUpload14" multiple>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <div class="col-sm-8">
+
+                <div class="fw-medium mt-3 mb-2">ผู้รับแจ้ง</div>
+                <div class="row mb-2">
+                    <div class="col-sm-12">
+                        <select class="tree-selection" id="addNoticeForm4" name="addNoticeForm4" multiple="multiple"></select>
+                    </div>
+                </div>
+
+                <div class="fw-medium mt-3 mb-2">สถานะการเผยแพร่</div>
+                <div class="row mb-2">
+                    <div class="col-sm-12">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="addNoticeForm5" id="addNoticeForm5_1" value="1" checked>
+                            <label class="form-check-label" for="addNoticeForm5_1">
+                                เผยแพร่ทันที
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="addNoticeForm5" id="addNoticeForm5_2" value="2">
+                            <label class="form-check-label" for="addNoticeForm5_2">
+                                ร่างประกาศ
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="fw-medium mt-3 mb-2">ระบบการรับทราบและการโหวต</div>
+                <div class="row mb-3">
+                    <div class="col-sm-12">
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input notice-tone-switch" type="checkbox" id="addNoticeRequireAck" name="addNoticeRequireAck" checked>
+                            <label class="form-check-label font-size-14" for="addNoticeRequireAck">
+                                <i class="fa-duotone fa-solid fa-circle-check text-success me-1"></i> เปิดให้พนักงานกดรับทราบประกาศ (Acknowledgement)
+                            </label>
+                        </div>
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input notice-tone-switch" type="checkbox" id="addNoticeEnableVoting" name="addNoticeEnableVoting" checked onchange="toggleNoticeVoteOptionsBox()">
+                            <label class="form-check-label font-size-14" for="addNoticeEnableVoting">
+                                <i class="fa-duotone fa-solid fa-square-poll-vertical text-tone me-1"></i> เปิดระบบโหวตและกำหนดตัวเลือก (Voting &amp; Poll)
+                            </label>
+                        </div>
+
+                        <!-- กล่องกำหนดตัวเลือกโหวต (สไตล์เดียวกับระบบ E-Smart Office) -->
+                        <div id="noticeVoteOptionsBuilder" class="notice-vote-builder-card mt-3">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                                <div class="fw-medium font-size-14 d-flex align-items-center gap-2" style="color: var(--dark);">
+                                    <i class="fa-duotone fa-solid fa-list-check text-tone"></i>
+                                    <span>กำหนดตัวเลือกสำหรับการโหวต</span>
+                                    <span class="notice-opt-count-pill" id="noticeVoteOptionCountBadge">2 / 8 ตัวเลือก</span>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-tone rounded-pill px-3 font-size-12" onclick="addNoticeVoteOptionRow()">
+                                    <i class="fa-solid fa-plus me-1"></i> เพิ่มตัวเลือก
+                                </button>
+                            </div>
+
+                            <!-- หัวข้อคำถามโหวต (ไม่บังคับ) -->
+                            <div class="inputGroup mt-3 mb-3">
+                                <input type="text" id="addNoticeVoteQuestion" name="addNoticeVoteQuestion" class="inputForm" autocomplete="off" placeholder=" ">
+                                <i class="fa-regular fa-circle-question field-icon"></i>
+                                <label for="addNoticeVoteQuestion">คำถามโหวต (ไม่บังคับ — หากเว้นว่างจะใช้หัวข้อประกาศ)</label>
+                            </div>
+
+                            <!-- ตัวเลือกสำเร็จรูป (Quick Presets) -->
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                                <span class="font-size-12 text-secondary"><i class="fa-duotone fa-solid fa-wand-magic-sparkles text-tone me-1"></i>ชุดตัวเลือกด่วน:</span>
+                                <button type="button" class="notice-preset-btn" onclick="applyNoticeVotePreset('yesno')">เห็นด้วย / ไม่เห็นด้วย</button>
+                                <button type="button" class="notice-preset-btn" onclick="applyNoticeVotePreset('yesnoabstain')">เห็นด้วย / ไม่เห็นด้วย / งดออกเสียง</button>
+                                <button type="button" class="notice-preset-btn" onclick="applyNoticeVotePreset('attend')">เข้าร่วม / ไม่สะดวกเข้าร่วม</button>
+                                <button type="button" class="notice-preset-btn" onclick="applyNoticeVotePreset('reactions')">เห็นด้วย / เป็นประโยชน์ / น่าสนใจ</button>
+                            </div>
+
+                            <!-- รายการช่องกรอกตัวเลือก (.inputGroup มาตรฐานระบบ) -->
+                            <div id="noticeVoteOptionsList" class="d-flex flex-column gap-3 mt-2">
+                                <div class="d-flex align-items-center gap-2 notice-vote-option-row">
+                                    <span class="notice-opt-num">1</span>
+                                    <div class="inputGroup flex-grow-1 mb-0">
+                                        <input type="text" class="inputForm notice-vote-option-input" value="เห็นด้วย" autocomplete="off" placeholder=" ">
+                                        <label>ตัวเลือกที่ 1 *</label>
+                                    </div>
+                                    <button type="button" class="notice-opt-del-btn" onclick="removeNoticeVoteOptionRow(this)" title="ลบตัวเลือก">
+                                        <i class="fa-regular fa-trash-can"></i>
+                                    </button>
+                                </div>
+                                <div class="d-flex align-items-center gap-2 notice-vote-option-row">
+                                    <span class="notice-opt-num">2</span>
+                                    <div class="inputGroup flex-grow-1 mb-0">
+                                        <input type="text" class="inputForm notice-vote-option-input" value="ไม่เห็นด้วย" autocomplete="off" placeholder=" ">
+                                        <label>ตัวเลือกที่ 2 *</label>
+                                    </div>
+                                    <button type="button" class="notice-opt-del-btn" onclick="removeNoticeVoteOptionRow(this)" title="ลบตัวเลือก">
+                                        <i class="fa-regular fa-trash-can"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="font-size-12 text-secondary mt-3 d-flex align-items-start gap-1">
+                                <i class="fa-regular fa-circle-info text-tone mt-1"></i>
+                                <span>กำหนดได้ 2–8 ตัวเลือก พนักงานแต่ละคนเลือกโหวตได้ 1 ตัวเลือก และกดซ้ำเพื่อเปลี่ยนหรือยกเลิกได้</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-3 row g-3">
+                    <div class="col">
+                        <button type="button" class="btn btn-cancel rounded-3 w-100 font-size-14" onclick="cancelNoticeFormUI()">ยกเลิก</button>
+                    </div>
+                    <div class="col">
+                        <button type="submit" id="btnSaveNoticeForm" class="btn btn-tone rounded-3 w-100 font-size-14">บันทึกประกาศ</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="data-contianer" style="display: none;" id="noticePage2">
+    <div class="container-fluid"> 
+        <div class="head mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h5 class="mb-0"><i class="fa-solid fa-bell-ring"></i> การประกาศแจ้งเตือน</h5>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="loadNoticesSystem()">
+                    <i class="fa-solid fa-rotate me-1"></i> รีเฟรช
+                </button>
+                <button type="button" class="btn btn-sm btn-tone rounded-pill px-3" onclick="openNewNoticeForm()">
+                    <i class="fa-solid fa-plus me-1"></i> เพิ่มประกาศใหม่
+                </button>
+            </div>
+        </div>
+
+        <div class="table-responsive mt-2">
+            <table class="table table-custom align-middle" id="table_Notice">
+                <thead class="table-secondery">
+                    <tr>
+                        <th>วันที่สร้าง</th>
+                        <th>สถานะ</th>
+                        <th>หัวข้อประกาศ</th>
+                        <th>รายละเอียด</th>
+                        <th>รับทราบ</th>
+                        <th>ตัวเลือก</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="6">
+                            <div class="d-flex justify-content-center align-items-center flex-column">
+                                <img style="width: 300px" src="https://raw.githubusercontent.com/JacketJK/image/main/uploads/file%20copy.png" alt="lock-image" class="lock-image">
+                                <h3 class="text-secondary mt-3">ไม่มีข้อมูล</h3>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

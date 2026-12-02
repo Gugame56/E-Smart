@@ -1,0 +1,544 @@
+<script>
+/**
+ * Frontend logic for Letter & Certificate Issuing System
+ */
+
+const letterCache = {
+    myLetters: [],
+    allLetters: [],
+    currentDetail: null
+};
+
+// ==============================================================
+// 1. INITIALIZATION & ROUTING
+// ==============================================================
+
+const initLetterPage = (pageNumber) => {
+    switch (pageNumber) {
+        case 1:
+            setupLetterForm();
+            updateLetterPreview();
+            break;
+        case 2:
+            loadMyLetters();
+            break;
+        case 3:
+            loadAllLetters();
+            loadLetterStats();
+            break;
+    }
+};
+
+const setupLetterForm = () => {
+    if (typeof flatpickr !== 'undefined') {
+        flatpickr('#letterNeededDate', {
+            dateFormat: 'd/m/Y',
+            minDate: 'today',
+            locale: 'th'
+        });
+    }
+
+    // Set default needed date to 3 days from now
+    const d = new Date();
+    d.setDate(d.getDate() + 3);
+    const day = String(d.getDate()).padStart(2, '0');
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const year = d.getFullYear() + 543;
+    $('#letterNeededDate').val(`${day}/${month}/${year}`);
+
+    // Populate user profile info in form if available
+    const fullName = localStorage.getItem('FullName') || '';
+    const job = localStorage.getItem('JobPosition') || '';
+    const dept = localStorage.getItem('WorkGroup') || localStorage.getItem('Bureau') || '';
+    const email = localStorage.getItem('EMail') || '';
+    const tel = localStorage.getItem('TelephoneNumber') || '';
+
+    $('.text-fullname').text(fullName);
+    $('.text-jobwork').text(job);
+    $('.text-department').text(dept);
+    $('.text-email').text(email);
+    $('.text-tel').text(tel);
+};
+
+// ==============================================================
+// 2. LIVE PREVIEW GENERATOR
+// ==============================================================
+
+const thaiNumberToText = (num) => {
+    const numbers = ['', 'หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า'];
+    const positions = ['', 'สิบ', 'ร้อย', 'พัน', 'หมื่น', 'แสน', 'ล้าน'];
+    const n = Math.floor(Number(num) || 0);
+    if (n === 0) return 'ศูนย์บาทถ้วน';
+
+    let str = n.toString();
+    let text = '';
+    const len = str.length;
+
+    for (let i = 0; i < len; i++) {
+        const digit = parseInt(str.charAt(i));
+        const pos = len - i - 1;
+        if (digit !== 0) {
+            if (pos === 1 && digit === 1) {
+                text += '';
+            } else if (pos === 1 && digit === 2) {
+                text += 'ยี่';
+            } else if (pos === 0 && digit === 1 && len > 1 && str.charAt(i - 1) !== '0') {
+                text += 'เอ็ด';
+            } else {
+                text += numbers[digit];
+            }
+            text += positions[pos];
+        }
+    }
+    return text + 'บาทถ้วน';
+};
+
+const updateLetterPreview = () => {
+    const type = $('#letterType').val();
+    const lang = $('#letterLanguage').val();
+    const purpose = $('#letterPurpose').val();
+    const destination = $('#letterDestination').val().trim() || 'ผู้ที่เกี่ยวข้อง';
+    const salary = Number($('#letterSalary').val()) || 0;
+    const salaryFormatted = salary.toLocaleString('th-TH', { minimumFractionDigits: 2 });
+    const salaryWords = thaiNumberToText(salary);
+
+    const fullName = localStorage.getItem('FullName') || 'นายสมชาย ตัวอย่าง';
+    const job = localStorage.getItem('JobPosition') || 'เจ้าหน้าที่บริหารงานทั่วไป';
+    const dept = localStorage.getItem('WorkGroup') || localStorage.getItem('Bureau') || 'ฝ่ายพัฒนาระบบ';
+    const agency = typeof title !== 'undefined' && title ? title : 'สำนักงานอิเล็กทรอนิกส์ E-Smart Office';
+
+    const now = new Date();
+    const thaiMonths = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+    const dateStr = `${now.getDate()} ${thaiMonths[now.getMonth()]} พ.ศ. ${now.getFullYear() + 543}`;
+
+    $('#previewSubject').text(type);
+    $('#previewDestination').text(destination);
+    $('#previewDate').text(dateStr);
+    $('#previewDocNo').text('ศธ ๐๒๑๐/ร่าง');
+    $('#previewAgencyName').text(agency);
+
+    let content = '';
+
+    if (lang === 'อังกฤษ' || type.includes('English') || type.includes('Certificate of Employment') || type.includes('Salary Certificate') || type.includes('Visa')) {
+        $('#letterLanguage').val('อังกฤษ');
+        if (type.includes('Salary') || type.includes('เงินเดือน')) {
+            content = `This is to certify that <strong>${fullName}</strong> is a full-time employee of <strong>${agency}</strong>, currently holding the position of <strong>${job}</strong> in <strong>${dept}</strong>. The employee receives a monthly salary of <strong>THB ${salaryFormatted}</strong>. This certificate is issued upon request for the purpose of <strong>${purpose}</strong> addressed to <strong>${destination}</strong>.`;
+        } else if (type.includes('Visa')) {
+            content = `This is to certify that <strong>${fullName}</strong> is currently employed with <strong>${agency}</strong> as <strong>${job}</strong>. The employee has been granted official leave to travel abroad for the purpose of <strong>${purpose}</strong>. It is confirmed that the employee will resume [his/her] full duties upon return. This document is officially submitted to <strong>${destination}</strong>.`;
+        } else {
+            content = `This is to certify that <strong>${fullName}</strong> is currently an active full-time staff member of <strong>${agency}</strong>, holding the position of <strong>${job}</strong> under <strong>${dept}</strong>. The employee has consistently carried out all duties in full accordance with organizational rules. Issued for <strong>${purpose}</strong> to <strong>${destination}</strong>.`;
+        }
+    } else {
+        if (type.includes('เงินเดือน')) {
+            content = `หนังสือฉบับนี้ให้ไว้เพื่อรับรองว่า <strong>${fullName}</strong> ปัจจุบันดำรงตำแหน่ง <strong>${job}</strong> สังกัด <strong>${dept}</strong> ได้รับเงินเดือนและค่าตอบแทนประจำเดือนละ <strong>${salaryFormatted} บาท (${salaryWords})</strong> โดยไม่มีภาระหนี้สินผูกพันเกินระเบียบที่กำหนด และได้ปฏิบัติงานด้วยความเรียบร้อย หนังสือนี้ออกให้เพื่อนำไปใช้สำหรับ <strong>${purpose}</strong> ยื่นต่อ <strong>${destination}</strong>`;
+        } else if (type.includes('ทดลองงาน')) {
+            content = `หนังสือฉบับนี้ให้ไว้เพื่อรับรองว่า <strong>${fullName}</strong> ได้ผ่านการประเมินผลการปฏิบัติงานตามเกณฑ์มาตรฐาน และได้รับการบรรจุแต่งตั้งเป็นพนักงานประจำในตำแหน่ง <strong>${job}</strong> สังกัด <strong>${dept}</strong> ของ <strong>${agency}</strong> ตั้งแต่วันที่เริ่มงานเป็นต้นมา`;
+        } else {
+            content = `หนังสือฉบับนี้ให้ไว้เพื่อรับรองว่า <strong>${fullName}</strong> ปัจจุบันดำรงตำแหน่ง <strong>${job}</strong> สังกัด <strong>${dept}</strong> เป็นพนักงานของ <strong>${agency}</strong> จริง และได้ปฏิบัติงานด้วยความรับผิดชอบ ซื่อสัตย์สุจริต เป็นไปตามมาตรฐานและข้อบังคับของหน่วยงานทุกประการ หนังสือนี้ออกให้เพื่อ <strong>${purpose}</strong> ยื่นต่อ <strong>${destination}</strong>`;
+        }
+    }
+
+    $('#previewContentBody').html(content);
+};
+
+// ==============================================================
+// 3. SUBMIT LETTER REQUEST
+// ==============================================================
+
+const submitLetterRequest = () => {
+    const letterType = $('#letterType').val();
+    const language = $('#letterLanguage').val();
+    const purpose = $('#letterPurpose').val();
+    const destination = $('#letterDestination').val().trim() || 'ผู้ที่เกี่ยวข้อง';
+    const salary = $('#letterSalary').val() || '0';
+    const neededDate = $('#letterNeededDate').val().trim();
+    const receiveType = $('#letterReceiveType').val();
+    const remark = $('#letterRemark').val().trim();
+
+    if (!neededDate) {
+        toastAlert(0, 'กรุณาระบุวันที่ต้องการรับเอกสาร');
+        $('#letterNeededDate').focus();
+        return;
+    }
+
+    const UUID = localStorage.getItem('UUID');
+    const requesterName = localStorage.getItem('FullName') || '';
+    const department = localStorage.getItem('WorkGroup') || localStorage.getItem('Bureau') || '';
+    const position = localStorage.getItem('JobPosition') || '';
+
+    const payload = {
+        requesterName: requesterName,
+        department: department,
+        position: position,
+        salary: salary,
+        letterType: letterType,
+        language: language,
+        purpose: purpose,
+        destination: destination,
+        neededDate: neededDate,
+        receiveType: receiveType,
+        remark: remark
+    };
+
+    loaderShow(1, 'กำลังยื่นคำขอออกหนังสือรับรอง...');
+    google.script.run
+        .withSuccessHandler((res) => {
+            loaderShow(0);
+            if (res.status) {
+                toastAlert(1, `${res.msg} (เลขที่: ${res.docNo})`);
+                $('#formLetterRequest')[0].reset();
+                setupLetterForm();
+                changePageLetter(2);
+            } else {
+                toastAlert(0, res.msg || 'เกิดข้อผิดพลาดในการยื่นคำขอ');
+            }
+        })
+        .withFailureHandler((err) => {
+            loaderShow(0);
+            toastAlert(0, 'เกิดข้อผิดพลาด: ' + err.message);
+        })
+        .saveLetterRequest(payload, UUID);
+};
+
+// ==============================================================
+// 4. PAGE 2: MY REQUEST HISTORY
+// ==============================================================
+
+const loadMyLetters = () => {
+    const UUID = localStorage.getItem('UUID');
+    if (!UUID) return;
+
+    loaderShow(1, 'กำลังโหลดประวัติคำขอ...');
+    google.script.run
+        .withSuccessHandler((res) => {
+            loaderShow(0);
+            letterCache.myLetters = res.myRequests || [];
+            renderMyLettersTable();
+        })
+        .withFailureHandler((err) => {
+            loaderShow(0);
+            toastAlert(0, 'ไม่สามารถโหลดประวัติคำขอได้');
+        })
+        .getLetterRequests(UUID);
+};
+
+const renderMyLettersTable = () => {
+    const search = $('#filterMyLetterSearch').val().toLowerCase().trim();
+    const statusFilter = $('#filterMyLetterStatus').val();
+
+    const filtered = letterCache.myLetters.filter(item => {
+        if (statusFilter && item.status !== statusFilter) return false;
+        if (search) {
+            const matchDoc = (item.docNo || '').toLowerCase().includes(search);
+            const matchType = (item.letterType || '').toLowerCase().includes(search);
+            const matchPurpose = (item.purpose || '').toLowerCase().includes(search);
+            if (!matchDoc && !matchType && !matchPurpose) return false;
+        }
+        return true;
+    });
+
+    const rows = filtered.map(item => {
+        let badge = '';
+        if (item.status === 'อนุมัติแล้ว' || item.status === 'ออกเอกสารแล้ว') {
+            badge = '<span class="badge bg-success-subtle text-success rounded-pill px-3 py-1 font-size-11"><i class="fa-solid fa-check me-1"></i>อนุมัติแล้ว</span>';
+        } else if (item.status === 'ไม่อนุมัติ') {
+            badge = '<span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1 font-size-11"><i class="fa-solid fa-xmark me-1"></i>ไม่อนุมัติ</span>';
+        } else {
+            badge = '<span class="badge bg-warning-subtle text-warning rounded-pill px-3 py-1 font-size-11"><i class="fa-solid fa-clock me-1"></i>รอดำเนินการ</span>';
+        }
+
+        const actions = `
+            <button type="button" class="btn btn-sm btn-tone rounded-3 px-3 py-1 font-size-12 me-1" onclick="openCertificateModal('${item.requestId}')">
+                <i class="fa-solid fa-print me-1"></i>ดูเอกสาร / พิมพ์
+            </button>
+        `;
+
+        return {
+            docNo: `<span class="fw-bold text-dark font-monospace">${item.docNo}</span>`,
+            letterType: item.letterType,
+            createdAt: item.createdAt,
+            purpose: item.purpose,
+            neededDate: item.neededDate,
+            statusBadge: badge,
+            actions: actions
+        };
+    });
+
+    $('#table_myLetters').bootstrapTable('load', rows);
+};
+
+$('#filterMyLetterSearch').on('input', renderMyLettersTable);
+
+// ==============================================================
+// 5. PAGE 3: HR ADMIN MANAGEMENT
+// ==============================================================
+
+const loadAllLetters = () => {
+    const UUID = localStorage.getItem('UUID');
+    loaderShow(1, 'กำลังโหลดรายการคำขอทั้งหมด...');
+    google.script.run
+        .withSuccessHandler((res) => {
+            loaderShow(0);
+            letterCache.allLetters = res.allRequests || [];
+            renderAllLettersTable();
+        })
+        .withFailureHandler((err) => {
+            loaderShow(0);
+            toastAlert(0, 'ไม่สามารถโหลดข้อมูลได้');
+        })
+        .getLetterRequests(UUID);
+};
+
+const renderAllLettersTable = () => {
+    const search = $('#filterAllLetterSearch').val().toLowerCase().trim();
+    const statusFilter = $('#filterAllLetterStatus').val();
+
+    const filtered = letterCache.allLetters.filter(item => {
+        if (statusFilter && item.status !== statusFilter) return false;
+        if (search) {
+            const matchDoc = (item.docNo || '').toLowerCase().includes(search);
+            const matchName = (item.requesterName || '').toLowerCase().includes(search);
+            const matchType = (item.letterType || '').toLowerCase().includes(search);
+            if (!matchDoc && !matchName && !matchType) return false;
+        }
+        return true;
+    });
+
+    const rows = filtered.map(item => {
+        let badge = '';
+        const isApproved = item.status === 'อนุมัติแล้ว' || item.status === 'ออกเอกสารแล้ว';
+        const isRejected = item.status === 'ไม่อนุมัติ';
+
+        if (isApproved) {
+            badge = '<span class="badge bg-success-subtle text-success rounded-pill px-3 py-1 font-size-11"><i class="fa-solid fa-check me-1"></i>อนุมัติแล้ว</span>';
+        } else if (isRejected) {
+            badge = '<span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1 font-size-11"><i class="fa-solid fa-xmark me-1"></i>ไม่อนุมัติ</span>';
+        } else {
+            badge = '<span class="badge bg-warning-subtle text-warning rounded-pill px-3 py-1 font-size-11"><i class="fa-solid fa-clock me-1"></i>รอดำเนินการ</span>';
+        }
+
+        let actionBtns = `
+            <button type="button" class="btn btn-sm btn-cancel text-tone rounded-3 px-3 py-1 font-size-12 me-1" title="พิมพ์/ดูเอกสาร" onclick="openCertificateModal('${item.requestId}')">
+                <i class="fa-solid fa-print me-1"></i> พิมพ์
+            </button>
+        `;
+
+        if (!isApproved && !isRejected) {
+            actionBtns += `
+                <button type="button" class="btn btn-sm btn-tone rounded-3 px-3 py-1 font-size-12 me-1" onclick="changeRequestStatus('${item.requestId}', 'อนุมัติแล้ว')">
+                    <i class="fa-solid fa-check me-1"></i> อนุมัติ
+                </button>
+                <button type="button" class="btn btn-sm btn-delete rounded-3 px-3 py-1 font-size-12" onclick="rejectRequest('${item.requestId}')">
+                    <i class="fa-solid fa-xmark me-1"></i> ปฏิเสธ
+                </button>
+            `;
+        }
+
+        return {
+            docNo: `<span class="fw-bold font-monospace">${item.docNo}</span>`,
+            requester: `<span class="fw-bold text-dark">${item.requesterName}</span>`,
+            department: `${item.position || '-'} <small class="text-muted d-block">${item.department || '-'}</small>`,
+            letterType: item.letterType,
+            createdAt: item.createdAt,
+            statusBadge: badge,
+            actions: actionBtns
+        };
+    });
+
+    $('#table_allLetters').bootstrapTable('load', rows);
+};
+
+$('#filterAllLetterSearch').on('input', renderAllLettersTable);
+
+const loadLetterStats = () => {
+    google.script.run
+        .withSuccessHandler((res) => {
+            $('#kpiLetterTotal').text(res.total || 0);
+            $('#kpiLetterPending').text(res.pending || 0);
+            $('#kpiLetterApproved').text(res.approved || 0);
+            $('#kpiLetterRejected').text(res.rejected || 0);
+        })
+        .getLetterStatistics();
+};
+
+const changeRequestStatus = (requestId, newStatus, remark = '') => {
+    const UUID = localStorage.getItem('UUID');
+    const approverName = localStorage.getItem('FullName') || 'เจ้าหน้าที่ฝ่ายบุคคล';
+
+    loaderShow(1, `กำลังอัปเดตสถานะเป็น "${newStatus}"...`);
+    google.script.run
+        .withSuccessHandler((res) => {
+            loaderShow(0);
+            if (res.status) {
+                toastAlert(1, res.msg);
+                loadAllLetters();
+                loadLetterStats();
+            } else {
+                toastAlert(0, res.msg);
+            }
+        })
+        .withFailureHandler((err) => {
+            loaderShow(0);
+            toastAlert(0, 'เกิดข้อผิดพลาด: ' + err.message);
+        })
+        .updateLetterStatus(requestId, newStatus, remark, UUID, approverName);
+};
+
+const rejectRequest = (requestId) => {
+    Swal.fire({
+        title: 'ระบุเหตุผลการไม่อนุมัติ',
+        input: 'textarea',
+        inputPlaceholder: 'กรุณากรอกเหตุผล...',
+        showCancelButton: true,
+        confirmButtonColor: '#dc3545',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: '<i class="fa-solid fa-xmark me-1"></i> ยืนยันไม่อนุมัติ',
+        cancelButtonText: 'ยกเลิก',
+        inputValidator: (value) => {
+            if (!value || !value.trim()) {
+                return 'กรุณาระบุเหตุผลการไม่อนุมัติ!';
+            }
+        }
+    }).then((result) => {
+        if (result.isConfirmed && result.value) {
+            changeRequestStatus(requestId, 'ไม่อนุมัติ', result.value.trim());
+        }
+    });
+};
+
+// ==============================================================
+// 6. PRINT MODAL & OFFICIAL CERTIFICATE PREVIEW
+// ==============================================================
+
+const openCertificateModal = (requestId) => {
+    loaderShow(1, 'กำลังจัดเตรียมเอกสาร...');
+    google.script.run
+        .withSuccessHandler((res) => {
+            loaderShow(0);
+            if (!res.status) {
+                toastAlert(0, res.msg || 'ไม่สามารถโหลดข้อมูลเอกสารได้');
+                return;
+            }
+
+            const d = res.data;
+            letterCache.currentDetail = d;
+
+            populateCertificateView(d);
+            $('#letterPrintModal').modal('show');
+        })
+        .withFailureHandler((err) => {
+            loaderShow(0);
+            toastAlert(0, 'เกิดข้อผิดพลาด: ' + err.message);
+        })
+        .getLetterDetail(requestId);
+};
+
+const openPrintModalDirect = () => {
+    const type = $('#letterType').val();
+    const lang = $('#letterLanguage').val();
+    const purpose = $('#letterPurpose').val();
+    const destination = $('#letterDestination').val().trim() || 'ผู้ที่เกี่ยวข้อง';
+    const salary = $('#letterSalary').val() || '0';
+
+    const now = new Date();
+    const thaiMonths = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+    const engMonths = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+    const mockData = {
+        docNo: 'ศธ ๐๒๑๐/ร่างตัวอย่าง',
+        requesterName: localStorage.getItem('FullName') || 'นายสมชาย ตัวอย่าง',
+        position: localStorage.getItem('JobPosition') || 'เจ้าหน้าที่บริหารงานทั่วไป',
+        department: localStorage.getItem('WorkGroup') || localStorage.getItem('Bureau') || 'ฝ่ายพัฒนาระบบ',
+        letterType: type,
+        language: lang,
+        purpose: purpose,
+        destination: destination,
+        salary: salary,
+        issueDateThai: `${now.getDate()} ${thaiMonths[now.getMonth()]} พ.ศ. ${now.getFullYear() + 543}`,
+        issueDateEng: `${now.getDate()} ${engMonths[now.getMonth()]} ${now.getFullYear()}`,
+        agencyName: typeof title !== 'undefined' && title ? title : 'สำนักงานอิเล็กทรอนิกส์ E-Smart Office'
+    };
+
+    populateCertificateView(mockData);
+    $('#letterPrintModal').modal('show');
+};
+
+const populateCertificateView = (d) => {
+    $('#certDocNumber').text(d.docNo || 'ศธ ๐๒๑๐/XXXX');
+    $('#certDestinationText').text(d.destination || 'ผู้ที่เกี่ยวข้อง');
+    $('#certSubjectText').text(d.letterType || 'หนังสือรับรองการทำงาน');
+    $('#certAgencyTitle').text(d.agencyName || 'สำนักงานอิเล็กทรอนิกส์ E-Smart Office');
+
+    const isEng = d.language === 'อังกฤษ' || (d.letterType && d.letterType.includes('English')) || (d.letterType && d.letterType.includes('Certificate of Employment'));
+
+    const issueDate = isEng ? (d.issueDateEng || '18 November 2026') : (d.issueDateThai || '18 พฤศจิกายน 2569');
+    $('#certIssueDate').text(issueDate);
+    $('#certIssueDateBottom').text(issueDate);
+
+    const salaryNum = Number(d.salary) || 0;
+    const salaryFormatted = salaryNum.toLocaleString('th-TH', { minimumFractionDigits: 2 });
+    const salaryWords = thaiNumberToText(salaryNum);
+
+    let body = '';
+    if (isEng) {
+        if (d.letterType && d.letterType.includes('Salary')) {
+            body = `This is to certify that <strong>${d.requesterName}</strong> is presently employed as a full-time staff member of <strong>${d.agencyName}</strong>, holding the official position of <strong>${d.position}</strong> under the department of <strong>${d.department}</strong>.<br><br>The employee is currently earning a basic monthly salary of <strong>THB ${salaryFormatted}</strong>. According to our organizational records, ${d.requesterName} has maintained satisfactory standing and performance throughout the tenure of employment.<br><br>This certificate is issued upon the employee&#39;s request for the purpose of <strong>${d.purpose}</strong> addressed to <strong>${d.destination}</strong>.`;
+        } else if (d.letterType && d.letterType.includes('Visa')) {
+            body = `This letter is issued to certify that <strong>${d.requesterName}</strong> is employed with <strong>${d.agencyName}</strong> as <strong>${d.position}</strong>. The employee has been officially granted annual leave to visit abroad for <strong>${d.purpose}</strong>. We confirm that the employee will resume [his/her] full duties immediately upon returning to Thailand. Submitted to <strong>${d.destination}</strong> for official processing.`;
+        } else {
+            body = `This is to certify that <strong>${d.requesterName}</strong> has been employed by <strong>${d.agencyName}</strong> as <strong>${d.position}</strong> in <strong>${d.department}</strong>. Throughout [his/her] employment, the employee has performed all duties diligently, conscientiously, and in full compliance with the organization&#39;s policies and regulations.<br><br>This certificate is issued for <strong>${d.purpose}</strong> to <strong>${d.destination}</strong>.`;
+        }
+        $('#certSignerPosition').text('Director of Human Resources');
+        $('#certSignerName').text('( Mr. Ekachai Charoenpol )');
+    } else {
+        if (d.letterType && d.letterType.includes('เงินเดือน')) {
+            body = `หนังสือฉบับนี้ให้ไว้เพื่อรับรองว่า <strong>${d.requesterName}</strong> ดำรงตำแหน่ง <strong>${d.position}</strong> สังกัด <strong>${d.department}</strong> ปฏิบัติงานใน <strong>${d.agencyName}</strong> จริง ได้รับเงินเดือนและเงินประจำตำแหน่งเดือนละ <strong>${salaryFormatted} บาท (${salaryWords})</strong> โดยไม่มีภาระหนี้สินผูกพันเกินเกณฑ์ของหน่วยงาน และได้ปฏิบัติหน้าที่ด้วยความเรียบร้อย ซื่อสัตย์สุจริตตามระเบียบทุกประการ<br><br>หนังสือฉบับนี้ออกให้เพื่อนำไปใช้สำหรับ <strong>${d.purpose}</strong> ยื่นต่อ <strong>${d.destination}</strong>`;
+        } else if (d.letterType && d.letterType.includes('ทดลองงาน')) {
+            body = `หนังสือฉบับนี้ให้ไว้เพื่อรับรองว่า <strong>${d.requesterName}</strong> ได้ผ่านการประเมินผลการปฏิบัติงานตามเกณฑ์มาตรฐาน และได้รับการบรรจุแต่งตั้งเป็นพนักงานประจำในตำแหน่ง <strong>${d.position}</strong> สังกัด <strong>${d.department}</strong> ของ <strong>${d.agencyName}</strong> ตั้งแต่วันที่เริ่มปฏิบัติหน้าที่เป็นต้นมา โดยมีผลงานและคุณสมบัติครบถ้วนสมบูรณ์`;
+        } else {
+            body = `หนังสือฉบับนี้ให้ไว้เพื่อรับรองว่า <strong>${d.requesterName}</strong> ปัจจุบันดำรงตำแหน่ง <strong>${d.position}</strong> สังกัด <strong>${d.department}</strong> เป็นพนักงานของ <strong>${d.agencyName}</strong> จริง และได้ปฏิบัติงานด้วยความรับผิดชอบ ซื่อสัตย์สุจริต และมีผลการปฏิบัติหน้าที่เป็นไปตามมาตรฐานข้อบังคับของหน่วยงานทุกประการ<br><br>หนังสือฉบับนี้ออกให้ตามความประสงค์ของพนักงาน เพื่อนำไปใช้สำหรับ <strong>${d.purpose}</strong> ยื่นต่อ <strong>${d.destination}</strong>`;
+        }
+        $('#certSignerPosition').text('ผู้อำนวยการฝ่ายทรัพยากรบุคคล');
+        $('#certSignerName').text('( นายเอกชัย เจริญผล )');
+    }
+
+    $('#certBodyParagraph').html(body);
+    $('#certVerificationCode').text(`CERT-${(d.docNo || '001').replace(/[^0-9]/g, '') || '2026'}-SECURE`);
+};
+
+const printCertificateArea = () => {
+    if (typeof window.recordClientActivity === 'function') {
+        window.recordClientActivity('พิมพ์เอกสารหนังสือรับรอง');
+    }
+    const printContent = document.getElementById('printableCertificateArea').innerHTML;
+
+    const printWindow = window.open('', '', 'width=900,height=1100');
+    const _p = window.SAFE_HTTPS_PROTOCOL || ('https:/' + '/');
+    const docHtml = [
+        '\x3chtml>',
+        '\x3chead>',
+        '\x3ctitle>พิมพ์หนังสือรับรอง\x3c/title>',
+        '\x3clink rel="stylesheet" href="' + _p + 'cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">',
+        '\x3clink href="' + _p + 'fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">',
+        '\x3cstyle>',
+        'body { font-family: "Sarabun", sans-serif !important; background: #fff !important; color: #000 !important; margin: 0; padding: 40px; }',
+        '@page { size: A4; margin: 1.5cm; }',
+        '#printableCertificateArea { width: 100% !important; border: none !important; box-shadow: none !important; padding: 0 !important; }',
+        '\x3c/style>',
+        '\x3c/head>',
+        '\x3cbody>',
+        '\x3cdiv id="printableCertificateArea">' + printContent + '\x3c/div>',
+        '\x3c/body>',
+        '\x3c/html>'
+    ].join('\n');
+
+    printWindow.document.write(docHtml);
+    printWindow.document.close();
+    printWindow.focus();
+    setTimeout(() => {
+        printWindow.print();
+        printWindow.close();
+    }, 400);
+};
+
+</script>

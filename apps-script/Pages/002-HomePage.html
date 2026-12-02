@@ -1,0 +1,411 @@
+<!-- Home Layout Drag & Drop Control Bar -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2 px-1" id="homeLayoutToolbar">
+    <span class="font-size-12 text-secondary d-inline-flex align-items-center gap-1" id="homeLayoutHintText">
+        <i class="fa-solid fa-grip-vertical text-tone opacity-75"></i>
+        <span>ลากกล่องแต่ละกล่องเพื่อจัดเรียงหรือสลับฝั่งได้อิสระ</span>
+    </span>
+    <div class="d-inline-flex align-items-center gap-2">
+        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 font-size-12 d-none" id="btnResetHomeLayout" onclick="resetHomeWidgetLayout()">
+            <i class="fa-solid fa-rotate-left me-1"></i> รีเซ็ตตำแหน่ง
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-tone rounded-pill px-3 font-size-12" id="btnToggleHomeEditLayout" onclick="toggleHomeEditLayoutMode()">
+            <i class="fa-solid fa-up-down-left-right me-1"></i> จัดเรียงหน้าแรก
+        </button>
+    </div>
+</div>
+
+<div class="row g-3" id="homeWidgetsGrid">
+    <div class="col-sm-6 home-sortable-col" id="homeColLeft">
+        <div class="data-content p-4 mb-3 home-draggable-widget" data-home-widget="widget-clock">
+            <span class="home-drag-handle" title="ลากเพื่อสลับตำแหน่ง"><i class="fa-solid fa-grip-vertical"></i></span>
+            <input type="hidden" id="keyCheckinput">
+            <span class="text-secondary font-size-12 fw-light" role="button" onclick="openCurrentLocationMap()" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-custom-class="custom-tooltip" data-bs-title="คลิกเพื่อดูแผนที่ตำแหน่งปัจจุบัน">
+                <i class="fa-solid fa-location-crosshairs text-primary"></i>
+                <span id="coordinates">15.925787765911128, 99.5976140693228</span>
+            </span>
+            <div class="next-day">
+                <span id="dateTomorrow"><i class="fa-regular fa-calendar-xmark"></i> พรุ่งนี้  อา. 16 ก.พ. 2568 เป็นวันหยุด</span>
+            </div>
+            <div class="text-center mt-3">
+                <h5 class="fw-semibold date-text" id="date">อา. 27 ต.ค. 67</h5>
+                <h1 class="fw-semibold time-text" style="margin-top: -8px;" id="time">15:06 น.</h1>
+                <div id="workingDivStatus" style="margin-top: -8px; display: none;">
+                    <div class="row d-flex justify-content-center">
+                        <div class="col-auto">
+                            <span class="badge badge-secondary opacity-0 rounded-pill px-3 py-1" id="homeShiftBadgeGhost">กะปกติ</span>
+                        </div>
+                        <div class="col-auto">
+                            <span class="text-secondary fw-light font-size-14">
+                                <i class="fa-solid fa-location-dot bg-info p-1 rounded-circle bg-opacity-10" style="color: #02a3ed;"></i> เวลาเข้างาน
+                            </span>
+                        </div>
+                        <div class="col-auto">
+                            <span class="text-secondary fw-light font-size-14">
+                                <i class="fa-solid fa-mug-hot bg-danger p-1 rounded-circle bg-opacity-10" style="color: #fa913c;"></i> เวลาพักเบรค
+                            </span>
+                        </div>
+                    </div>
+                    <div class="row d-flex justify-content-center mt-2">
+                        <div class="col-auto">
+                            <span class="badge badge-secondary rounded-pill px-3 py-1" id="homeShiftBadge">กะปกติ</span>
+                        </div>
+                        <div class="col-auto">
+                            <span class="text-secondary fw-medium font-size-14" id="homeShiftTimeRange">08:30 - 17:30</span>
+                        </div>
+                        <div class="col-auto">
+                            <span class="text-secondary fw-medium font-size-14" id="homeShiftBreakRange">12:00 - 13:00</span>
+                        </div>
+                    </div>
+                </div>
+                <div id="holidayDivStatus" style="margin-top: -8px; display: none;">
+                    <div class="row d-flex justify-content-center mt-2">
+                        <div class="col-auto">
+                            <span class="badge badge-holiday rounded-pill px-3 py-1">DAYOFF</span>
+                        </div>
+                        <div class="col-auto">
+                            <span class="text-secondary fw-medium font-size-14">วันนี้วันหยุด</span>
+                        </div>
+                        <div class="col-auto">
+                            <span class="text-secondary fw-medium font-size-14"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-2">
+                <div class="d-flex justify-content-between">
+                    <p class="col-form-label">เวลาทำงาน</p>
+                    <p class="col-form-label text-secondary"><i class="fa-regular fa-clock-rotate-left"></i> <span id="texttime_counting">0 ชั่วโมง 0 นาที</span></p>
+                </div>
+                <div class="progress rounded-pill overflow-hidden" id="progresstime" style="height: 24px;" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated bg-progress" id="progresstime_load" style="width: 0%"></div>
+                </div>
+                <div class="position-relative w-100">
+                    <span class="position-absolute text-center fw-medium font-size-14" style="top: -22px;left: 46%;" id="progresstime_Text">0.00 %</span>
+                </div>
+            </div>
+            <div class="d-flex flex-nowrap w-100 mt-3">
+                <div class="font-size-12 text-decoration-none d-flex align-items-center col-6 justify-content-center flex-column rounded-0 border-end">
+                    เข้างาน
+                    <span class="fw-semibold text-check-in font-size-14" id="texttime_checkin">-</span>
+                </div>
+                <div class="font-size-12 text-decoration-none d-flex align-items-center col-6 justify-content-center flex-column rounded-0">
+                    ออกงาน
+                    <span class="fw-semibold text-check-out font-size-14" id="texttime_checkout">-</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="data-content p-3 mb-3 home-draggable-widget" data-home-widget="widget-checkin">
+            <span class="home-drag-handle" title="ลากเพื่อสลับตำแหน่ง"><i class="fa-solid fa-grip-vertical"></i></span>
+            <div class="button-container">
+                <div class="btn-group">
+                    <button class="btn-circle" id="btnScanQRWorking" onclick="openScanQRModal()">
+                        <i class="fa-regular fa-barcode-read"></i>
+                    </button>
+                    <div class="btn-label">สแกน</div>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn-check-in" id="checkinoutBtn" data-bs-toggle="modal" data-bs-target="#checkWorkingModal" onclick="prepareCheckWorkingModal()">
+                        <i class="fa-solid fa-location-dot"></i>
+                    </button>
+                    <div class="label-check-in" id="textcheckinout">เข้างาน</div>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn-circle" id="btnGenerateQRWorking" onclick="openGenerateQRModal()">
+                        <i class="fa-regular fa-qrcode"></i>
+                    </button>
+                    <div class="btn-label">สร้าง QR Code</div>
+                </div>
+            </div>
+            <div class="d-flex justify-content-center align-items-center mt-3">
+                <div id="showWFHContainer" style="display: none;">
+                    <i class="fa-solid fa-location-dot fa-lg bg-in-green"></i> <span class="text-uppercase text-orange font-size-14">wfh</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="data-content p-3 mb-3 py-4 home-draggable-widget" data-home-widget="widget-shortcuts">
+            <span class="home-drag-handle" title="ลากเพื่อสลับตำแหน่ง"><i class="fa-solid fa-grip-vertical"></i></span>
+            <div class="button-container-grid">
+                <div class="btn-group">
+                    <button class="btn-box btg-mint" data-bs-toggle="offcanvas" data-bs-target="#offcanvasAlert" aria-controls="offcanvasAlert">
+                        <i class="fa-solid fa-megaphone"></i>
+                    </button>
+                    <div class="box-label">ประกาศ</div>
+                </div> 
+                <div class="btn-group">
+                    <button class="btn-box btg-orange" onclick="changePage(4);changePageRequest(7)">
+                        <i class="fa-solid fa-umbrella-beach"></i>
+                    </button>
+                    <div class="box-label">ลางาน</div>
+                </div>
+                <div class="btn-group">
+                    <button class="btn-box btg-green" onclick="changePage(4);changePageRequest(11)">
+                        <i class="fa-regular fa-arrow-up-arrow-down fa-rotate-90"></i>
+                    </button>
+                    <div class="box-label">เปลี่ยนกะ</div>
+                </div>    
+                <div class="btn-group">
+                    <button class="btn-box btg-info" onclick="changePage(4);changePageRequest(9)">
+                        <i class="fa-solid fa-hourglass-clock"></i>
+                    </button>
+                    <div class="box-label">โอที</div>
+                </div>                     
+                <div class="btn-group">
+                    <button class="btn-box btg-yellow" onclick="changePage(3);changePageProflie(7)">
+                        <i class="fa-solid fa-file-lines"></i>
+                    </button>
+                    <div class="box-label">โควต้าการลา</div>
+                </div>
+                <div class="btn-group">
+                    <button class="btn-box btg-red" data-bs-toggle="offcanvas" data-bs-target="#offcanvasHoliday" aria-controls="offcanvasHoliday">
+                        <i class="fa-solid fa-calendar-xmark"></i>
+                    </button>
+                    <div class="box-label">วันหยุด</div>
+                </div> 
+                <div class="btn-group">
+                    <button class="btn-box btg-blue" onclick="changePage(4);changePageRequest(8)">
+                        <i class="fa-solid fa-house-laptop"></i>
+                    </button>
+                    <div class="box-label">นอกสถานที่</div>
+                </div> 
+                <div class="btn-group">
+                    <button class="btn-box btg-violet" onclick="changePage(4);changePageRequest(12)">
+                        <i class="fa-solid fa-wallet"></i>
+                    </button>
+                    <div class="box-label">เบิกค่าใช้จ่าย</div>
+                </div> 
+            </div>  
+        </div>
+    </div>
+
+    <div class="col-sm-6 home-sortable-col" id="homeColRight">
+        <div class="data-content p-1 mb-3 home-draggable-widget home-widget-banner" data-home-widget="widget-announcement">
+            <div class="d-flex align-items-center w-100 pe-4" role="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasAlert" aria-controls="offcanvasAlert">
+                <div class="btn-tone rounded-circle d-flex align-items-center justify-content-center me-2 flex-shrink-0" style="width: 40px; height: 40px;">
+                    <i class="fa-solid fa-bullhorn"></i>
+                </div>
+                <span class="font-size-14 text-nowrap">ประกาศ</span>
+                <marquee id="homeAnnouncementMarquee" class="ms-2 font-size-14 text-secondary" direction="left"><i class="fa-solid fa-bullhorn text-warning me-1"></i> ข้อมูลข่าวสารสำหรับการประกาศประชาสัมพันธ์</marquee>
+            </div>
+            <span class="home-drag-handle home-drag-handle-compact" title="ลากเพื่อสลับตำแหน่ง"><i class="fa-solid fa-grip-vertical"></i></span>
+        </div>
+
+        <div class="data-content btn-holiday p-3 mb-3 home-draggable-widget home-widget-banner" data-home-widget="widget-holiday">
+            <div class="d-flex justify-content-between align-items-center w-100 pe-4" role="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasHoliday" aria-controls="offcanvasHoliday">
+                <span class="btn-holiday d-inline-flex align-items-center gap-2"><i class="fa-regular fa-calendar-lines"></i> วันหยุดประจำปี</span>
+                <i class="fa-regular fa-chevron-right"></i>
+            </div>
+            <span class="home-drag-handle home-drag-handle-compact" title="ลากเพื่อสลับตำแหน่ง"><i class="fa-solid fa-grip-vertical"></i></span>
+        </div>
+
+        <div class="data-content p-4 mb-3 home-draggable-widget" data-home-widget="widget-workstats">
+            <span class="home-drag-handle" title="ลากเพื่อสลับตำแหน่ง"><i class="fa-solid fa-grip-vertical"></i></span>
+            <h6 class="fw-medium title-header mb-3">
+                เวลาทำงาน
+            </h6>
+
+            <div class="row gx-3 mb-3">
+                <div class="col-6">
+                    <div class="inputGroup">
+                        <button class="arrow-btn prev"><i class="fa-solid fa-chevron-left"></i></button>
+                        <input type="text" id="monthTimeWorking" required="" class="inputForm text-center flatpickr" autocomplete="off">
+                        <button class="arrow-btn next"><i class="fa-solid fa-chevron-right"></i></button>
+                        <label>เดือน</label>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="inputGroup">
+                        <button class="arrow-btn prev"><i class="fa-solid fa-chevron-left"></i></button>
+                        <input type="text" id="yearTimeWorking" required="" class="inputForm text-center flatpickr" autocomplete="off">
+                        <button class="arrow-btn next"><i class="fa-solid fa-chevron-right"></i></button>
+                        <label>ปี</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row gx-3">
+                <div class="col-6">
+                    <div class="status-card bg-work-checkin" data-bs-toggle="offcanvas" data-bs-target="#offcanvasAttendance" aria-controls="offcanvasAttendance" role="button">
+                        <div class="status-left">
+                            <div class="status-icon bg-secondary">
+                                <i class="fa-regular fa-calendar-range"></i>
+                            </div>
+                            <div class="tx-title">ปฏิทิน</div>
+                        </div>
+                        <div class="status-number" id="countingDay">30</div>
+                    </div>
+
+                    <div class="status-card bg-work-out" data-bs-toggle="offcanvas" data-bs-target="#offcanvasMissing" aria-controls="offcanvasMissing" role="button">
+                        <div class="status-left">
+                            <div class="status-icon bg-danger">
+                                <i class="fa-regular fa-calendar-xmark"></i>
+                            </div>
+                            <div class="tx-title">ขาดงาน</div>
+                        </div>
+                        <div class="status-number" id="countMissingDay">0</div>
+                    </div>
+
+                    <div class="status-card bg-work-back" data-bs-toggle="offcanvas" data-bs-target="#offcanvasBackSt" aria-controls="offcanvasBackSt" role="button">
+                        <div class="status-left">
+                            <div class="status-icon bg-primary">
+                                <i class="fa-solid fa-sun-bright"></i>
+                            </div>
+                            <div class="tx-title">กลับก่อน</div>
+                        </div>
+                        <div class="status-number" id="countBackEarlyDay">0</div>
+                    </div>
+
+                     <div class="status-card bg-work-ot" data-bs-toggle="offcanvas" data-bs-target="#offcanvasOvertime" aria-controls="offcanvasOvertime" role="button">
+                        <div class="status-left">
+                            <div class="status-icon bg-info">
+                                <i class="fa-regular fa-hourglass-clock"></i>
+                            </div>
+                            <div class="tx-title">โอที</div>
+                        </div>
+                        <div class="status-number" id="countOTDay">0</div>
+                    </div>
+                </div>
+
+                <div class="col-6">
+                    <div class="status-card bg-work-in" data-bs-toggle="offcanvas" data-bs-target="#offcanvasAttend" aria-controls="offcanvasAttend" role="button">
+                        <div class="status-left">
+                            <div class="status-icon bg-green">
+                                <i class="fa-solid fa-location-check"></i>
+                            </div>
+                            <div class="tx-title">เข้างาน</div>
+                        </div>
+                        <div class="status-number" id="countAttendDay">0</div>
+                    </div>
+
+                    <div class="status-card bg-work-late" data-bs-toggle="offcanvas" data-bs-target="#offcanvasLate" aria-controls="offcanvasLate" role="button">
+                        <div class="status-left">
+                            <div class="status-icon bg-warning">
+                                <i class="fa-solid fa-clock"></i>
+                            </div>
+                            <div class="tx-title">สาย</div>
+                        </div>
+                        <div class="status-number" id="countLateDay">0</div>
+                    </div>
+
+                    <div class="status-card bg-work-leave" data-bs-toggle="offcanvas" data-bs-target="#offcanvasLeave" aria-controls="offcanvasLeave" role="button">
+                        <div class="status-left">
+                            <div class="status-icon bg-orange">
+                                <i class="fa-solid fa-umbrella-beach"></i>
+                            </div>
+                            <div class="tx-title">ลาหยุด</div>
+                        </div>
+                        <div class="status-number" id="countLeaveDay">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="data-content p-4 mb-3 home-draggable-widget" data-home-widget="widget-leaves">
+            <span class="home-drag-handle" title="ลากเพื่อสลับตำแหน่ง"><i class="fa-solid fa-grip-vertical"></i></span>
+            <h6 class="fw-medium title-header">
+                วันลาที่ใช้ไป
+            </h6>
+
+            <div class="container rounded-4 mt-3 p-3 shadow pb-4" data-bs-toggle="offcanvas" data-bs-target="#offcanvasLeaveused" aria-controls="offcanvasLeaveused" role="button">
+                <div class="mt-1 d-flex justify-content-center align-items-center">
+                    <div class="d-flex flex-column text-center align-items-center">
+                        <p class="col-form-label text-secondary">วันลาที่ใช้ไปทั้งหมด</p>
+                        <div class="bg-work-leave rounded-5 px-3">
+                            <span class="count-leave" id="homeTotalLeaveUsed">0</span>
+                            <span class="ms-1">วัน</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex flex-column px-4">
+                    <div class="d-flex justify-content-between mt-3">
+                        <h6 class="text-secondary fw-light">ลาป่วย</h6>
+                        <div class="bg-work-checkin rounded-4 px-3" id="homeSickLeaveUsed">
+                            0 วัน
+                        </div>
+                    </div>
+                    <div class="d-flex flex-column">
+                        <div class="d-flex justify-content-between mt-4">
+                            <h6 class="text-secondary fw-light">ลาหยุดพักร้อนประจำปี</h6>
+                            <div id="homeVacationUsed">
+                                0 <span class="text-secondary fw-light">/ 6</span>
+                            </div>
+                        </div>
+                        <div class="progress" style="height: 10px;" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="6">
+                            <div class="progress-bar progress-orange" id="homeVacationBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-column">
+                        <div class="d-flex justify-content-between mt-4">
+                            <h6 class="text-secondary fw-light">ลากิจ</h6>
+                            <div id="homePersonalUsed">
+                                0 <span class="text-secondary fw-light">/ 3</span>
+                            </div>
+                        </div>
+                        <div class="progress" style="height: 10px;" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="3">
+                            <div class="progress-bar progress-orange" id="homePersonalBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-column">
+                        <div class="d-flex justify-content-between mt-4">
+                            <h6 class="text-secondary fw-light">ลาอุปสมบท</h6>
+                            <div id="homeOrdainUsed">
+                                0 <span class="text-secondary fw-light">/ 45</span>
+                            </div>
+                        </div>
+                        <div class="progress" style="height: 10px;" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="45">
+                            <div class="progress-bar progress-orange" id="homeOrdainBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-column">
+                        <div class="d-flex justify-content-between mt-4">
+                            <h6 class="text-secondary fw-light">ลาฝึกวิชาทหาร</h6>
+                            <div id="homeMilitaryUsed">
+                                0 <span class="text-secondary fw-light">/ 45</span>
+                            </div>
+                        </div>
+                        <div class="progress" style="height: 10px;" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="45">
+                            <div class="progress-bar progress-orange" id="homeMilitaryBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="data-content p-4 mb-3 home-draggable-widget" data-home-widget="widget-requests">
+            <span class="home-drag-handle" title="ลากเพื่อสลับตำแหน่ง"><i class="fa-solid fa-grip-vertical"></i></span>
+            <h6 class="fw-medium title-header">
+                คำขออื่น ๆ ที่ใช้ไป
+            </h6>
+
+            <div class="container rounded-4 mt-3 p-3 shadow" data-bs-toggle="offcanvas" data-bs-target="#offcanvasRequests" aria-controls="offcanvasRequests" role="button">
+                <div class="mt-1 d-flex justify-content-center align-items-center">
+                    <div class="d-flex flex-column text-center  align-items-center">
+                        <p class="col-form-label text-secondary">นอกสถานที่</p>
+                        <div class="bg-in-green rounded-5 px-3">
+                            <span class="count-leave" id="homeOutsideUsed">0</span>
+                            <span class="ms-1">ครั้ง</span>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-column text-center align-items-center ms-4">
+                        <p class="col-form-label text-secondary">เปลี่ยนเวลาทำงาน</p>
+                        <div class="bg-work-checkin rounded-5 px-3">
+                            <span class="count-leave" id="homeChangeTimeUsed">0</span>
+                            <span class="ms-1">ครั้ง</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex flex-column px-4">
+                    <div class="d-flex justify-content-between mt-3">
+                        <h6 class="text-secondary fw-light">ทำงานที่บ้าน</h6>
+                        <div class="bg-in-green rounded-circle p-1 d-flex align-items-center justify-content-center" style="width: 24px; height: 24px;">
+                            <span class="fw-semibold" id="homeWFHUsed">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

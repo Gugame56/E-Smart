@@ -1,0 +1,327 @@
+<div class="head-title">
+    <div class="left">
+        <h2 class="text-uppercase"><i class="fa-duotone fa-solid fa-chart-pie"></i> รายงานการทำงาน Report</h2>
+        <ul class="breadcrumb">
+            <li>
+                <a>ระบบบริหารบุคลากร</a>
+            </li>
+            <li><i class="fa-regular fa-chevron-right"></i></li>
+            <li>
+                <a class="active">รายการ</a>
+            </li>
+            <li style="display:none"><i class="fa-regular fa-chevron-right"></i></li>
+            <li>
+                <a style="display:none"></a>
+            </li>
+        </ul>
+    </div>
+    <div class="right">         
+
+    </div>
+</div>
+
+<div class="data-contianer">
+    <div class="datacontent overflow-x-hidden p-2">
+        <div class="position-relative line-loadcontainer d-none">
+            <div class="line-loader"></div>
+        </div>
+
+        <div class="container-fluid mt-3">
+            <div class="nav-tabs-wrapper nav-tabs-Report">
+                <button class="scroll-button left" onclick="reportTabs.scrollTabs(-300)">
+                    <i class="fa-duotone fa-solid fa-chevron-left"></i>
+                </button>
+                <div class="nav-tabs-container">
+                    <ul class="nav nav-tabs pe-4">
+                        <li class="nav-item">
+                            <a class="nav-link profile-tap active" role="button" onclick="changePageReport(1); if (typeof renderReportPage1 === 'function') renderReportPage1();">เวลาทำงาน</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link profile-tap" role="button" onclick="changePageReport(2); if (typeof renderReportPage2 === 'function') renderReportPage2();">สิทธิ์การลา</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link profile-tap" role="button" onclick="changePageReport(3); if (typeof renderReportPage3 === 'function') renderReportPage3();">ข้อมูลพนักงาน</a>
+                        </li>
+                    </ul>
+                </div>
+                <button class="scroll-button right" onclick="reportTabs.scrollTabs(300)">
+                    <i class="fa-duotone fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="container-fluid mt-4 md-3 p-3" id="reportPage1" style="display: block;">  
+            <span class="text-secondary font-size-14 fw-normal">แสดงข้อมูลวันทำงาน เช่น ตรงเวลา สาย ลาหยุด ขาดงาน พร้อมแสดงจำนวนรวมชั่วโมงการทำงาน</span>
+
+            <div class="row w-100 mt-1 g-3">
+                <div class="col-sm-3">
+                    <div class="inputGroup">
+                        <input type="search" id="filterSearch_Report" required="" class="inputForm" autocomplete="off" oninput="renderReportPage1()">
+                        <i class="fa-regular field-icon fa-magnifying-glass"></i>
+                        <label for="filterSearch_Report">รหัสพนักงาน, ชื่อ</label>
+                    </div>
+                </div>
+                <div class="col-sm-auto"></div> 
+                <div class="col-sm-auto">
+                    <div class="inputGroup">
+                        <select id="filterStatus_Report" required="" class="inputForm text-tone" autocomplete="off" onchange="renderReportPage1()">
+                            <option value="all" selected>ทั้งหมด</option>
+                            <option value="ontime">ตรงเวลา</option>
+                            <option value="late">มาสาย</option>
+                            <option value="leave">ลาหยุด</option>
+                        </select>
+                        <label for="filterStatus_Report"></label>
+                    </div>
+                </div> 
+                <div class="col-sm">
+                    <div class="inputGroup">
+                        <select id="filterDisplay_Report" required="" class="inputForm" autocomplete="off" onchange="renderReportPage1()">
+                            <option value="all" selected>ทั้งหมด</option>
+                            <option value="time">แสดงเวลาเข้า-ออก</option>
+                            <option value="hours">แสดงชั่วโมงทำงาน</option>
+                            <option value="status">แสดงสถานะ</option>
+                        </select>
+                        <label for="filterDisplay_Report">การแสดงผล</label>
+                    </div>
+                </div> 
+                <div class="col-sm">
+                    <div class="inputGroup">
+                        <select id="filterDepartment_Report" required="" class="inputForm" autocomplete="off" onchange="renderReportPage1()">
+                            <option value="all" selected>ทั้งหมด</option>
+                        </select>
+                        <label for="filterDepartment_Report">แผนก</label>
+                    </div>
+                </div> 
+                <div class="col-sm">
+                    <div class="inputGroup">
+                        <select id="filterTime_Report" required="" class="inputForm" autocomplete="off" onchange="onChangeReportTimePreset(this.value)">
+                            <option value="current" selected>เดือนนี้</option>
+                            <option value="prev">เดือนก่อนหน้านี้</option>
+                        </select>
+                        <label for="filterTime_Report">ช่วงเวลา</label>
+                    </div>
+                </div> 
+                <div class="col-sm-3">
+                    <div class="inputGroup d-flex align-items-center">
+                        <button type="button" class="arrow-btn prev" onclick="navigateReportMonth(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+                        <input type="text" id="filterPossessive_Report" required="" class="inputForm text-center" readonly autocomplete="off">
+                        <button type="button" class="arrow-btn next" onclick="navigateReportMonth(1)"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                </div> 
+                <div class="col-sm-auto d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-tone rounded-4 paddingbtn-dropdown px-3" onclick="printOfficialOrgReport('worktime')" title="พิมพ์รายงานเวลาทำงาน (A4 แนวนอน)">
+                        <i class="fa-solid fa-print me-1"></i> พิมพ์รายงาน
+                    </button>
+                    <div class="dropdown">
+                        <button class="btn btn-lg btn-cancel rounded-4 paddingbtn-dropdown" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="ตัวเลือกการส่งออกและพิมพ์">
+                            <i class="fa-duotone fa-regular fa-table fa-xl"></i><i class="fa-solid fa-chevron-down ms-2"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end rounded-4 overflow-hidden" style="font-size: 15px;">
+                            <li><a class="dropdown-item" role="button" onclick="printOfficialOrgReport('worktime')"><i class="fa-solid fa-print me-2 text-primary"></i> พิมพ์ตารางรายวัน 1-31 (A4 แนวนอน)</a></li>
+                            <li><a class="dropdown-item" role="button" onclick="printOfficialOrgReport('worktime_summary')"><i class="fa-solid fa-file-lines me-2 text-info"></i> พิมพ์รายงานสรุปเวลาทำงาน (แบบย่อ)</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" role="button" onclick="exportReportCSV('worktime')"><i class="fa-light fa-file-xls me-2"></i> ดาวน์โหลด CSV ตารางการทำงาน</a></li>
+                            <li><a class="dropdown-item" role="button" onclick="exportReportCSV('worktime_salary')"><i class="fa-light fa-file-xls me-2"></i> ดาวน์โหลด CSV สรุปการทำงานและเงินเดือน</a></li>
+                        </ul>
+                    </div>
+                </div> 
+            </div>
+
+            <div class="mt-3">
+                <span class="font-size-12 text-secondary" id="reportCountText1">พนักงาน 0 คน</span>
+                <div class="table-responsive w-100 mt-2" style="overflow-x: auto;">
+                    <table 
+                        id="table_Report"
+                        class="table table-custom table-bordered align-middle mb-0">
+                        <thead class="table-secondery">
+                            <tr id="dynamicHeader">
+                            </tr>
+                        </thead>
+                        <tbody id="tbody_Report">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="container-fluid mt-4 md-3 p-3" id="reportPage2" style="display: none;">  
+            <span class="text-secondary font-size-14 fw-normal">รายงานสรุปวันลาหยุดประเภทต่าง ๆ ของพนักงาน เช่น ลาพักร้อน ลากิจ และลาป่วย เป็นต้น</span>
+
+            <div class="row w-100 mt-1 g-3">
+                <div class="col-sm-4">
+                    <div class="inputGroup">
+                        <input type="search" id="filterSearch_leaverights" required="" class="inputForm" autocomplete="off" oninput="renderReportPage2()">
+                        <i class="fa-regular field-icon fa-magnifying-glass"></i>
+                        <label for="filterSearch_leaverights">รหัสพนักงาน, ชื่อ</label>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="inputGroup">
+                        <select id="filterDepartment_leaverights" required="" class="inputForm" autocomplete="off" onchange="renderReportPage2()">
+                            <option value="all" selected>ทั้งหมด</option>
+                        </select>
+                        <label for="filterDepartment_leaverights">แผนก</label>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="inputGroup">
+                        <select id="filterDisplay_leaverights" required="" class="inputForm" autocomplete="off" onchange="renderReportPage2()">
+                            <option value="quota" selected>ทั้งหมด (ใช้ไป / สิทธิ์ทั้งหมด)</option>
+                            <option value="used">แสดงเฉพาะวันลาที่ใช้ไป</option>
+                            <option value="remain">แสดงวันลาคงเหลือ</option>
+                        </select>
+                        <label for="filterDisplay_leaverights">การแสดงผล</label>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="inputGroup">
+                        <select id="filterDuration_leaverights" required="" class="inputForm" autocomplete="off" onchange="renderReportPage2()">
+                            <option value="current" selected>ปีนี้</option>
+                            <option value="prev">ปีก่อนหน้า</option>
+                        </select>
+                        <label for="filterDuration_leaverights">ช่วงเวลา</label>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="inputGroup d-flex align-items-center">
+                        <button type="button" class="arrow-btn prev" onclick="navigateReportLeaveYear(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+                        <input type="text" id="filterPossessive_leaverights" required="" class="inputForm text-center" readonly autocomplete="off">
+                        <button type="button" class="arrow-btn next" onclick="navigateReportLeaveYear(1)"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-tone rounded-4 paddingbtn-dropdown flex-grow-1" onclick="openEditEmployeeLeaveQuotaModal()">
+                            <i class="fa-solid fa-pen-to-square me-1"></i> แก้ไขเพิ่มเติมสิทธิ์การลา
+                        </button>
+                        <button type="button" class="btn btn-outline-primary rounded-4 paddingbtn-dropdown" onclick="printOfficialOrgReport('leaverights')" title="พิมพ์รายงาน A4">
+                            <i class="fa-solid fa-print me-1"></i> พิมพ์
+                        </button>
+                        <button type="button" class="btn btn-cancel rounded-4 paddingbtn-dropdown" onclick="exportReportCSV('leaverights')" title="ดาวน์โหลด CSV">
+                            <i class="fa-solid fa-arrow-down-to-bracket me-1"></i> CSV
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-3">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <span class="font-size-12 text-secondary" id="reportCountText2">พนักงาน 0 คน</span>
+                    <small class="text-secondary font-size-11"><i class="fa-regular fa-hand-pointer text-primary me-1"></i>คลิกที่ปุ่ม <strong>แก้ไขสิทธิ์</strong> หรือคลิกที่ตัวเลขวันลาของพนักงานเพื่อแก้ไขเพิ่มเติมสิทธิ์การลารายบุคคล</small>
+                </div>
+                <div class="table-responsive w-100 mt-2" style="overflow-x: auto;">
+                    <table 
+                        id="table_leaverights"
+                        class="table table-custom align-middle mb-0">
+                        <thead class="table-secondery">
+                            <tr>
+                                <th class="text-center" style="width: 45px;">
+                                    <i class="fa-solid fa-chevrons-left"></i>
+                                </th>                       
+                                <th>รหัส</th>
+                                <th><i class="fa-light fa-user"></i> พนักงาน</th>
+                                <th class="text-center"><i class="fa-solid fa-sigma"></i> รวมวันหยุดที่ใช้ไป</th>
+                                <th class="text-center"><i class="fa-light fa-sailboat"></i> ลาหยุดพักร้อนประจำปี</th>
+                                <th class="text-center"><i class="fa-light fa-briefcase"></i> ลากิจ</th>
+                                <th class="text-center"><i class="fa-light fa-face-thermometer"></i> ลาป่วย</th>
+                                <th class="text-center"><i class="fa-light fa-xmark-to-slot"></i> ลากิจแบบไม่รับค่าจ้าง</th>
+                                <th class="text-center"><i class="fa-light fa-ban"></i> ลาป่วยแบบไม่รับค่าจ้าง</th>
+                                <th class="text-center"><i class="fa-light fa-person-pregnant"></i> ลาคลอด</th>
+                                <th class="text-center"><i class="fa-light fa-medal"></i> ลาฝึกวิชาทหาร</th>
+                                <th class="text-center"><i class="fa-light fa-family"></i> ลาคลอดแบบไม่รับค่าจ้าง</th>
+                                <th class="text-center"><i class="fa-light fa-gopuram"></i> ลาบวช</th>
+                                <th class="text-center">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody_leaverights">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="container-fluid mt-4 md-3 p-3" id="reportPage3" style="display: none;">  
+            <span class="text-secondary font-size-14 fw-normal">รายงานสรุปพนักงานทั้งหมด เช่น พนักงานบรรจุ พนักงานพ้นสภาพ พนักงานใหม่ เป็นต้น</span>
+
+            <div class="row w-100 mt-1 g-3">
+                <div class="col-sm-3">
+                    <div class="inputGroup">
+                        <input type="search" id="filterSearch_Dataemployee" required="" class="inputForm" autocomplete="off" oninput="renderReportPage3()">
+                        <i class="fa-regular field-icon fa-magnifying-glass"></i>
+                        <label for="filterSearch_Dataemployee">รหัสพนักงาน, ชื่อ</label>
+                    </div>
+                </div>
+                <div class="col-sm"></div>
+                <div class="col-sm">
+                    <div class="inputGroup">
+                        <select id="filterStatus_Dataemployee" required="" class="inputForm" autocomplete="off" onchange="renderReportPage3()">
+                            <option value="all" selected>ทั้งหมด</option>
+                            <option value="active">ทำงานอยู่</option>
+                            <option value="inactive">พ้นสภาพ / ระงับ</option>
+                        </select>
+                        <label for="filterStatus_Dataemployee">สถานะ</label>
+                    </div>
+                </div>
+                <div class="col-sm">
+                    <div class="inputGroup">
+                        <select id="filterRang_Dataemployee" required="" class="inputForm" autocomplete="off" onchange="renderReportPage3()">
+                            <option value="all" selected>ทั้งหมด</option>
+                            <option value="current">เดือนนี้</option>
+                        </select>
+                        <label for="filterRang_Dataemployee">ช่วงเวลา</label>
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="inputGroup d-flex align-items-center">
+                        <button type="button" class="arrow-btn prev" onclick="navigateReportMonth(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+                        <input type="text" id="filterPossessive_Dataemployee" required="" class="inputForm text-center" readonly autocomplete="off">
+                        <button type="button" class="arrow-btn next" onclick="navigateReportMonth(1)"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                </div>
+                <div class="col-sm">
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-primary rounded-4 paddingbtn-dropdown flex-grow-1" onclick="printOfficialOrgReport('employees')">
+                            <i class="fa-solid fa-print me-1"></i> พิมพ์รายงาน
+                        </button>
+                        <button type="button" class="btn btn-cancel rounded-4 paddingbtn-dropdown" onclick="exportReportCSV('employees')" title="ดาวน์โหลด CSV">
+                            <i class="fa-solid fa-arrow-down-to-bracket me-1"></i> CSV
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-3">
+                <span class="font-size-12 text-secondary" id="reportCountText3">พนักงาน 0 คน</span>
+                <div class="table-responsive w-100 mt-2" style="overflow-x: auto;">
+                    <table 
+                        id="table_Dataemployee"
+                        class="table table-custom align-middle mb-0">
+                        <thead class="table-secondery">
+                            <tr>
+                                <th class="text-center" style="width: 45px;">
+                                    <i class="fa-solid fa-chevrons-left"></i>
+                                </th>                       
+                                <th>รหัส</th>
+                                <th>พนักงาน</th>
+                                <th>แผนก / ฝ่าย</th>
+                                <th>ตำแหน่ง</th>
+                                <th>ประเภทการจ่ายเงิน</th>
+                                <th>ประเภทการจ้าง</th>
+                                <th class="text-center">สถานะ</th>
+                                <th class="text-center">อายุ</th>
+                                <th class="text-center">สัญชาติ</th>
+                                <th>เลขบัตรประชาชน</th>
+                                <th class="text-center">วันที่เริ่มทำงาน</th>
+                                <th class="text-center">วันที่บรรจุ</th>
+                                <th class="text-center">วันที่พ้นสภาพ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody_Dataemployee">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

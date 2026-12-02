@@ -1,0 +1,180 @@
+<div class="head-title">
+    <div class="left">
+        <h2 class="text-uppercase"><i class="fa-duotone fa-solid fa-grid"></i> แดชบอร์ดข้อมูล dashborad</h2>
+        <ul class="breadcrumb">
+            <li>
+                <a>ระบบบริหารบุคลากร</a>
+            </li>
+            <li><i class="fa-regular fa-chevron-right"></i></li>
+            <li>
+                <a class="active">แดชบอร์ดข้อมูล</a>
+            </li>
+            <li style="display:none"><i class="fa-regular fa-chevron-right"></i></li>
+            <li>
+                <a style="display:none"></a>
+            </li>
+        </ul>
+    </div>
+    <div class="right">         
+
+    </div>
+</div>
+
+<div class="data-contianer" style="align-items: stretch;">
+    <div class="container-fluid p-3">
+        <div class="row">
+            <div class="col-sm-3">
+                <div class="inputGroup mt-1">
+                    <input type="search" id="filterDashborad1" required="" class="inputForm" autocomplete="off">
+                    <i class="fa-regular field-icon fa-magnifying-glass"></i>
+                    <label for="filterDashborad1">เลขที่เอกสาร, ชื่อพนักงาน</label>
+                </div>
+            </div>
+            <div class="col-sm-1"></div>
+            <div class="col-sm-2">
+                <div class="inputGroup">
+                    <select id="filterDashborad2" required="" class="inputForm" autocomplete="off">
+                        <option value="all">ทั้งหมด</option>
+                        <option value="office">ออฟฟิศ</option>
+                        <option value="outdoor">นอกสถานที่</option>
+                    </select>
+                    <label for="filterDashborad2">สถานที่ปฏิบัติงาน</label>
+                </div>
+            </div>
+            <div class="col-sm-2">
+                <div class="inputGroup">
+                    <select id="filterDashborad3" required="" class="inputForm" autocomplete="off">
+                        <option value="today">วันนี้</option>
+                        <option value="week">สัปดาห์นี้</option>
+                        <option value="month">เดือนนี้</option>
+                        <option value="prev_month">เดือนก่อนหน้านี้</option>
+                        <option value="custom">กำหนดเอง</option>
+                    </select>
+                    <label for="filterDashborad3">ช่วงเวลา</label>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="inputGroup">
+                    <button type="button" class="arrow-btn prev" id="dashDatePrevBtn"><i class="fa-solid fa-chevron-left"></i></button>
+                    <input type="text" id="filterDashborad4" required="" class="inputForm text-center flatpickr" autocomplete="off">
+                    <button type="button" class="arrow-btn next" id="dashDateNextBtn"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dataresponse">
+        <div class="container-fluid p-4">
+            <h6 class="fw-medium" id="textHeaderDashborad">พนักงานทั้งหมด</h6>
+            
+            <div class="d-flex justify-content-between mt-4 dashborad-employee-box">
+                <div class="btn active d-flex justify-content-center align-items-center flex-column rounded-4" data-dash-status="all">
+                    <i class="fa-solid fa-users"></i>
+                    <span class="font-size-14 mt-3">ทั้งหมด</span>
+                    <div class="count-dashboard">
+                        <span class="font-size-14" id="dashCountAll">0 คน</span>
+                    </div>
+                </div>
+                <div class="btn d-flex justify-content-center align-items-center flex-column rounded-4" data-dash-status="ontime">
+                    <i class="fa-solid fa-location-check"></i>
+                    <span class="font-size-14 mt-3">ตรงเวลา</span>
+                    <div class="count-dashboard">
+                        <span class="font-size-14" id="dashCountOnTime">0 คน</span>
+                    </div>
+                </div>
+                <div class="btn d-flex justify-content-center align-items-center flex-column rounded-4" data-dash-status="late">
+                    <i class="fa-solid fa-clock"></i>
+                    <span class="font-size-14 mt-3">มาสาย</span>
+                    <div class="count-dashboard">
+                        <span class="font-size-14" id="dashCountLate">0 คน</span>
+                    </div>
+                </div>
+                <div class="btn d-flex justify-content-center align-items-center flex-column rounded-4" data-dash-status="leave">
+                    <i class="fa-regular fa-calendar-minus"></i>
+                    <span class="font-size-14 mt-3">ลาหยุด</span>
+                    <div class="count-dashboard">
+                        <span class="font-size-14" id="dashCountLeave">0 คน</span>
+                    </div>
+                </div>
+                <div class="btn d-flex justify-content-center align-items-center flex-column rounded-4" data-dash-status="absent">
+                    <i class="fa-regular fa-calendar-xmark"></i>
+                    <span class="font-size-14 mt-3">ขาดงาน</span>
+                    <div class="count-dashboard">
+                        <span class="font-size-14" id="dashCountAbsent">0 คน</span>
+                    </div>
+                </div>
+                <div class="btn d-flex justify-content-center align-items-center flex-column rounded-4" data-dash-status="holiday">
+                    <i class="fa-regular fa-calendar-heart"></i>
+                    <span class="font-size-14 mt-3">วันหยุด</span>
+                    <div class="count-dashboard">
+                        <span class="font-size-14" id="dashCountHoliday">0 คน</span>
+                    </div>
+                </div>
+                <div class="btn d-flex justify-content-center align-items-center flex-column rounded-4" data-dash-status="early">
+                    <i class="fa-solid fa-brightness"></i>
+                    <span class="font-size-14 mt-3">กลับก่อน</span>
+                    <div class="count-dashboard">
+                        <span class="font-size-14" id="dashCountEarly">0 คน</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="databox">
+        <div class="container-fluid p-3">
+            <h6 class="fw-medium">สถานที่ปฏิบัติงาน</h6>
+
+            <div class="chart-container">
+                <div id="chart"></div>
+
+                <div class="chart-info">
+                    <div class="d-flex flex-column" role="button" id="dashFilterOfficeBtn">
+                        <span class="label">ออฟฟิศ</span>
+                        <div class="d-flex align-items-center justify-content-center">
+                            <span class="circle" style="background-color: #7366ff;"></span>
+                            <span class="value" id="dashCountOffice">0</span>
+                            <span class="text-secondary fw-normal ms-2">คน</span>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-column" role="button" id="dashFilterOutdoorBtn">
+                        <span class="label">นอกสถานที่</span>
+                        <div class="d-flex align-items-center justify-content-center">
+                            <span class="circle" style="background-color: #2cd4bd;"></span>
+                            <span class="value" id="dashCountOutdoor">0</span>
+                            <span class="text-secondary fw-normal ms-2">คน</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-responsive w-100 p-0">
+        <table 
+            id="table_DashboradEmployee"
+            class="table table-custom align-middle">
+            <thead class="table-secondery">
+                <tr>
+                    <th style="width: 45px; text-align: center;"><i class="fa-regular fa-star fa-xl"></i></th>                       
+                    <th>รหัส</th>
+                    <th>ชื่อ-นามสกุล</th>
+                    <th>เข้างาน</th>
+                    <th style="text-align: center;">คะแนน</th>
+                    <th>สถานที่ปฏิบัติงาน</th>
+                    <th>เวลาเข้า-ออกงาน</th>
+                    <th>ชั่วโมงการทำงาน</th>
+                    <th>โอที</th>
+                    <th>วันที่</th>
+                </tr>
+            </thead>
+            <tbody id="dashTableBody">
+                <tr>
+                    <td colspan="10" class="text-center py-5 text-secondary">
+                        <div class="spinner-border spinner-border-sm text-primary me-2"></div> กำลังโหลดข้อมูลแดชบอร์ด...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,1393 @@
+<div class="head-title">
+    <div class="left">
+        <h2 class="text-uppercase"><i class="fa-duotone fa-solid fa-sack-dollar text-primary"></i> ระบบเงินเดือน salary System</h2>
+        <ul class="breadcrumb">
+            <li>
+                <a role="button" onclick="changePage(2)">ระบบบริหารบุคลากร</a>
+            </li>
+            <li><i class="fa-regular fa-chevron-right"></i></li>
+            <li>
+                <a class="active">เงินเดือน</a>
+            </li>
+        </ul>
+    </div>
+    <div class="right">         
+    </div>
+</div>
+
+<div class="data-contianer">
+    <div class="datacontent overflow-x-hidden p-2">
+        <div class="position-relative line-loadcontainer d-none">
+            <div class="line-loader"></div>
+        </div>
+
+        <div class="container-fluid mt-3">
+            <div class="nav-tabs-wrapper nav-tabs-Salary">
+                <button class="scroll-button left" onclick="salaryTabs.scrollTabs(-300)">
+                    <i class="fa-duotone fa-solid fa-chevron-left"></i>
+                </button>
+                <div class="nav-tabs-container">
+                    <ul class="nav nav-tabs pe-4">
+                        <li class="nav-item">
+                            <a class="nav-link profile-tap active" role="button" onclick="changePageSalary(1)">รอทำเงินเดือน</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link profile-tap" role="button" onclick="changePageSalary(2)">งวดทั้งหมด</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link profile-tap" role="button" onclick="changePageSalary(3)">เงินสะสมประจำปี</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link profile-tap" role="button" onclick="changePageSalary(4)">ฐานเงินเดือนพนักงาน</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link profile-tap" role="button" onclick="changePageSalary(5)"><i class="fa-regular fa-file-invoice-dollar me-1"></i>ออกสลิปเงินเดือน</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link profile-tap" role="button" onclick="changePageSalary(6)"><i class="fa-regular fa-calendar-range me-1"></i>ลูกจ้างรายวัน (2 งวด)</a>
+                        </li>
+                    </ul>
+                </div>
+                <button class="scroll-button right" onclick="salaryTabs.scrollTabs(300)">
+                    <i class="fa-duotone fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 1. รอทำเงินเดือน (Pending Payroll Periods) -->
+        <div class="container-fluid mt-4 md-3 p-3" id="salaryPage1" style="display: block;">  
+            <div class="row w-100 mt-1 g-2 align-items-center">
+                <div class="col-sm"></div>
+                <div class="col-sm-auto">
+                    <button class="btn btn-cancel border-0 h-100 w-100 rounded-circle text-tone" title="รีเฟรชข้อมูล" onclick="loadHRMasterSystem()">
+                        <i class="fa-solid fa-lg fa-rotate-right"></i>
+                    </button>
+                </div>
+                <div class="col-sm-2">
+                    <div class="inputGroup">
+                        <select id="filterSalary_Year" required="" class="inputForm" autocomplete="off" onchange="filterSalaryTables()">
+                            <option value="all">ทั้งหมด</option>
+                            <option value="2569" selected>2569</option>
+                            <option value="2568">2568</option>
+                            <option value="2567">2567</option>
+                        </select>
+                        <i class="fa-regular fa-calendar-lines field-icon"></i>
+                        <label for="filterSalary_Year">ปี</label>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="inputGroup">
+                        <select id="filterSalary_Payment" required="" class="inputForm" autocomplete="off" onchange="filterSalaryTables()">
+                            <option value="all" selected>ทั้งหมด</option>
+                            <option value="โอนผ่านบัญชีธนาคาร">โอนผ่านบัญชีธนาคาร</option>
+                            <option value="เงินสด">เงินสด</option>
+                            <option value="เช็ค">เช็ค</option>
+                        </select>
+                        <label for="filterSalary_Payment">ประเภทการจ่ายเงิน</label>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="inputGroup">
+                        <select id="filterSalary_Status" required="" class="inputForm" autocomplete="off" onchange="filterSalaryTables()">
+                            <option value="all" selected>ทั้งหมด</option>
+                            <option value="รอการอนุมัติจ่าย">รอการอนุมัติจ่าย</option>
+                            <option value="ชำระเงินสำเร็จ">ชำระเงินสำเร็จ</option>
+                        </select>
+                        <label for="filterSalary_Status">สถานะ</label>
+                    </div>
+                </div>
+                <div class="col-sm-auto">
+                    <button class="btn btn-cancel w-100 rounded-4 paddingbtn-dropdown" onclick="openSalaryConfigModal()">
+                        <i class="fa-regular fa-gear"></i> เงินได้/เงินหัก
+                    </button>
+                </div>
+                <div class="col-sm-auto">
+                    <button class="btn btn-tone w-100 rounded-4 paddingbtn-dropdown" onclick="openCreatePayrollModal()">
+                        <i class="fa-solid fa-plus"></i> สร้างงวด
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-3">
+                <div class="table-responsive w-100">
+                    <table 
+                        id="table_WaitingSalary"
+                        class="table table-custom align-middle mb-0">
+                        <thead class="table-secondery">
+                            <tr>
+                                <th data-field="period" data-sortable="true">งวดที่</th>
+                                <th data-field="expenses" data-sortable="true">รวมค่าใช้จ่าย</th>
+                                <th data-field="status" data-sortable="true">สถานะ</th>
+                                <th data-field="paymentdate" data-sortable="true">วันที่ชำระ</th>
+                                <th data-field="paymenttype" data-sortable="true">ประเภทการจ่ายเงิน</th>
+                                <th data-field="employee" data-sortable="true">พนักงาน(คน)</th>
+                                <th data-field="amount" data-sortable="true">ยอดชำระพนักงาน</th>
+                                <th data-field="tax" data-sortable="true">ภาษีหัก ณ ที่จ่าย</th>
+                                <th data-field="security" data-sortable="true">รวมประกันสังคม</th>
+                                <th data-field="loanfund" data-sortable="true">กยศ.</th>
+                                <th data-field="action" class="text-center">การดำเนินการ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. งวดทั้งหมด (All Payroll Periods) -->
+        <div class="container-fluid mt-4 md-3 p-3" id="salaryPage2" style="display: none;">  
+            <div class="row w-100 mt-1 g-2 align-items-center">
+                <div class="col-sm"></div>
+                <div class="col-sm-auto">
+                    <button class="btn btn-cancel border-0 h-100 w-100 rounded-circle text-tone" title="รีเฟรชข้อมูล" onclick="loadHRMasterSystem()">
+                        <i class="fa-solid fa-lg fa-rotate-right"></i>
+                    </button>
+                </div>
+                <div class="col-sm-2">
+                    <div class="inputGroup">
+                        <select id="filterSalary2_Year" required="" class="inputForm" autocomplete="off" onchange="filterSalaryTables()">
+                            <option value="all">ทั้งหมด</option>
+                            <option value="2569" selected>2569</option>
+                            <option value="2568">2568</option>
+                            <option value="2567">2567</option>
+                        </select>
+                        <i class="fa-regular fa-calendar-lines field-icon"></i>
+                        <label for="filterSalary2_Year">ปี</label>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="inputGroup">
+                        <select id="filterSalary2_Payment" required="" class="inputForm" autocomplete="off" onchange="filterSalaryTables()">
+                            <option value="all" selected>ทั้งหมด</option>
+                            <option value="โอนผ่านบัญชีธนาคาร">โอนผ่านบัญชีธนาคาร</option>
+                            <option value="เงินสด">เงินสด</option>
+                            <option value="เช็ค">เช็ค</option>
+                        </select>
+                        <label for="filterSalary2_Payment">ประเภทการจ่ายเงิน</label>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="inputGroup">
+                        <select id="filterSalary2_Status" required="" class="inputForm" autocomplete="off" onchange="filterSalaryTables()">
+                            <option value="all" selected>ทั้งหมด</option>
+                            <option value="รอการอนุมัติจ่าย">รอการอนุมัติจ่าย</option>
+                            <option value="ชำระเงินสำเร็จ">ชำระเงินสำเร็จ</option>
+                        </select>
+                        <label for="filterSalary2_Status">สถานะ</label>
+                    </div>
+                </div>
+                <div class="col-sm-auto">
+                    <button class="btn btn-cancel w-100 rounded-4 paddingbtn-dropdown" onclick="openSalaryConfigModal()">
+                        <i class="fa-regular fa-gear"></i> เงินได้/เงินหัก
+                    </button>
+                </div>
+                <div class="col-sm-auto">
+                    <button class="btn btn-tone w-100 rounded-4 paddingbtn-dropdown" onclick="openCreatePayrollModal()">
+                        <i class="fa-solid fa-plus"></i> สร้างงวด
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-3">
+                <div class="table-responsive w-100">
+                    <table 
+                        id="table_Salary"
+                        class="table table-custom align-middle mb-0">
+                        <thead class="table-secondery">
+                            <tr>
+                                <th data-field="period" data-sortable="true">งวดที่</th>
+                                <th data-field="expenses" data-sortable="true">รวมค่าใช้จ่าย</th>
+                                <th data-field="status" data-sortable="true">สถานะ</th>
+                                <th data-field="paymentdate" data-sortable="true">วันที่ชำระ</th>
+                                <th data-field="paymenttype" data-sortable="true">ประเภทการจ่ายเงิน</th>
+                                <th data-field="employee" data-sortable="true">พนักงาน(คน)</th>
+                                <th data-field="amount" data-sortable="true">ยอดชำระพนักงาน</th>
+                                <th data-field="tax" data-sortable="true">ภาษีหัก ณ ที่จ่าย</th>
+                                <th data-field="security" data-sortable="true">รวมประกันสังคม</th>
+                                <th data-field="loanfund" data-sortable="true">กยศ.</th>
+                                <th data-field="action" class="text-center">การดำเนินการ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. เงินสะสมประจำปี (Annual Accumulated Payroll) -->
+        <div class="container-fluid mt-4 md-3 p-3" id="salaryPage3" style="display: none;">  
+            <!-- Filter Bar -->
+            <div class="row w-100 mt-1 g-2 align-items-center">
+                <div class="col-sm-3">
+                    <div class="inputGroup">
+                        <select id="filterSalary3_Year" class="inputForm" onchange="renderAnnualAccumulatedSalary()">
+                            <option value="2569" selected>ปี 2569</option>
+                            <option value="2568">ปี 2568</option>
+                            <option value="2567">ปี 2567</option>
+                        </select>
+                        <i class="fa-regular fa-calendar-lines field-icon"></i>
+                        <label for="filterSalary3_Year">เลือกปีภาษี</label>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="inputGroup">
+                        <input type="search" id="searchAnnualSalary" class="inputForm" placeholder="ค้นหาชื่อพนักงาน, ตำแหน่ง..." oninput="filterAnnualSalaryTable()">
+                        <i class="fa-regular fa-magnifying-glass field-icon"></i>
+                        <label for="searchAnnualSalary">ค้นหาข้อมูล</label>
+                    </div>
+                </div>
+                <div class="col-sm"></div>
+                <div class="col-sm-auto">
+                    <button class="btn btn-tone rounded-4 paddingbtn-dropdown" onclick="printAnnualTaxReport()">
+                        <i class="fa-regular fa-file-invoice-dollar me-1"></i> รายงาน ภ.ง.ด.1ก ประจำปี
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4 Summary KPI Cards in Modern Dashboard Style -->
+            <div class="row g-3 mt-1 mb-3">
+                <div class="col-md-3 col-sm-6">
+                    <div class="modern-dashboard-kpi kpi-blue">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="kpi-info-content">
+                                <span class="kpi-title">ยอดจ่ายเงินเดือนรวมทั้งปี</span>
+                                <h3 class="kpi-value" id="annualTotalGross">0 บาท</h3>
+                                <span class="kpi-subtext"><i class="fa-solid fa-arrow-trend-up text-primary me-1"></i>สรุปยอดสะสมรอบปี</span>
+                            </div>
+                            <div class="kpi-icon-box">
+                                <i class="fa-duotone fa-solid fa-sack-dollar"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="modern-dashboard-kpi kpi-amber">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="kpi-info-content">
+                                <span class="kpi-title">ภาษีหัก ณ ที่จ่ายสะสม</span>
+                                <h3 class="kpi-value" id="annualTotalTax">0 บาท</h3>
+                                <span class="kpi-subtext"><i class="fa-solid fa-calculator text-warning me-1"></i>ภ.ง.ด.1 สะสม</span>
+                            </div>
+                            <div class="kpi-icon-box">
+                                <i class="fa-duotone fa-solid fa-file-invoice-dollar"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="modern-dashboard-kpi kpi-purple">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="kpi-info-content">
+                                <span class="kpi-title">ประกันสังคมสะสม</span>
+                                <h3 class="kpi-value" id="annualTotalSSO">0 บาท</h3>
+                                <span class="kpi-subtext"><i class="fa-solid fa-user-shield me-1" style="color: #7c3aed;"></i>กองทุน สปส. สะสม</span>
+                            </div>
+                            <div class="kpi-icon-box">
+                                <i class="fa-duotone fa-solid fa-shield-heart"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="modern-dashboard-kpi kpi-green">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="kpi-info-content">
+                                <span class="kpi-title">ยอดจ่ายสุทธิสะสม</span>
+                                <h3 class="kpi-value" id="annualTotalNet">0 บาท</h3>
+                                <span class="kpi-subtext"><i class="fa-solid fa-circle-check text-success me-1"></i>จ่ายถึงมือพนักงาน</span>
+                            </div>
+                            <div class="kpi-icon-box">
+                                <i class="fa-duotone fa-solid fa-money-bill-wave"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Annual Employee Table -->
+            <div class="mt-4">
+                <div class="table-responsive w-100">
+                    <table id="table_AnnualPayslips" class="table table-custom align-middle">
+                        <thead class="table-secondary">
+                            <tr>
+                                <th>รหัสพนักงาน</th>
+                                <th>ชื่อ-นามสกุล</th>
+                                <th>ตำแหน่ง</th>
+                                <th>เงินเดือนเฉลี่ย</th>
+                                <th>รวมเงินได้ทั้งปี</th>
+                                <th>รวมประกันสังคมทั้งปี</th>
+                                <th>รวมภาษีสะสมทั้งปี</th>
+                                <th>รับสุทธิสะสม</th>
+                                <th class="text-center">เอกสาร 50 ทวิ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. ฐานเงินเดือนพนักงาน (Individual Employee Salary Management) -->
+        <div class="container-fluid mt-4 md-3 p-3" id="salaryPage4" style="display: none;">
+            <div class="row w-100 mt-1 g-2 align-items-center">
+                <div class="col-sm-3">
+                    <div class="inputGroup">
+                        <input type="search" id="filterSearch_EmployeeSalary" required="" class="inputForm" autocomplete="off" oninput="filterEmployeeSalaryTable()">
+                        <i class="fa-regular fa-magnifying-glass field-icon"></i>
+                        <label for="filterSearch_EmployeeSalary">ค้นหาชื่อ, รหัส, ตำแหน่ง</label>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="inputGroup">
+                        <select id="filterDept_EmployeeSalary" required="" class="inputForm" autocomplete="off" onchange="filterEmployeeSalaryTable()">
+                            <option value="all" selected>ทุกแผนก</option>
+                        </select>
+                        <i class="fa-regular fa-building field-icon"></i>
+                        <label for="filterDept_EmployeeSalary">แผนก</label>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="inputGroup">
+                        <select id="filterPayType_EmployeeSalary" required="" class="inputForm" autocomplete="off" onchange="filterEmployeeSalaryTable()">
+                            <option value="all" selected>ทุกรูปแบบจ่าย</option>
+                            <option value="โอนผ่านบัญชี">โอนผ่านบัญชี</option>
+                            <option value="เงินสด">เงินสด</option>
+                            <option value="เช็ค">เช็ค</option>
+                        </select>
+                        <label for="filterPayType_EmployeeSalary">ช่องทางการจ่าย</label>
+                    </div>
+                </div>
+                <div class="col-sm"></div>
+                <div class="col-sm-auto">
+                    <button class="btn btn-cancel border-0 h-100 rounded-circle text-tone" title="รีเฟรชข้อมูล" onclick="loadHRMasterSystem()">
+                        <i class="fa-solid fa-lg fa-rotate-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Summary KPI Cards in Modern Dashboard Style -->
+            <div class="row g-3 mt-1 mb-3">
+                <div class="col-md-4 col-sm-6">
+                    <div class="modern-dashboard-kpi kpi-blue">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="kpi-info-content">
+                                <span class="kpi-title">จำนวนพนักงานทั้งหมด</span>
+                                <h3 class="kpi-value" id="salaryTotalEmployeesCount">0 คน</h3>
+                                <span class="kpi-subtext"><i class="fa-solid fa-id-badge text-primary me-1"></i>พนักงานที่มีฐานเงินเดือน</span>
+                            </div>
+                            <div class="kpi-icon-box">
+                                <i class="fa-duotone fa-solid fa-users"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-sm-6">
+                    <div class="modern-dashboard-kpi kpi-green">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="kpi-info-content">
+                                <span class="kpi-title">ยอดงบประมาณเงินเดือนรวม</span>
+                                <h3 class="kpi-value" id="salaryTotalPayrollSum">฿0.00</h3>
+                                <span class="kpi-subtext"><i class="fa-solid fa-chart-pie text-success me-1"></i>งบประมาณรายเดือนรวม</span>
+                            </div>
+                            <div class="kpi-icon-box">
+                                <i class="fa-duotone fa-solid fa-sack-dollar"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-sm-6">
+                    <div class="modern-dashboard-kpi kpi-purple">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="kpi-info-content">
+                                <span class="kpi-title">ฐานเงินเดือนเฉลี่ย / คน</span>
+                                <h3 class="kpi-value" id="salaryAveragePayroll">฿0.00</h3>
+                                <span class="kpi-subtext"><i class="fa-solid fa-arrow-trend-up me-1" style="color: #7c3aed;"></i>ค่าเฉลี่ยต่อพนักงาน 1 ท่าน</span>
+                            </div>
+                            <div class="kpi-icon-box">
+                                <i class="fa-duotone fa-solid fa-chart-line-up"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table Container in Original System Style -->
+            <div class="mt-4">
+                <div class="table-responsive w-100">
+                    <table class="table table-custom align-middle mb-0" id="table_EmployeeSalaryBase">
+                        <thead class="table-secondery">
+                            <tr>
+                                <th style="min-width: 120px;">รหัสพนักงาน</th>
+                                <th style="min-width: 220px;">ชื่อ-นามสกุล</th>
+                                <th style="min-width: 160px;">แผนก / ตำแหน่ง</th>
+                                <th style="min-width: 140px;">ประเภทการจ้าง</th>
+                                <th style="min-width: 170px;">ช่องทางการรับเงิน</th>
+                                <th style="min-width: 160px;" class="text-end">ฐานเงินเดือนปัจจุบัน</th>
+                                <th style="min-width: 130px;" class="text-center">วันที่มีผล</th>
+                                <th style="min-width: 180px;">เหตุผลการปรับล่าสุด</th>
+                                <th style="min-width: 130px;" class="text-center">การดำเนินการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="body_EmployeeSalaryBase">
+                            <!-- Rendered dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. ออกสลิปเงินเดือน (Payslip Issuance & Registry) -->
+        <div class="container-fluid mt-4 md-3 p-3" id="salaryPage5" style="display: none;">
+            <div class="row g-4">
+                <!-- Left: Payslip Creation Form -->
+                <div class="col-lg-7">
+                    <div class="setting-box-card p-4 rounded-4 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="rounded-3 p-2 bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                                    <i class="fa-solid fa-file-invoice-dollar fa-lg"></i>
+                                </div>
+                                <div>
+                                    <h5 class="fw-bold mb-0">สร้างและออกสลิปเงินเดือน (Pay Slip)</h5>
+                                    <span class="text-secondary font-size-11">คำนวณเงินได้ รายการหัก และออกสลิปเงินเดือนพนักงาน</span>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-light border rounded-pill px-3 py-1 font-size-12 text-secondary shadow-xs" onclick="resetPayslipIssuerForm()">
+                                <i class="fa-solid fa-rotate-left me-1"></i> ล้างฟอร์ม
+                            </button>
+                        </div>
+
+                        <form id="formIssuePayslip" onsubmit="event.preventDefault(); submitIssuePayslipUI();">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-medium">เลือกพนักงาน *</label>
+                                    <select class="form-select form-select-sm" id="piEmpSelect" required onchange="onPayslipEmployeeChange()">
+                                        <option value="">-- เลือกพนักงาน --</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <label class="form-label small fw-medium">ประจำเดือน *</label>
+                                    <select class="form-select form-select-sm" id="piMonth" onchange="recalcPayslipPreview()">
+                                        <option value="มกราคม">มกราคม</option>
+                                        <option value="กุมภาพันธ์">กุมภาพันธ์</option>
+                                        <option value="มีนาคม">มีนาคม</option>
+                                        <option value="เมษายน">เมษายน</option>
+                                        <option value="พฤษภาคม">พฤษภาคม</option>
+                                        <option value="มิถุนายน">มิถุนายน</option>
+                                        <option value="กรกฎาคม">กรกฎาคม</option>
+                                        <option value="สิงหาคม">สิงหาคม</option>
+                                        <option value="กันยายน">กันยายน</option>
+                                        <option value="ตุลาคม">ตุลาคม</option>
+                                        <option value="พฤศจิกายน" selected>พฤศจิกายน</option>
+                                        <option value="ธันวาคม">ธันวาคม</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <label class="form-label small fw-medium">ปี พ.ศ. *</label>
+                                    <input type="number" class="form-control form-control-sm" id="piYear" value="2569" min="2560" max="2650" oninput="recalcPayslipPreview()">
+                                </div>
+                                <div class="col-md-4 col-6">
+                                    <label class="form-label small fw-medium">รอบการจ่าย (งวด)</label>
+                                    <select class="form-select form-select-sm" id="piCycle" onchange="recalcPayslipPreview()">
+                                        <option value="">รายเดือน (เต็มเดือน)</option>
+                                        <option value="งวดที่ 1 (1-15)">ลูกจ้างรายวัน — งวดที่ 1 (1–15)</option>
+                                        <option value="งวดที่ 2 (16-สิ้นเดือน)">ลูกจ้างรายวัน — งวดที่ 2 (16–สิ้นเดือน)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 col-6">
+                                    <label class="form-label small fw-medium">วันที่จ่ายเงินเดือน *</label>
+                                    <input type="text" class="form-control form-control-sm dateSelect" id="piPayDate" placeholder="เลือกวันที่จ่ายเงิน" onchange="recalcPayslipPreview()">
+                                </div>
+                                <div class="col-md-4 col-12">
+                                    <label class="form-label small fw-medium">เลขที่บัญชีรับเงิน (ธนาคาร)</label>
+                                    <input type="text" class="form-control form-control-sm" id="piBankAcc" placeholder="เช่น กสิกรไทย 040-3-81151-3" oninput="recalcPayslipPreview()">
+                                </div>
+
+                                <!-- หมวดรายการรายได้ (Income Section Card) -->
+                                <div class="col-12 mt-2">
+                                    <div class="salary-section-card salary-section-income p-3 rounded-4 shadow-xs">
+                                        <div class="d-flex justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom" style="border-color: rgba(34, 197, 94, 0.2) !important;">
+                                            <div class="d-flex align-items-center gap-2 min-w-0">
+                                                <span class="badge rounded-pill px-3 py-1 font-size-12 fw-bold text-success d-inline-flex align-items-center gap-1 text-nowrap flex-shrink-0" style="background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.25);">
+                                                    <i class="fa-solid fa-circle-plus"></i> รายการรายได้ (Income)
+                                                </span>
+                                                <span class="text-secondary font-size-11 text-truncate d-none d-xl-inline">เงินเดือนประจำและรายได้เพิ่ม</span>
+                                            </div>
+                                            <button type="button" class="btn btn-sm bg-white border border-success-subtle text-success rounded-pill px-3 py-1 font-size-11 fw-semibold shadow-xs text-nowrap flex-shrink-0" onclick="openSalaryItemsConfigModal('income')">
+                                                <i class="fa-solid fa-sliders me-1"></i> จัดการหัวข้อ
+                                            </button>
+                                        </div>
+                                        <div class="row g-2" id="dynamicIncomeInputsContainer">
+                                            <div class="col-sm-6">
+                                                <div class="salary-field-card shadow-xs">
+                                                    <label class="form-label font-size-12 text-secondary mb-1 d-block fw-medium">เงินเดือนพื้นฐาน</label>
+                                                    <div class="d-flex align-items-center gap-2">
+                                                        <input type="number" step="0.01" min="0" class="form-control form-control-sm dynamic-salary-input font-monospace" id="piBaseSalary" value="35000" oninput="recalcPayslipPreview(true)">
+                                                        <span class="salary-currency-pill">฿</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <div class="salary-field-card shadow-xs">
+                                                    <label class="form-label font-size-12 text-secondary mb-1 d-block fw-medium">ค่าล่วงเวลา OT</label>
+                                                    <div class="d-flex align-items-center gap-2">
+                                                        <input type="number" step="0.01" min="0" class="form-control form-control-sm dynamic-salary-input font-monospace" id="piOT" value="0" oninput="recalcPayslipPreview(true)">
+                                                        <span class="salary-currency-pill">฿</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <div class="salary-field-card shadow-xs">
+                                                    <label class="form-label font-size-12 text-secondary mb-1 d-block fw-medium">โบนัส / เบี้ยขยัน</label>
+                                                    <div class="d-flex align-items-center gap-2">
+                                                        <input type="number" step="0.01" min="0" class="form-control form-control-sm dynamic-salary-input font-monospace" id="piBonus" value="0" oninput="recalcPayslipPreview(true)">
+                                                        <span class="salary-currency-pill">฿</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <div class="salary-field-card shadow-xs">
+                                                    <label class="form-label font-size-12 text-secondary mb-1 d-block fw-medium">รายได้อื่นๆ</label>
+                                                    <div class="d-flex align-items-center gap-2">
+                                                        <input type="number" step="0.01" min="0" class="form-control form-control-sm dynamic-salary-input font-monospace" id="piOtherIncome" value="0" oninput="recalcPayslipPreview(true)">
+                                                        <span class="salary-currency-pill">฿</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- หมวดรายการหัก (Deduction Section Card) -->
+                                <div class="col-12 mt-2">
+                                    <div class="salary-section-card salary-section-deduct p-3 rounded-4 shadow-xs">
+                                        <div class="d-flex justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom" style="border-color: rgba(239, 68, 68, 0.2) !important;">
+                                            <div class="d-flex align-items-center gap-2 min-w-0">
+                                                <span class="badge rounded-pill px-3 py-1 font-size-12 fw-bold text-danger d-inline-flex align-items-center gap-1 text-nowrap flex-shrink-0" style="background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.25);">
+                                                    <i class="fa-solid fa-circle-minus"></i> รายการหัก (Deductions)
+                                                </span>
+                                                <span class="text-secondary font-size-11 text-truncate d-none d-xl-inline">ภาษี ประกันสังคม และหักอื่นๆ</span>
+                                            </div>
+                                            <button type="button" class="btn btn-sm bg-white border border-danger-subtle text-danger rounded-pill px-3 py-1 font-size-11 fw-semibold shadow-xs text-nowrap flex-shrink-0" onclick="openSalaryItemsConfigModal('deduction')">
+                                                <i class="fa-solid fa-sliders me-1"></i> จัดการหัวข้อ
+                                            </button>
+                                        </div>
+                                        <div class="row g-2" id="dynamicDeductionInputsContainer">
+                                            <div class="col-sm-6">
+                                                <div class="salary-field-card shadow-xs">
+                                                    <label class="form-label font-size-12 text-secondary mb-1 d-block fw-medium">ประกันสังคม</label>
+                                                    <div class="d-flex align-items-center gap-2">
+                                                        <input type="number" step="0.01" min="0" class="form-control form-control-sm dynamic-salary-input font-monospace" id="piSSO" value="750" oninput="recalcPayslipPreview(false)">
+                                                        <span class="salary-currency-pill">฿</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <div class="salary-field-card shadow-xs">
+                                                    <label class="form-label font-size-12 text-secondary mb-1 d-block fw-medium">ภาษีหัก ณ ที่จ่าย</label>
+                                                    <div class="d-flex align-items-center gap-2">
+                                                        <input type="number" step="0.01" min="0" class="form-control form-control-sm dynamic-salary-input font-monospace" id="piTax" value="1050" oninput="recalcPayslipPreview(false)">
+                                                        <span class="salary-currency-pill">฿</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <div class="salary-field-card shadow-xs">
+                                                    <label class="form-label font-size-12 text-secondary mb-1 d-block fw-medium">กองทุน / หักอื่นๆ</label>
+                                                    <div class="d-flex align-items-center gap-2">
+                                                        <input type="number" step="0.01" min="0" class="form-control form-control-sm dynamic-salary-input font-monospace" id="piLoan" value="0" oninput="recalcPayslipPreview(false)">
+                                                        <span class="salary-currency-pill">฿</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label small fw-medium">หมายเหตุเพิ่มเติม</label>
+                                    <input type="text" class="form-control form-control-sm" id="piNote" placeholder="เช่น โอนเข้าบัญชีเงินเดือนเรียบร้อยแล้ว (ไม่บังคับ)" oninput="recalcPayslipPreview(false)">
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-wrap justify-content-end gap-2 mt-4 pt-3 border-top">
+                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-4" onclick="printDraftPayslipPreview()">
+                                    <i class="fa-solid fa-print me-1"></i> พิมพ์ตัวอย่าง (A4)
+                                </button>
+                                <button type="submit" class="btn btn-sm btn-tone rounded-pill px-4 shadow-sm">
+                                    <i class="fa-solid fa-file-circle-check me-1"></i> บันทึกและออกสลิปเงินเดือน
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Right: Live Payslip Preview -->
+                <div class="col-lg-5">
+                    <div class="setting-box-card p-4 rounded-4 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="fw-semibold text-tone"><i class="fa-regular fa-eye me-1"></i> ตัวอย่างสลิปแบบเรียลไทม์</span>
+                            <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-1 fw-semibold">Pay Slip Draft</span>
+                        </div>
+                        <div class="payslip-preview-card">
+                            <div class="payslip-preview-header text-center">
+                                <div class="fw-bold fs-6 text-dark">ใบแจ้งยอดเงินเดือน (PAY SLIP)</div>
+                                <div class="font-size-12 text-secondary mt-1">E-Smart Office • ประจำงวด <span class="fw-semibold text-primary" id="piPrevPeriod">พฤศจิกายน 2569</span></div>
+                            </div>
+                            <div class="p-3">
+                                <div class="row g-2 font-size-12 mb-3 p-2 rounded-3 bg-light border border-light-subtle">
+                                    <div class="col-7 text-truncate"><span class="text-secondary">ชื่อ-สกุล:</span> <strong class="text-dark" id="piPrevName">-</strong></div>
+                                    <div class="col-5 text-truncate"><span class="text-secondary">รหัส:</span> <strong class="text-dark font-monospace" id="piPrevCode">-</strong></div>
+                                    <div class="col-7 text-truncate"><span class="text-secondary">ตำแหน่ง:</span> <strong class="text-dark" id="piPrevPos">-</strong></div>
+                                    <div class="col-5 text-truncate"><span class="text-secondary">วันที่จ่าย:</span> <strong class="text-dark font-monospace" id="piPrevPayDate">-</strong></div>
+                                    <div class="col-12 text-truncate"><span class="text-secondary">บัญชีรับเงิน:</span> <strong class="text-dark" id="piPrevBank">-</strong></div>
+                                </div>
+
+                                <div class="row g-0 font-size-12 mb-3">
+                                    <div class="col-6 pe-3 d-flex flex-column justify-content-between">
+                                        <div>
+                                            <div class="fw-bold text-success mb-2 pb-1 border-bottom border-success border-opacity-25">
+                                                <i class="fa-solid fa-plus-circle me-1 font-size-11"></i>รายการได้
+                                            </div>
+                                            <div id="piPrevIncomeList" class="d-flex flex-column gap-1">
+                                                <div class="d-flex justify-content-between gap-2"><span>เงินเดือน</span><span class="font-monospace" id="piPrevBase">0.00</span></div>
+                                                <div class="d-flex justify-content-between gap-2"><span>ค่าล่วงเวลา OT</span><span class="font-monospace" id="piPrevOT">0.00</span></div>
+                                                <div class="d-flex justify-content-between gap-2"><span>โบนัส/เบี้ยขยัน</span><span class="font-monospace" id="piPrevBonus">0.00</span></div>
+                                                <div class="d-flex justify-content-between gap-2"><span>รายได้อื่นๆ</span><span class="font-monospace" id="piPrevOther">0.00</span></div>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex justify-content-between gap-2 fw-bold border-top pt-2 mt-2 text-success">
+                                            <span>รวมรายได้</span>
+                                            <span class="font-monospace" id="piPrevTotInc">0.00</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 ps-3 border-start d-flex flex-column justify-content-between">
+                                        <div>
+                                            <div class="fw-bold text-danger mb-2 pb-1 border-bottom border-danger border-opacity-25">
+                                                <i class="fa-solid fa-minus-circle me-1 font-size-11"></i>รายการหัก
+                                            </div>
+                                            <div id="piPrevDeductList" class="d-flex flex-column gap-1">
+                                                <div class="d-flex justify-content-between gap-2"><span>ประกันสังคม</span><span class="font-monospace" id="piPrevSSO">0.00</span></div>
+                                                <div class="d-flex justify-content-between gap-2"><span>ภาษีหัก ณ ที่จ่าย</span><span class="font-monospace" id="piPrevTax">0.00</span></div>
+                                                <div class="d-flex justify-content-between gap-2"><span>กองทุน/อื่นๆ</span><span class="font-monospace" id="piPrevLoan">0.00</span></div>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex justify-content-between gap-2 fw-bold border-top pt-2 mt-2 text-danger">
+                                            <span>รวมรายการหัก</span>
+                                            <span class="font-monospace" id="piPrevTotDed">0.00</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="payslip-net-box text-center">
+                                    <div class="font-size-12 text-secondary fw-medium">เงินได้สุทธิที่ได้รับ (Net Pay)</div>
+                                    <div class="fs-3 fw-bold text-success my-1 font-monospace" id="piPrevNet">0.00 บาท</div>
+                                    <div class="font-size-11 text-secondary" id="piPrevNetWords">(ศูนย์บาทถ้วน)</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Issued Payslips History Table -->
+            <div class="mt-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h6 class="fw-bold mb-0"><i class="fa-solid fa-clock-rotate-left text-tone me-2"></i>ประวัติการออกสลิปเงินเดือนที่บันทึกแล้ว</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        <input type="search" class="form-control form-control-sm" id="piSearchHistory" style="width: 220px;" placeholder="ค้นหาเลขที่, ชื่อพนักงาน, งวด..." oninput="renderIssuedPayslipsTable()">
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="loadIssuedPayslips(true)">
+                            <i class="fa-solid fa-rotate me-1"></i> รีเฟรช
+                        </button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-custom align-middle" id="table_IssuedPayslips">
+                        <thead class="table-secondery text-center">
+                            <tr>
+                                <th>เลขที่สลิป</th>
+                                <th class="text-start">พนักงาน</th>
+                                <th>ประจำงวด</th>
+                                <th>วันที่จ่าย</th>
+                                <th class="text-end">รายได้รวม</th>
+                                <th class="text-end">รายการหัก</th>
+                                <th class="text-end">เงินสุทธิ</th>
+                                <th>จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="8" class="text-center py-4 text-secondary">กำลังโหลดประวัติการออกสลิปเงินเดือน...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. ระบบลูกจ้างรายวัน ตัดงวดจ่ายเงิน 2 งวด (Daily Wage 2-Cycle Payroll) -->
+        <div class="container-fluid mt-4 md-3 p-3" id="salaryPage6" style="display: none;">
+            <!-- Top Control & 2-Cycle Selector Card -->
+            <div class="setting-box-card p-4 rounded-4 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-3 border-bottom">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="rounded-4 p-2 bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+                            <i class="fa-solid fa-calendar-week fa-lg"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-0">ระบบค่าแรงลูกจ้างรายวัน (ตัดงวดจ่าย 2 งวด/เดือน)</h5>
+                            <span class="text-secondary font-size-12">คำนวณค่าแรงตามวันทำงานจริง แบ่งจ่ายครึ่งเดือนแรก (งวดที่ 1) และครึ่งเดือนหลัง (งวดที่ 2)</span>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-sm btn-light border rounded-pill px-3 font-size-12 fw-medium" onclick="openDailyWageConfigModal()">
+                            <i class="fa-solid fa-sliders text-tone me-1"></i> ตั้งค่าวันตัดรอบ 2 งวด
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 font-size-12 fw-semibold" onclick="openDailyWageRosterModal()">
+                            <i class="fa-solid fa-user-plus me-1"></i> จัดการลูกจ้างรายวัน
+                        </button>
+                        <button type="button" class="btn btn-sm btn-tone rounded-pill px-3 font-size-12 fw-semibold shadow-xs" onclick="loadDailyWageCycleBundle(true)">
+                            <i class="fa-solid fa-arrows-rotate me-1"></i> ดึงวันทำงานจากลงเวลา
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row g-3 align-items-end">
+                    <div class="col-lg-5 col-12">
+                        <label class="form-label font-size-12 fw-semibold text-secondary mb-1">เลือกงวดตัดรอบจ่ายเงิน (2 งวด/เดือน)</label>
+                        <div class="p-1 rounded-pill d-flex gap-1 border" style="background: #f1f5f9;">
+                            <button type="button" class="btn btn-sm rounded-pill flex-fill fw-semibold py-2 transition-all" id="btnDwCycle1" onclick="selectDailyWageCycle(1)">
+                                <i class="fa-solid fa-1 me-1"></i> งวดที่ 1 (<span id="lblDwCycle1Range">1–15</span>)
+                            </button>
+                            <button type="button" class="btn btn-sm rounded-pill flex-fill fw-semibold py-2 transition-all" id="btnDwCycle2" onclick="selectDailyWageCycle(2)">
+                                <i class="fa-solid fa-2 me-1"></i> งวดที่ 2 (<span id="lblDwCycle2Range">16–สิ้นเดือน</span>)
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-lg-2 col-md-4 col-6">
+                        <label class="form-label font-size-12 fw-semibold text-secondary mb-1">ประจำเดือน</label>
+                        <select class="form-select form-select-sm rounded-3" id="dwMonth" onchange="loadDailyWageCycleBundle(false)">
+                            <option value="0">มกราคม</option>
+                            <option value="1">กุมภาพันธ์</option>
+                            <option value="2">มีนาคม</option>
+                            <option value="3">เมษายน</option>
+                            <option value="4">พฤษภาคม</option>
+                            <option value="5">มิถุนายน</option>
+                            <option value="6">กรกฎาคม</option>
+                            <option value="7">สิงหาคม</option>
+                            <option value="8">กันยายน</option>
+                            <option value="9">ตุลาคม</option>
+                            <option value="10" selected>พฤศจิกายน</option>
+                            <option value="11">ธันวาคม</option>
+                        </select>
+                    </div>
+                    <div class="col-lg-2 col-md-4 col-6">
+                        <label class="form-label font-size-12 fw-semibold text-secondary mb-1">ปี พ.ศ.</label>
+                        <input type="number" class="form-control form-control-sm rounded-3" id="dwYear" value="2569" min="2560" max="2650" onchange="loadDailyWageCycleBundle(false)">
+                    </div>
+                    <div class="col-lg-3 col-md-4 col-12">
+                        <label class="form-label font-size-12 fw-semibold text-secondary mb-1">วันที่กำหนดจ่ายเงินงวดนี้</label>
+                        <input type="text" class="form-control form-control-sm rounded-3" id="dwPayDate" placeholder="เช่น 20/11/2569">
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI Summary Row -->
+            <div class="row g-3 mb-4">
+                <div class="col-lg-3 col-sm-6">
+                    <div class="modern-dashboard-kpi kpi-blue">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="kpi-info-content">
+                                <span class="kpi-title">ลูกจ้างรายวันในงวด</span>
+                                <h3 class="kpi-value" id="dwKpiEmpCount">0 คน</h3>
+                                <span class="kpi-subtext" id="dwKpiCycleBadge">งวดที่ 1 (วันที่ 1–15)</span>
+                            </div>
+                            <div class="kpi-icon-box"><i class="fa-duotone fa-solid fa-users"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-sm-6">
+                    <div class="modern-dashboard-kpi kpi-purple">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="kpi-info-content">
+                                <span class="kpi-title">วันทำงานรวมในงวด</span>
+                                <h3 class="kpi-value" id="dwKpiTotalDays">0 วัน</h3>
+                                <span class="kpi-subtext">นับจากลงเวลา / ปรับแก้ไขได้</span>
+                            </div>
+                            <div class="kpi-icon-box"><i class="fa-duotone fa-solid fa-calendar-check"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-sm-6">
+                    <div class="modern-dashboard-kpi kpi-amber">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="kpi-info-content">
+                                <span class="kpi-title">ยอดค่าแรงรวม (ก่อนหัก)</span>
+                                <h3 class="kpi-value" id="dwKpiTotalGross">฿0.00</h3>
+                                <span class="kpi-subtext">ค่าแรงรายวัน + OT/เบี้ยขยัน</span>
+                            </div>
+                            <div class="kpi-icon-box"><i class="fa-duotone fa-solid fa-coins"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-sm-6">
+                    <div class="modern-dashboard-kpi kpi-green">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="kpi-info-content">
+                                <span class="kpi-title">ยอดจ่ายสุทธิประจำงวด</span>
+                                <h3 class="kpi-value" id="dwKpiTotalNet">฿0.00</h3>
+                                <span class="kpi-subtext" id="dwKpiTotalDeductText">หักรวม ฿0.00</span>
+                            </div>
+                            <div class="kpi-icon-box"><i class="fa-duotone fa-solid fa-money-check-dollar"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Daily Wage Calculation Table -->
+            <div class="setting-box-card p-4 rounded-4 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <h6 class="fw-bold mb-0"><i class="fa-solid fa-table-list text-tone me-2"></i>ตารางคำนวณค่าแรงประจำงวด <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill ms-1" id="dwTableCycleTitle">งวดที่ 1</span></h6>
+                        <span class="text-secondary font-size-11">สามารถแก้ไขจำนวนวันทำงาน อัตราค่าแรง ค่า OT หรือรายการหักได้โดยตรงในตาราง</span>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="exportDailyWageCycleCSV()">
+                            <i class="fa-solid fa-file-csv me-1"></i> ส่งออก CSV
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="printDailyWageCycleSummaryA4()">
+                            <i class="fa-solid fa-print me-1"></i> พิมพ์ใบสรุปงวด (A4)
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold" onclick="saveDailyWageCycleUI('รอจ่าย')">
+                            <i class="fa-solid fa-floppy-disk me-1"></i> บันทึกงวด (รอจ่าย)
+                        </button>
+                        <button type="button" class="btn btn-sm btn-tone rounded-pill px-4 fw-semibold shadow-sm" onclick="saveDailyWageCycleUI('จ่ายแล้ว')">
+                            <i class="fa-solid fa-circle-check me-1"></i> บันทึกและยืนยันจ่ายแล้ว
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-custom align-middle mb-0" id="table_DailyWagePayroll">
+                        <thead class="table-secondery">
+                            <tr>
+                                <th style="min-width: 200px;">พนักงาน / แผนก</th>
+                                <th style="width: 125px;" class="text-end">ค่าแรง/วัน (฿)</th>
+                                <th style="width: 115px;" class="text-center">วันทำงาน</th>
+                                <th style="width: 130px;" class="text-end">ค่าแรงพื้นฐาน</th>
+                                <th style="width: 125px;" class="text-end">OT / เบี้ยขยัน (฿)</th>
+                                <th style="width: 125px;" class="text-end">หัก/ป.สังคม (฿)</th>
+                                <th style="width: 135px;" class="text-end">ยอดรับสุทธิ (฿)</th>
+                                <th style="width: 115px;" class="text-center">สลิปรายวัน</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody_DailyWagePayroll">
+                            <tr>
+                                <td colspan="8" class="text-center py-4 text-secondary">ยังไม่มีรายชื่อลูกจ้างรายวัน กดปุ่ม "จัดการลูกจ้างรายวัน" ด้านบนเพื่อเพิ่มพนักงาน</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Saved 2-Cycle History Table -->
+            <div class="setting-box-card p-4 rounded-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h6 class="fw-bold mb-0"><i class="fa-solid fa-clock-rotate-left text-tone me-2"></i>ประวัติการตัดงวดจ่ายค่าแรงรายวัน (งวดที่ 1 & งวดที่ 2)</h6>
+                    <span class="text-secondary font-size-12" id="dwHistoryCountText">0 งวด</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-custom align-middle mb-0" id="table_DailyWageHistory">
+                        <thead class="table-secondery text-center">
+                            <tr>
+                                <th>รหัสงวด</th>
+                                <th>เดือน / ปี</th>
+                                <th>งวดที่</th>
+                                <th>ช่วงวันที่ตัดรอบ</th>
+                                <th>วันจ่ายเงิน</th>
+                                <th class="text-end">จำนวนคน / วันรวม</th>
+                                <th class="text-end">ยอดจ่ายสุทธิ (฿)</th>
+                                <th>สถานะ</th>
+                                <th>จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody_DailyWageHistory">
+                            <tr>
+                                <td colspan="9" class="text-center py-4 text-secondary">ยังไม่มีประวัติการบันทึกงวดค่าแรงรายวัน</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- MODALS FOR SALARY SYSTEM                   -->
+<!-- ========================================== -->
+
+<!-- Modal 1: Create New Payroll Period -->
+<div class="modal fade modal-icon" id="createPayrollModal" tabindex="-1" aria-labelledby="createPayrollModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 680px;">
+        <div class="modal-content rounded-5">
+            <div class="border-bottom-1 d-flex justify-content-between px-4 pt-4 pb-2">
+                <div class="d-flex flex-column">
+                    <h5 class="modal-title" id="createPayrollModalLabel"><i class="fa-duotone fa-solid fa-calendar-plus text-tone me-2"></i>สร้างงวดการจ่ายเงินเดือน</h5>
+                    <h6 class="text-secondary font-size-14 fw-light">ระบุงวดประจำเดือน วันที่ชำระ และคำนวณยอดเงินเดือนพนักงาน</h6>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body px-4 pb-4">
+                <form id="formCreatePayroll">
+                    <div class="row gx-3 gy-3 mb-3">
+                        <div class="col-sm-6">
+                            <div class="inputGroup">
+                                <input type="text" id="cpPeriodName" class="inputForm" placeholder=" " required="" autocomplete="off">
+                                <i class="fa-regular field-icon fa-calendar-lines"></i>
+                                <label for="cpPeriodName">งวดประจำเดือน (เช่น ธันวาคม 2569) *</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="inputGroup">
+                                <input type="date" id="cpPaymentDate" class="inputForm" placeholder=" " required="" autocomplete="off">
+                                <label for="cpPaymentDate">วันที่กำหนดชำระ *</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="inputGroup">
+                                <select id="cpPaymentType" class="inputForm" required="">
+                                    <option value="โอนผ่านบัญชีธนาคาร" selected>โอนผ่านบัญชีธนาคาร</option>
+                                    <option value="เงินสด">เงินสด</option>
+                                    <option value="เช็ค">เช็ค</option>
+                                </select>
+                                <label for="cpPaymentType">ประเภทการจ่ายเงิน *</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="inputGroup">
+                                <input type="number" id="cpEmployeeCount" class="inputForm" value="9" min="1" placeholder=" " required="" oninput="calculatePayrollPreview()">
+                                <label for="cpEmployeeCount">จำนวนพนักงานที่รับเงิน (คน)</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="inputGroup">
+                                <input type="number" id="cpAvgSalary" class="inputForm" value="35000" min="0" placeholder=" " required="" oninput="calculatePayrollPreview()">
+                                <label for="cpAvgSalary">ฐานเงินเดือนเฉลี่ย/คน (บาท)</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="inputGroup">
+                                <select id="cpStatus" class="inputForm" required="">
+                                    <option value="รอการอนุมัติจ่าย" selected>รอการอนุมัติจ่าย</option>
+                                    <option value="ชำระเงินสำเร็จ">ชำระเงินสำเร็จ</option>
+                                </select>
+                                <label for="cpStatus">สถานะงวด *</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Calculated summary preview box -->
+                    <div class="setting-box-card mt-3" style="background-color: var(--gray-hover);">
+                        <div class="row text-center g-2">
+                            <div class="col-3">
+                                <div class="text-secondary font-size-12">รวมค่าใช้จ่าย</div>
+                                <div class="fw-semibold text-dark mt-1" id="cpPreviewGross">0 ฿</div>
+                            </div>
+                            <div class="col-3">
+                                <div class="text-secondary font-size-12">รวมประกันสังคม</div>
+                                <div class="fw-semibold text-tone mt-1" id="cpPreviewSSO">0 ฿</div>
+                            </div>
+                            <div class="col-3">
+                                <div class="text-secondary font-size-12">ภาษีหัก ณ ที่จ่าย (3%)</div>
+                                <div class="fw-semibold text-warning mt-1" id="cpPreviewTax">0 ฿</div>
+                            </div>
+                            <div class="col-3">
+                                <div class="text-secondary font-size-12">ยอดสุทธิจ่ายพนักงาน</div>
+                                <div class="fw-semibold text-success mt-1" id="cpPreviewNet">0 ฿</div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="d-flex justify-content-end align-items-center mt-4">
+                    <button type="button" class="btn btn-cancel btn-lg rounded-3 px-4" data-bs-dismiss="modal">ยกเลิก</button>
+                    <button type="button" class="btn btn-tone btn-lg rounded-3 px-4 ms-2" onclick="handleCreatePayrollSubmit()">บันทึกสร้างงวด</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal 2: View Period Detail & Employee Breakdown -->
+<div class="modal fade modal-icon" id="viewPayrollDetailModal" tabindex="-1" aria-labelledby="viewPayrollDetailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content rounded-5">
+            <div class="border-bottom-1 d-flex justify-content-between px-4 pt-4 pb-2">
+                <div class="d-flex flex-column">
+                    <div class="d-flex align-items-center gap-2">
+                        <h5 class="modal-title" id="detailPeriodTitle">งวดเงินเดือน: -</h5>
+                        <span id="detailPeriodStatusBadge" class="badge text-bg-warning">รออนุมัติ</span>
+                    </div>
+                    <h6 class="text-secondary font-size-14 fw-light mt-1" id="detailPeriodSubtitle">วันที่ชำระ: - | การจ่าย: -</h6>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body px-4 pb-4">
+                <!-- Summary bar and Action button -->
+                <div class="d-flex flex-wrap align-items-center justify-content-between p-3 rounded-4 mb-3 gap-2" style="background-color: var(--gray-hover);">
+                    <div class="d-flex align-items-center gap-4 flex-wrap font-size-14">
+                        <div>
+                            <span class="text-secondary">พนักงานทั้งหมด:</span>
+                            <span class="fw-semibold ms-1" id="detailEmpCount">0 คน</span>
+                        </div>
+                        <div>
+                            <span class="text-secondary">ยอดจ่ายพนักงาน:</span>
+                            <span class="fw-semibold text-success ms-1" id="detailTotalNet">0 ฿</span>
+                        </div>
+                        <div>
+                            <span class="text-secondary">ประกันสังคม:</span>
+                            <span class="fw-semibold text-tone ms-1" id="detailTotalSSO">0 ฿</span>
+                        </div>
+                        <div>
+                            <span class="text-secondary">ภาษีหัก ณ ที่จ่าย:</span>
+                            <span class="fw-semibold text-warning ms-1" id="detailTotalTax">0 ฿</span>
+                        </div>
+                    </div>
+                    <div id="detailActionBtnContainer">
+                        <!-- Render Pay Button if pending -->
+                    </div>
+                </div>
+
+                <!-- Employee breakdown table -->
+                <div class="table-responsive">
+                    <table class="table table-custom align-middle mb-0" id="table_PayrollEmployees">
+                        <thead class="table-secondery">
+                            <tr>
+                                <th>ลำดับ</th>
+                                <th>รหัส</th>
+                                <th>ชื่อ-นามสกุล</th>
+                                <th>ตำแหน่ง</th>
+                                <th class="text-end">เงินเดือนฐาน</th>
+                                <th class="text-end">ล่วงเวลา (OT)</th>
+                                <th class="text-end">รวมเงินได้</th>
+                                <th class="text-end">ประกันสังคม</th>
+                                <th class="text-end">ภาษี 3%</th>
+                                <th class="text-end">รับสุทธิ</th>
+                                <th class="text-center">สถานะ</th>
+                                <th class="text-center">สลิปเงินเดือน</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-end align-items-center mt-4">
+                    <button type="button" class="btn btn-cancel btn-lg rounded-3 px-4" data-bs-dismiss="modal">ปิดหน้าต่าง</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal 3: View Official Individual Payslip -->
+<div class="modal fade modal-icon" id="viewIndividualPayslipModal" tabindex="-1" aria-labelledby="viewIndividualPayslipModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content rounded-5">
+            <div class="border-bottom-1 d-flex justify-content-between px-4 pt-4 pb-2 no-print">
+                <div class="d-flex flex-column">
+                    <h5 class="modal-title"><i class="fa-duotone fa-solid fa-receipt me-2 text-tone"></i>ใบแจ้งยอดเงินเดือน (Pay Slip)</h5>
+                    <h6 class="text-secondary font-size-14 fw-light">เอกสารรับรองการจ่ายเงินเดือนและรายการหัก</h6>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body px-4 pb-4" id="payslipPrintArea">
+                <!-- Printable Payslip Card -->
+                <div class="setting-box-card" style="font-family: 'Outfit', 'Prompt', sans-serif;">
+                    <!-- Company Header -->
+                    <div class="row align-items-center border-bottom pb-3 mb-3">
+                        <div class="col-8">
+                            <h5 class="fw-bold mb-1 text-tone">E-SMART OFFICE CO., LTD.</h5>
+                            <div class="text-secondary font-size-12">ระบบบริหารจัดการสำนักงานอิเล็กทรอนิกส์ครบวงจร</div>
+                            <div class="text-secondary font-size-12">เลขประจำตัวผู้เสียภาษีอากร: 0-1055-67012-34-5</div>
+                        </div>
+                        <div class="col-4 text-end">
+                            <span class="badge text-bg-primary">ใบแจ้งยอดเงินเดือน</span>
+                            <div class="font-size-12 fw-medium mt-2 text-dark" id="psSlipNo">เลขที่: SLIP-2569-001</div>
+                        </div>
+                    </div>
+
+                    <!-- Employee Details -->
+                    <div class="row g-2 mb-3 p-3 rounded-4" style="background-color: var(--gray-hover);">
+                        <div class="col-sm-6 font-size-14">
+                            <div><span class="text-secondary">ชื่อ-นามสกุล:</span> <strong id="psEmpName">-</strong></div>
+                            <div><span class="text-secondary">รหัสพนักงาน:</span> <strong id="psEmpId">-</strong></div>
+                            <div><span class="text-secondary">ตำแหน่ง:</span> <strong id="psJobPosition">-</strong></div>
+                        </div>
+                        <div class="col-sm-6 text-sm-end font-size-14">
+                            <div><span class="text-secondary">งวดประจำเดือน:</span> <strong id="psPeriod">-</strong></div>
+                            <div><span class="text-secondary">วันที่จ่ายเงิน:</span> <strong id="psPaymentDate">-</strong></div>
+                            <div><span class="text-secondary">บัญชีธนาคาร:</span> <strong id="psBankAccount">-</strong></div>
+                        </div>
+                    </div>
+
+                    <!-- Earnings vs Deductions Table -->
+                    <div class="row g-3">
+                        <!-- Earnings (เงินได้) -->
+                        <div class="col-md-6">
+                            <div class="setting-box-card p-3 h-100">
+                                <h6 class="fw-semibold text-success border-bottom pb-2 mb-2"><i class="fa-solid fa-plus-circle me-1"></i> รายการเงินได้ (EARNINGS)</h6>
+                                <div class="d-flex justify-content-between py-1 border-bottom border-light font-size-14">
+                                    <span>เงินเดือนพื้นฐาน (Basic Salary)</span>
+                                    <span class="fw-medium" id="psBaseSalary">0.00 ฿</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-1 border-bottom border-light font-size-14">
+                                    <span>ค่าล่วงเวลา (Overtime)</span>
+                                    <span class="fw-medium" id="psOvertime">0.00 ฿</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-1 border-bottom border-light font-size-14">
+                                    <span>เบี้ยขยัน / โบนัส (Bonus/Incentive)</span>
+                                    <span class="fw-medium" id="psBonus">0.00 ฿</span>
+                                </div>
+                                <div class="d-flex justify-content-between pt-2 mt-2 border-top fw-semibold text-success">
+                                    <span>รวมเงินได้ทั้งหมด</span>
+                                    <span id="psTotalIncome">0.00 ฿</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Deductions (รายการหัก) -->
+                        <div class="col-md-6">
+                            <div class="setting-box-card p-3 h-100">
+                                <h6 class="fw-semibold text-danger border-bottom pb-2 mb-2"><i class="fa-solid fa-minus-circle me-1"></i> รายการเงินหัก (DEDUCTIONS)</h6>
+                                <div class="d-flex justify-content-between py-1 border-bottom border-light font-size-14">
+                                    <span>ประกันสังคม (Social Security)</span>
+                                    <span class="fw-medium" id="psSSO">0.00 ฿</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-1 border-bottom border-light font-size-14">
+                                    <span>ภาษีหัก ณ ที่จ่าย (Withholding Tax 3%)</span>
+                                    <span class="fw-medium" id="psTax">0.00 ฿</span>
+                                </div>
+                                <div class="d-flex justify-content-between py-1 border-bottom border-light font-size-14">
+                                    <span>กองทุนกู้ยืมเพื่อการศึกษา (กยศ.)</span>
+                                    <span class="fw-medium" id="psLoanFund">0.00 ฿</span>
+                                </div>
+                                <div class="d-flex justify-content-between pt-2 mt-2 border-top fw-semibold text-danger">
+                                    <span>รวมรายการหักทั้งหมด</span>
+                                    <span id="psTotalDeduct">0.00 ฿</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Net Pay Highlight -->
+                    <div class="mt-3 p-3 rounded-4 bg-tone-litle">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="fw-semibold fs-6">เงินได้สุทธิ (NET PAYOUT)</span>
+                                <div class="text-secondary font-size-12 mt-1" id="psNetWords">( - )</div>
+                            </div>
+                            <div class="text-end">
+                                <span class="fs-3 fw-bold text-tone" id="psNetSalary">0.00 ฿</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Signatures -->
+                    <div class="row text-center mt-4 pt-3 border-top g-3">
+                        <div class="col-6">
+                            <div style="height: 40px;" class="border-bottom mx-4"></div>
+                            <div class="font-size-12 text-secondary mt-1">ผู้จัดทำ / ฝ่ายบุคคลและการเงิน</div>
+                        </div>
+                        <div class="col-6">
+                            <div style="height: 40px;" class="border-bottom mx-4"></div>
+                            <div class="font-size-12 text-secondary mt-1">พนักงานผู้รับเงิน</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end align-items-center mt-4 no-print">
+                    <button type="button" class="btn btn-cancel btn-lg rounded-3 px-4" data-bs-dismiss="modal">ปิด</button>
+                    <button type="button" class="btn btn-tone btn-lg rounded-3 px-4 ms-2" onclick="printCurrentPayslip()">
+                        <i class="fa-regular fa-print me-2"></i> พิมพ์ใบสลิปเงินเดือน
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal 4: Salary Configuration (เงินได้ / เงินหัก) -->
+<div class="modal fade modal-icon" id="salaryConfigModal" tabindex="-1" aria-labelledby="salaryConfigModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 540px;">
+        <div class="modal-content rounded-5">
+            <div class="border-bottom-1 d-flex justify-content-between px-4 pt-4 pb-2">
+                <div class="d-flex flex-column">
+                    <h5 class="modal-title"><i class="fa-duotone fa-solid fa-gear me-2 text-tone"></i>ตั้งค่าเงินได้ / เงินหัก</h5>
+                    <h6 class="text-secondary font-size-14 fw-light">กำหนดอัตราการคำนวณประกันสังคม ภาษีหัก ณ ที่จ่าย และค่าล่วงเวลา</h6>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body px-4 pb-4">
+                <form id="formSalaryConfig">
+                    <div class="row gx-3 gy-3 mb-3">
+                        <div class="col-12">
+                            <div class="inputGroup">
+                                <input type="number" id="cfgSSORate" class="inputForm" value="5" min="0" max="10" step="0.5" placeholder=" " required="">
+                                <label for="cfgSSORate">อัตราเงินสมทบประกันสังคม (%)</label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="inputGroup">
+                                <input type="number" id="cfgSSOMax" class="inputForm" value="750" min="0" step="50" placeholder=" " required="">
+                                <label for="cfgSSOMax">เพดานประกันสังคมสูงสุด (บาท)</label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="inputGroup">
+                                <input type="number" id="cfgTaxRate" class="inputForm" value="3" min="0" max="35" step="0.5" placeholder=" " required="">
+                                <label for="cfgTaxRate">อัตราภาษีหัก ณ ที่จ่าย (%)</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="inputGroup">
+                                <input type="number" id="cfgOTNormal" class="inputForm" value="1.5" step="0.1" placeholder=" " required="">
+                                <label for="cfgOTNormal">อัตรา OT วันปกติ (เท่า)</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="inputGroup">
+                                <input type="number" id="cfgOTHoliday" class="inputForm" value="3.0" step="0.1" placeholder=" " required="">
+                                <label for="cfgOTHoliday">อัตรา OT วันหยุด (เท่า)</label>
+                            </div>
+                        </div>
+                        <div class="col-12 mt-2 pt-3 border-top">
+                            <div class="d-flex justify-content-between align-items-center bg-light p-3 rounded-4 border">
+                                <div>
+                                    <div class="fw-bold font-size-13 text-dark"><i class="fa-solid fa-sliders me-1 text-tone"></i> หัวข้อเงินได้และรายการหัก</div>
+                                    <div class="text-secondary small font-size-12">เพิ่ม ลบ แก้ไข รายการรายได้และรายการหักแบบกำหนดเอง</div>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1 font-size-12 fw-medium" onclick="openSalaryItemsConfigModal()">
+                                    <i class="fa-solid fa-sliders me-1"></i> จัดการหัวข้อ
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="d-flex justify-content-end align-items-center mt-4">
+                    <button type="button" class="btn btn-cancel btn-lg rounded-3 px-4" data-bs-dismiss="modal">ยกเลิก</button>
+                    <button type="button" class="btn btn-tone btn-lg rounded-3 px-4 ms-2" onclick="saveSalaryConfig()">บันทึกการตั้งค่า</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal 4: ปรับปรุงฐานเงินเดือนพนักงาน (Adjust Employee Base Salary) -->
+<div class="modal fade modal-icon" id="modalAdjustSalary" tabindex="-1" aria-labelledby="modalAdjustSalaryLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 680px;">
+        <div class="modal-content rounded-5">
+            <div class="border-bottom-1 d-flex justify-content-between px-4 pt-4 pb-2">
+                <div class="d-flex flex-column">
+                    <h5 class="modal-title" id="modalAdjustSalaryLabel"><i class="fa-duotone fa-solid fa-pen-to-square text-tone me-2"></i>ปรับปรุงฐานเงินเดือนพนักงาน</h5>
+                    <h6 class="text-secondary font-size-14 fw-light">ปรับปรุงฐานเงินเดือน วันที่มีผล และช่องทางการจ่ายเงินของพนักงาน</h6>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body px-4 pb-4">
+                <input type="hidden" id="adjustSalaryUUID">
+                
+                <!-- Employee Summary Header -->
+                <div class="setting-box-card mb-3 p-3 rounded-4" style="background-color: var(--gray-hover);">
+                    <div class="d-flex align-items-center">
+                        <img id="adjustSalaryProfileImg" src="https://cdn.jsdelivr.net/gh/JacketJK/image/nonuser.png" class="rounded-circle me-3 object-fit-cover shadow-sm border" style="width: 52px; height: 52px;" onerror="this.onerror=null; this.src='https://cdn.jsdelivr.net/gh/JacketJK/image/nonuser.png';">
+                        <div class="overflow-hidden">
+                            <h6 class="fw-bold mb-0 text-dark text-truncate" id="adjustSalaryFullName">-</h6>
+                            <span class="text-secondary small d-block text-truncate" id="adjustSalaryDeptPos">-</span>
+                            <span class="badge bg-primary-subtle text-tone font-size-12 mt-1 rounded-pill px-3 py-1" id="adjustSalaryCurrentDisplay">ฐานเงินเดือนปัจจุบัน: ฿0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="formAdjustSalary" onsubmit="event.preventDefault(); submitAdjustEmployeeSalary();">
+                    <div class="row gx-3 gy-3">
+                        <div class="col-sm-6">
+                            <div class="inputGroup">
+                                <input type="number" id="adjustSalaryAmount" class="inputForm" placeholder=" " min="0" step="100" required="" autocomplete="off">
+                                <i class="fa-regular field-icon fa-money-bill-wave"></i>
+                                <label for="adjustSalaryAmount">ฐานเงินเดือนใหม่ (บาท) *</label>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="inputGroup">
+                                <input type="date" id="adjustSalaryEffectiveDate" class="inputForm" placeholder=" " required="" autocomplete="off">
+                                <label for="adjustSalaryEffectiveDate">วันที่มีผลบังคับใช้ *</label>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="inputGroup">
+                                <select id="adjustSalaryReason" class="inputForm" required="">
+                                    <option value="ปรับเงินเดือนประจำปี" selected>ปรับเงินเดือนประจำปี</option>
+                                    <option value="ผ่านการทดลองงาน">ผ่านการทดลองงาน</option>
+                                    <option value="เลื่อนตำแหน่ง / ปรับหน้าที่">เลื่อนตำแหน่ง / ปรับหน้าที่</option>
+                                    <option value="ปรับตามผลการปฏิบัติงาน">ปรับตามผลการปฏิบัติงาน</option>
+                                    <option value="กำหนดฐานเงินเดือนแรกเข้า">กำหนดฐานเงินเดือนแรกเข้า</option>
+                                    <option value="อื่นๆ">อื่นๆ</option>
+                                </select>
+                                <label for="adjustSalaryReason">เหตุผลการปรับเงินเดือน *</label>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="inputGroup">
+                                <select id="adjustSalaryPaymentType" class="inputForm" required="">
+                                    <option value="โอนผ่านบัญชี" selected>โอนผ่านบัญชีธนาคาร</option>
+                                    <option value="เงินสด">เงินสด</option>
+                                    <option value="เช็ค">เช็ค</option>
+                                </select>
+                                <label for="adjustSalaryPaymentType">ช่องทางการจ่ายเงิน *</label>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="inputGroup">
+                                <input type="text" id="adjustSalaryBank" class="inputForm" placeholder=" " autocomplete="off">
+                                <i class="fa-regular field-icon fa-building-columns"></i>
+                                <label for="adjustSalaryBank">ธนาคาร (เช่น กสิกรไทย)</label>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="inputGroup">
+                                <input type="text" id="adjustSalaryAccountNum" class="inputForm" placeholder=" " autocomplete="off">
+                                <i class="fa-regular field-icon fa-credit-card"></i>
+                                <label for="adjustSalaryAccountNum">เลขที่บัญชีธนาคาร</label>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="inputGroup">
+                                <input type="text" id="adjustSalaryRemark" class="inputForm" placeholder=" " autocomplete="off">
+                                <i class="fa-regular field-icon fa-comment-dots"></i>
+                                <label for="adjustSalaryRemark">หมายเหตุเพิ่มเติม</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end align-items-center mt-4">
+                        <button type="button" class="btn btn-cancel btn-lg rounded-3 px-4" data-bs-dismiss="modal">ยกเลิก</button>
+                        <button type="button" class="btn btn-tone btn-lg rounded-3 px-4 ms-2" onclick="submitAdjustEmployeeSalary()">บันทึกข้อมูล</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

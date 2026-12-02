@@ -1,0 +1,105 @@
+<div class="head-title">
+    <div class="left">
+        <h2 class="text-uppercase"><i class="fa-duotone fa-solid fa-bell"></i> กิจกรรม Activity</h2>
+        <ul class="breadcrumb">
+            <li>
+                <a>การใช้งานระบบ</a>
+            </li>
+            <li><i class="fa-regular fa-chevron-right"></i></li>
+            <li>
+                <a class="active">กิจกรรม</a>
+            </li>
+        </ul>
+    </div>
+    <div class="right">
+    </div>
+</div>
+
+<div class="data-contianer">
+    <div class="dataresponse">
+        <div class="head mb-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <h5 class="mb-0"><i class="fa-solid fa-chart-network"></i> กิจกรรมการใช้งาน</h5>
+                <span id="activityResultCountBadge" class="badge rounded-pill bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 font-size-12 px-3 py-1">ทั้งหมด 0 รายการ</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 font-size-12" onclick="resetActivityFilters()">
+                    <i class="fa-solid fa-filter-circle-xmark me-1"></i> ล้างตัวกรอง
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 font-size-12" onclick="refreshActivityLog()">
+                    <i class="fa-solid fa-arrows-rotate me-1"></i> รีเฟรช
+                </button>
+            </div>
+        </div>
+
+        <div class="row mt-2 d-flex justify-content-center align-items-center">
+            <div class="col-sm-11 col-lg-10">
+                <!-- แถวตัวกรองหลัก -->
+                <div class="row g-2 d-flex align-items-center">
+                    <div class="col-md-4 col-sm-6">
+                        <div class="inputGroup mt-1 mb-1">
+                            <input type="search" id="filterActivityFilter1" required="" class="inputForm" autocomplete="off">
+                            <i class="fa-regular field-icon fa-magnifying-glass"></i>
+                            <label for="filterActivityFilter1">ค้นหากิจกรรม, ชื่อ, ตำแหน่ง, อีเมล</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="inputGroup mt-1 mb-1">
+                            <select id="filterActivityCategory" class="inputForm" autocomplete="off">
+                                <option value="all">ทุกประเภทกิจกรรม</option>
+                                <option value="auth">เข้า-ออกระบบ / ยืนยันตัวตน</option>
+                                <option value="profile">ข้อมูลส่วนตัว / ประวัติพนักงาน</option>
+                                <option value="request">คำขอ / การลา / การอนุมัติ</option>
+                                <option value="doc">สัญญาจ้าง / หนังสือรับรอง / เอกสาร</option>
+                                <option value="booking">จองห้องประชุม / รถส่วนกลาง</option>
+                                <option value="evaluate">ประเมินผล / เงินเดือน / สวัสดิการ</option>
+                                <option value="setting">ตั้งค่าระบบ / ผู้ดูแลระบบ</option>
+                            </select>
+                            <label for="filterActivityCategory">ประเภทกิจกรรม</label>
+                        </div>
+                    </div>
+                    <div class="col-md-2 col-sm-6">
+                        <div class="inputGroup mt-1 mb-1">
+                            <select id="filterActivityRole" class="inputForm" autocomplete="off">
+                                <option value="all">ทุกระดับสิทธิ์</option>
+                                <option value="1">แอดมินดูแลระบบ</option>
+                                <option value="2">ระดับผู้เชี่ยวชาญ</option>
+                                <option value="3">ระดับสูง</option>
+                                <option value="4">ระดับกลาง</option>
+                                <option value="5">ระดับต้น</option>
+                            </select>
+                            <label for="filterActivityRole">ระดับสิทธิ์</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="inputGroup mt-1 mb-1">
+                            <button type="button" class="arrow-btn prev" id="btnActivityPrevDate" title="วันก่อนหน้า"><i class="fa-solid fa-chevron-left"></i></button>
+                            <input type="text" id="filterActivityFilter2" required="" class="inputForm text-center flatpickr" autocomplete="off" placeholder="ทุกวัน (ทั้งหมด)">
+                            <button type="button" class="arrow-btn next" id="btnActivityNextDate" title="วันถัดไป"><i class="fa-solid fa-chevron-right"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- แถวตัวกรองด่วน (ช่วงเวลา & ฝ่าย/สำนัก) -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-1 mb-3 px-1">
+                    <div class="d-flex flex-wrap align-items-center gap-1" id="activityQuickDatePills">
+                        <span class="text-secondary font-size-12 me-1"><i class="fa-regular fa-clock me-1"></i>ช่วงเวลา:</span>
+                        <button type="button" class="btn btn-sm rounded-pill px-3 py-1 font-size-12 btn-primary activity-date-pill active" data-range="all" onclick="setActivityQuickDateRange('all', this)">ทั้งหมด</button>
+                        <button type="button" class="btn btn-sm rounded-pill px-3 py-1 font-size-12 btn-light border text-secondary activity-date-pill" data-range="today" onclick="setActivityQuickDateRange('today', this)">วันนี้</button>
+                        <button type="button" class="btn btn-sm rounded-pill px-3 py-1 font-size-12 btn-light border text-secondary activity-date-pill" data-range="yesterday" onclick="setActivityQuickDateRange('yesterday', this)">เมื่อวาน</button>
+                        <button type="button" class="btn btn-sm rounded-pill px-3 py-1 font-size-12 btn-light border text-secondary activity-date-pill" data-range="7days" onclick="setActivityQuickDateRange('7days', this)">7 วันล่าสุด</button>
+                        <button type="button" class="btn btn-sm rounded-pill px-3 py-1 font-size-12 btn-light border text-secondary activity-date-pill" data-range="month" onclick="setActivityQuickDateRange('month', this)">เดือนนี้</button>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="text-secondary font-size-12 text-nowrap"><i class="fa-regular fa-building me-1"></i>ฝ่าย/สำนัก:</span>
+                        <select id="filterActivityDept" class="form-select form-select-sm rounded-pill font-size-12 px-3" style="min-width: 150px; max-width: 220px;">
+                            <option value="all">ทุกฝ่าย/สำนัก</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="activity-container" id="activityContainer"></div>
+            </div>
+        </div>
+    </div>
+</div>
